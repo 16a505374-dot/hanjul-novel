@@ -2482,6 +2482,7 @@
     renderLibrary();
     renderReader(false);
     switchTab('create');
+    saveState();
     toast('모든 데이터를 초기화했어요.');
   }
 
