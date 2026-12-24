@@ -2292,6 +2292,10 @@
   const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
   const GEMINI_INTERACTIONS_MODEL = 'gemini-4-hydrogen';
+  // 기본 모델이 503(high demand)·500·429로 막히면 자동으로 다시 시도할 여유 모델 순서
+  // (2026-12-24 실제 AQ. 키로 gemini-flash-lite-latest·gemini-3.1-flash-lite 응답 확인)
+  const GEMINI_INTERACTIONS_FALLBACK_MODELS = ['gemini-flash-lite-latest', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
+  let interactionsFallbackNotified = false;
   const GEMINI_LEGACY_DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
   // Google AI Studio의 새 형식 키(AQ.…)는 Interactions API(/v1beta/interactions,
@@ -2520,45 +2524,60 @@
     return { res: res, data: data };
   }
 
+  // 과부하·일시 장애·한도 초과처럼 다른 모델로 다시 시도해 볼 만한 오류인지 판단한다.
+  function isTransientModelStatus(status, msg) {
+    if (status === 429 || status === 500 || status === 502 || status === 503 || status === 504) return true;
+    return /high demand|spikes in demand|overloaded|over capacity|temporarily|unavailable|try again later|rate limit|quota/i.test(String(msg || ''));
+  }
+
   async function callGeminiInteractions(prompt, opts, key, model) {
-    let curModel = model || GEMINI_INTERACTIONS_MODEL;
-    let body = buildInteractionsBody(curModel, prompt, opts);
-    let out = await postGeminiInteractions(key, body);
-    let retriedFormat = false;
-    let retriedThinking = false;
-    let retriedModel = false;
-    for (let attempt = 0; attempt < 4 && !out.res.ok; attempt++) {
+    const requestedModel = model || GEMINI_INTERACTIONS_MODEL;
+    // 후보 순서: 요청한 모델 → (다르면) 기본 모델 → 여유 모델 폴백 목록 (중복 제거)
+    const candidates = [requestedModel];
+    [GEMINI_INTERACTIONS_MODEL].concat(GEMINI_INTERACTIONS_FALLBACK_MODELS).forEach(function (m) {
+      if (m && candidates.indexOf(m) < 0) candidates.push(m);
+    });
+    let out = null;
+    let usedModel = requestedModel;
+    for (let ci = 0; ci < candidates.length; ci++) {
+      const curModel = candidates[ci];
+      usedModel = curModel;
+      let body = buildInteractionsBody(curModel, prompt, opts);
+      let retriedFormat = false;
+      let retriedThinking = false;
+      out = await postGeminiInteractions(key, body);
+      for (let attempt = 0; attempt < 4 && !out.res.ok; attempt++) {
+        const status = out.res.status;
+        const msg = interactionErrorText(out.data);
+        // 503(high demand)·500·429 등은 이 모델은 접고 다음 여유 모델로 폴백
+        if (isTransientModelStatus(status, msg)) break;
+        if (!retriedFormat && status === 400 && body.response_format && /response_format|response format|mime_type|mime type|unknown name|invalid json/i.test(msg)) {
+          retriedFormat = true;
+          delete body.response_format;
+          out = await postGeminiInteractions(key, body);
+          continue;
+        }
+        if (!retriedThinking && status === 400 && body.generation_config && body.generation_config.thinking_level && /thinking|unknown name|invalid/i.test(msg)) {
+          retriedThinking = true;
+          delete body.generation_config.thinking_level;
+          if (!Object.keys(body.generation_config).length) delete body.generation_config;
+          out = await postGeminiInteractions(key, body);
+          continue;
+        }
+        break;
+      }
+      if (out.res.ok) break;
       const status = out.res.status;
       const msg = interactionErrorText(out.data);
       const isModelErr = status === 404 || (status === 400 && /model|not found|not supported|unsupported/i.test(msg));
-      if (!retriedFormat && status === 400 && body.response_format && /response_format|response format|mime_type|mime type|unknown name|invalid json/i.test(msg)) {
-        retriedFormat = true;
-        delete body.response_format;
-        out = await postGeminiInteractions(key, body);
-        continue;
-      }
-      if (!retriedThinking && status === 400 && body.generation_config && body.generation_config.thinking_level && /thinking|unknown name|invalid/i.test(msg)) {
-        retriedThinking = true;
-        delete body.generation_config.thinking_level;
-        if (!Object.keys(body.generation_config).length) delete body.generation_config;
-        out = await postGeminiInteractions(key, body);
-        continue;
-      }
-      if (!retriedModel && isModelErr && curModel !== GEMINI_INTERACTIONS_MODEL) {
-        retriedModel = true;
-        curModel = GEMINI_INTERACTIONS_MODEL;
-        body = buildInteractionsBody(curModel, prompt, opts);
-        out = await postGeminiInteractions(key, body);
-        continue;
-      }
+      // 과부하·한도·모델 없음은 다음 후보로, 그 밖의 4xx(키 오류 등)는 바로 종료
+      if (isTransientModelStatus(status, msg) || isModelErr) continue;
       break;
     }
     if (!out.res.ok) throw mapHttpError(out.res.status, out.data, 'gemini');
-    if (retriedModel) {
-      state.settings.model = GEMINI_INTERACTIONS_MODEL;
-      if (E.geminiModel) E.geminiModel.value = GEMINI_INTERACTIONS_MODEL;
-      try { saveState(); } catch (err) {}
-      toast('모델을 ' + GEMINI_INTERACTIONS_MODEL + '(으)로 자동 변경했어요 ✨');
+    if (usedModel !== requestedModel && !interactionsFallbackNotified) {
+      interactionsFallbackNotified = true;
+      toast(requestedModel + ' 혼잡 → ' + usedModel + '(으)로 대신 만들었어요 ✨');
     }
     return extractInteractionText(out.data);
   }

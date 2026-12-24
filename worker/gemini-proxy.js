@@ -15,6 +15,8 @@
  *       - ACCESS_TOKEN     : (선택) 앱에서 이 토큰을 함께 보내야만 호출되게 하는 비밀번호 (Type: Secret)
  *       - ALLOWED_ORIGIN   : (선택) 허용할 웹 출처. 예) https://16a505374-dot.github.io  (기본값 *)
  *       - GEMINI_MODEL     : (선택) 소설 생성 모델. 기본값 gemini-2.5-flash (AQ. 키는 gemini-4-hydrogen)
+ *       - GEMINI_FALLBACK_MODELS : (선택) AQ. 키에서 기본 모델이 503(high demand)·500·429로 막히면
+ *                            자동으로 다시 시도할 모델 목록(쉼표 구분). 기본값 gemini-flash-lite-latest,gemini-3.1-flash-lite,gemini-flash-latest,gemini-2.5-flash
  *       - GEMINI_TTS_MODEL : (선택) Gemini TTS 모델. 기본값 gemini-2.5-flash-preview-tts (AQ. 키는 gemini-3.8-flash-lite-tts)
  *       - GEMINI_TTS_VOICE : (선택) Gemini TTS 목소리. 기본값 Kore (Aoede, Puck, Charon, Sulafat, Achird 등)
  *       - OPENAI_TTS_MODEL : (선택) 기본값 gpt-4o-mini-tts (tts-1 도 가능)
@@ -37,6 +39,9 @@
 
 const DEFAULT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_INTERACTIONS_MODEL = 'gemini-4-hydrogen';
+// Interactions API(AQ. 키) 자동 폴백 순서 — 2026-12-24 실제 키로 gemini-flash-lite-latest·gemini-3.1-flash-lite 응답 확인.
+// 기본 모델이 503(high demand)·500·429(한도/과부하)를 돌려주면 이 순서대로 다시 시도한다.
+const INTERACTIONS_FALLBACK_MODELS = ['gemini-flash-lite-latest', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
 const DEFAULT_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
 const DEFAULT_INTERACTIONS_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 const DEFAULT_TTS_VOICE = 'Kore';
@@ -46,6 +51,18 @@ const INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/inter
 
 function isAuthKey(key) {
   return String(key || '').trim().indexOf('AQ.') === 0;
+}
+
+// 과부하·일시 장애·한도 초과처럼 다른 모델로 다시 시도해 볼 만한 오류인지 판단한다.
+function isOverloadOrRateError(status, message) {
+  if (status === 429 || status === 500 || status === 502 || status === 503 || status === 504) return true;
+  return /high demand|spikes in demand|overloaded|over capacity|temporarily|unavailable|try again later|rate limit|quota/i.test(String(message || ''));
+}
+
+function fallbackInteractionsModels(env) {
+  const raw = (env && typeof env.GEMINI_FALLBACK_MODELS === 'string') ? env.GEMINI_FALLBACK_MODELS : '';
+  const list = raw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  return list.length ? list : INTERACTIONS_FALLBACK_MODELS;
 }
 
 function supportsInteractionsThinkingLevel(model) {
@@ -311,15 +328,20 @@ async function handleTts(body, env, request) {
 
 async function handleGenerateInteractions(prompt, env, opts) {
   const key = String(env.GEMINI_API_KEY || '').trim();
-  let model = opts.model || DEFAULT_INTERACTIONS_MODEL;
-  let useResponseFormat = !!opts.wantJson;
-  let useThinking = supportsInteractionsThinkingLevel(model);
+  const requestedModel = opts.model || DEFAULT_INTERACTIONS_MODEL;
+  const wantJson = !!opts.wantJson;
 
-  async function request(m) {
+  // 후보 순서: 요청한 모델 → (다르면) 기본 모델 → 여유 모델 폴백 목록 (중복 제거)
+  const candidates = [requestedModel];
+  [DEFAULT_INTERACTIONS_MODEL].concat(fallbackInteractionsModels(env)).forEach(function (m) {
+    if (m && candidates.indexOf(m) < 0) candidates.push(m);
+  });
+
+  async function request(m, flags) {
     const payload = { model: m, input: prompt, store: false };
     const gc = { max_output_tokens: Math.max(64, Math.min(Math.round(opts.maxTokens), 65536)) };
-    if (useResponseFormat) payload.response_format = { type: 'text', mime_type: 'application/json' };
-    if (useThinking) gc.thinking_level = 'low';
+    if (flags.useResponseFormat) payload.response_format = { type: 'text', mime_type: 'application/json' };
+    if (flags.useThinking) gc.thinking_level = 'low';
     if (Object.keys(gc).length) payload.generation_config = gc;
     const res = await fetch(INTERACTIONS_URL, {
       method: 'POST',
@@ -331,53 +353,83 @@ async function handleGenerateInteractions(prompt, env, opts) {
     return { res: res, data: data };
   }
 
-  let out;
-  try {
-    out = await request(model);
-    let guard = 0;
-    while (!out.res.ok && guard < 4) {
-      guard++;
-      const status = out.res.status;
-      const msg = interactionErrorText(out.data);
-      const isModelErr = status === 404 || (status === 400 && /model|not found|not supported|unsupported/i.test(msg));
-      if (status === 400 && useResponseFormat && /response_format|response format|mime_type|mime type|unknown name|invalid json/i.test(msg)) {
-        useResponseFormat = false;
-        out = await request(model);
-        continue;
+  let failure = null;
+  let lastModel = requestedModel;
+
+  for (let ci = 0; ci < candidates.length; ci++) {
+    const model = candidates[ci];
+    lastModel = model;
+    const flags = { useResponseFormat: wantJson, useThinking: supportsInteractionsThinkingLevel(model) };
+    let out = null;
+    let netErr = '';
+    try {
+      out = await request(model, flags);
+      let guard = 0;
+      while (!out.res.ok && guard < 4) {
+        guard++;
+        const status = out.res.status;
+        const msg = interactionErrorText(out.data);
+        // 503(high demand)·500·429 등 → 이 모델은 접고 다음 여유 모델로 폴백
+        if (isOverloadOrRateError(status, msg)) break;
+        if (status === 400 && flags.useResponseFormat && /response_format|response format|mime_type|mime type|unknown name|invalid json/i.test(msg)) {
+          flags.useResponseFormat = false;
+          out = await request(model, flags);
+          continue;
+        }
+        if (status === 400 && flags.useThinking && /thinking|unknown name|invalid/i.test(msg)) {
+          flags.useThinking = false;
+          out = await request(model, flags);
+          continue;
+        }
+        break;
       }
-      if (status === 400 && useThinking && /thinking|unknown name|invalid/i.test(msg)) {
-        useThinking = false;
-        out = await request(model);
-        continue;
-      }
-      if (isModelErr && model !== DEFAULT_INTERACTIONS_MODEL) {
-        model = DEFAULT_INTERACTIONS_MODEL;
-        useThinking = supportsInteractionsThinkingLevel(model);
-        out = await request(model);
-        continue;
-      }
-      break;
+    } catch (err) {
+      netErr = String((err && err.message) || err);
+      out = null;
     }
-  } catch (err) {
-    return json({ error: { message: 'Gemini API 호출에 실패했습니다: ' + String((err && err.message) || err), code: 502 } }, 502, env);
+
+    if (out && out.res.ok) {
+      const parsed = extractInteractionText(out.data);
+      if (!parsed.error) {
+        return json({
+          text: parsed.text,
+          finishReason: parsed.finishReason || 'STOP',
+          model: model,
+          fallback: model !== requestedModel
+        }, 200, env);
+      }
+      // 빈 응답 등 → 다음 후보로
+      failure = { status: parsed.code || 502, statusText: '', message: parsed.error };
+      continue;
+    }
+
+    if (!out) {
+      failure = { status: 502, statusText: '', message: 'Gemini API 호출에 실패했습니다: ' + netErr };
+      continue;
+    }
+
+    const e = (out.data && out.data.error) || {};
+    const status = out.res.status;
+    const msg = e.message || interactionErrorText(out.data) || ('Gemini API 오류 (HTTP ' + status + ')');
+    failure = { status: status, statusText: e.status || '', message: msg };
+    // 과부하·한도·모델 없음은 다음 후보로, 그 밖의 4xx(키 오류 등)는 바로 종료
+    if (isOverloadOrRateError(status, msg) || status === 404) continue;
+    break;
   }
 
-  if (!out.res.ok) {
-    const e = (out.data && out.data.error) || {};
+  if (failure) {
+    const st = failure.status || 502;
     return json({
       error: {
-        message: e.message || interactionErrorText(out.data) || ('Gemini API 오류 (HTTP ' + out.res.status + ')'),
-        status: e.status || '',
-        code: out.res.status
+        message: failure.message,
+        status: failure.statusText || '',
+        code: st,
+        triedModels: candidates,
+        lastModel: lastModel
       }
-    }, out.res.status, env);
+    }, st, env);
   }
-
-  const parsed = extractInteractionText(out.data);
-  if (parsed.error) {
-    return json({ error: { message: parsed.error, code: parsed.code || 502 } }, parsed.code || 502, env);
-  }
-  return json({ text: parsed.text, finishReason: parsed.finishReason || 'STOP' }, 200, env);
+  return json({ error: { message: 'Gemini API 오류', code: 502 } }, 502, env);
 }
 
 async function handleGenerate(body, env) {
