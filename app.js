@@ -1,5 +1,5 @@
 /* ==========================================================================
-   한줄소설 · app.js (v1.0)
+   한줄소설 · app.js (v1.3)
    - 빌드 도구 없는 순수 HTML/CSS/JS (GitHub Pages)
    - 데모 엔진(무료·키 불필요) / Gemini API 직접 연결 / Cloudflare Workers 프록시
    - 음성 읽기: Web Speech API (speechSynthesis, ko-KR)
@@ -820,43 +820,63 @@
   const HJ_MOD_LINES = {
     munchkin: [
       '{hero}의 몸속에서 무언가가 웃었다. 재능이 없어서가 아니었다. 이 재능은, 애초에 이 세계의 측정기를 위해 만들어진 게 아니었다.',
-      '“최강? 그런 건 취미고.” {hero}는 아주 작게 중얼거렸다. 태초부터 정해진 승리라는 게 있다면, 아마 이런 느낌이리라.'
+      '“최강? 그런 건 취미고.” {hero}는 아주 작게 중얼거렸다. 태초부터 정해진 승리라는 게 있다면, 아마 이런 느낌이리라.',
+      '“재능이 없다고? 그건 측정기가 내 그릇을 다 담지 못했다는 뜻이지.” {hero}는 {meas}를 가볍게 두드리며 웃었다. 눈금은 여전히 버티지 못하고 있었다.',
+      '압도적이라는 말은, 이럴 때 쓰는 거였다. {hero}가 한 걸음 나서자, 공기의 흐름마저 그 발끝을 따랐다.'
     ],
     regression: [
       '눈을 감으면 전생의 마지막 장면이 또렷하게 떠올랐다. 이미 한 번 끝을 본 사람에게, 두 번째 시작은 그리 무섭지 않다.',
-      '이미 한 번 겪어 본 미래가 {hero}의 머릿속에서 조용히 페이지를 넘겼다. 이번엔, 같은 결말을 허락하지 않는다.'
+      '이미 한 번 겪어 본 미래가 {hero}의 머릿속에서 조용히 페이지를 넘겼다. 이번엔, 같은 결말을 허락하지 않는다.',
+      '전생에 알던 모든 함정과 모든 선택. {hero}는 이번 생에서, 단 한 번도 같은 길을 걸을 생각이 없었다.',
+      '“그때는 내가 몰랐지.” {hero}는 낮게 중얼렀다. 이번엔 순서가 달랐다. 결말을 아는 자가, 판을 뒤집을 차례였다.'
     ],
     sword: [
       '손끝에 잡히는 감각이 달랐다. 검을 쥐는 순간, 세상의 모든 선이 한 줄의 궤적으로 겹쳐 보였다. — 그것이, 소드마스터의 눈이다.',
-      '“검은 이렇게 쥐는 거야.” {hero}가 손목을 가볍게 돌리자, 공기가 한 줄로 갈라졌다. 구경꾼들은 그게 검을 쥔 것만으로 벌어진 일이라는 걸 알지 못했다.'
+      '“검은 이렇게 쥐는 거야.” {hero}가 손목을 가볍게 돌리자, 공기가 한 줄로 갈라졌다. 구경꾼들은 그게 검을 쥔 것만으로 벌어진 일이라는 걸 알지 못했다.',
+      '검이 뽑히기 전에, 이미 끝났다. {hero}의 발끝이 닿은 자리에서, 보이지 않는 선이 세상의 무엇이든 두 동강 내고 있었다.',
+      '“검은, 이렇게 드는 거야.” {hero}는 손끝으로 허공을 한 번 그었다. 그 짧은 궤적 위로, 한 줄기의 빛이 남았다.'
     ],
     academy: [
       '아카데미의 종소리가 멀리서 울렸다. 수업, 시험, 그리고 우열이 적힌 계단. 이 학교의 규칙은 단순했다. — 맨 위에 서는 자가, 모든 것을 갖는다.',
-      '{school}의 교복 깃에는 아직 어린 {hero}의 이름이 흐릿하게 수놓여 있었다. 아무도 그 이름을 부르지 않았다. 오늘까지는.'
+      '{school}의 교복 깃에는 아직 어린 {hero}의 이름이 흐릿하게 수놓여 있었다. 아무도 그 이름을 부르지 않았다. 오늘까지는.',
+      '{school}의 종소리는 오늘도 같은 시각에 울렸다. 그러나 그 소리를 듣는 {hero}의 자리는, 이제 교실의 맨 뒤가 아니었다.',
+      '“시험이든 실전이든, 규칙은 하나야.” {hero}는 노트 끝에 작게 적어 두었다. — 맨 위에 서는 자가 모든 것을 갖는다.'
     ],
     hunter: [
       '공기 중에 희미하게 보이는 게이트의 잔광. 헌터의 눈에는 그것이 하나의 점수판처럼 읽혔다. — 이번 게이트의 위험도, 그리고 내가 얻을 것.',
-      '“게이트는 무섭지 않아.” {hero}는 낡은 단검을 고쳐 쥐었다. “무서운 건, 아직 아무것도 모르는 나일 뿐.”'
+      '“게이트는 무섭지 않아.” {hero}는 낡은 단검을 고쳐 쥐었다. “무서운 건, 아직 아무것도 모르는 나일 뿐.”',
+      '게이트의 잔광이 {hero}의 눈에 비쳤다. 위험도 S급. 하지만 지금의 그에게 그 숫자는, 그저 점수표의 한 줄이었을 뿐이다.',
+      '“게이트가 열리면 들어가야지.” {hero}는 단검을 고쳐 쥐었다. 이번 게이트에서, 그는 이미 답을 알고 있었다.'
     ],
     murim: [
       '몸 안의 기(氣)가 한 줄기 실처럼 흐르는 감각. 내공이 0이라던 몸은, 이제 가장 정직한 계기가 되어 있었다.',
-      '중원의 강호는 넓고, 고수는 많다. 그러나 {hero}의 눈에는 이제 그 모든 것이 — 한 수 앞이 보이는 바둑판처럼 읽혔다.'
+      '중원의 강호는 넓고, 고수는 많다. 그러나 {hero}의 눈에는 이제 그 모든 것이 — 한 수 앞이 보이는 바둑판처럼 읽혔다.',
+      '몸 안의 기가 한 바퀴 돌았다. 내공이라는 것은, 결국 흐름의 문제였다. {hero}는 그 흐름을, 이제 손바닥처럼 읽었다.',
+      '강호는 넓고 고수는 많다. 그러나 {hero}의 눈에는 이제, 모든 초식의 다음 수가 미리 그려져 있었다.'
     ],
     romance: [
       '연회장의 샹들리에 아래, 사람들의 시선과 속내가 한눈에 읽혔다. 이 세계의 가장 강한 무기는 칼이 아니라, 적절한 한마디와 기품이었다.',
-      '{hero}는 드레스 자락을 매만지듯 가볍게 브로치를 고쳐 달았다. 그 작은 움직임에, 주변의 수군거림이 잠깐 멎었다.'
+      '{hero}는 드레스 자락을 매만지듯 가볍게 브로치를 고쳐 달았다. 그 작은 움직임에, 주변의 수군거림이 잠깐 멎었다.',
+      '무도회장의 향수 냄새와 시선들이 한꺼번에 밀려왔다. {hero}는 부채를 천천히 접으며, 사람들의 속내를 한 장씩 읽어 내려갔다.',
+      '“이 정도는 예의라고 해 둘게요.” {hero}의 한마디에, 홀 안의 수군거림이 일순간 잦아들었다.'
     ],
     sf: [
       '시야 모서리에 희미한 시스템 로그가 떠올랐다. — 궤도 좌표, 동기화율, 그리고 아직 오류로 표시된 이름 하나.',
-      '우주정거장의 냉각 팬 소리가 낮게 깔렸다. {hero}는 손목의 데이터 칩을 눌렀다. — 「연결 성공. 오메가의 감시 밖입니다.」'
+      '우주정거장의 냉각 팬 소리가 낮게 깔렸다. {hero}는 손목의 데이터 칩을 눌렀다. — 「연결 성공. 오메가의 감시 밖입니다.」',
+      '우주정거장의 바깥은 여전히 어둡고 고요했다. 그러나 {hero}의 시야 모서리에는, 깨어나는 시스템의 로그가 초록빛으로 흐르고 있었다.',
+      '“연결해.” {hero}의 한마디에, 우주선의 항법이 새로이 짜였다. 이번 항로의 목적지는, 누구도 계산하지 않은 곳이었다.'
     ],
     mystery: [
       '세부가 먼저 보였다. 사람들의 시선이 머무는 시간, 말끝을 흐리는 주파수, 그리고 아무도 밟지 않은 바닥의 흔적. — 이곳에는, 누군가의 거짓말이 놓여 있다.',
-      '“모순이 하나 있어.” {hero}는 조용히 중얼거렸다. 범인은 그 말을 듣지 못했다. 아직은.'
+      '“모순이 하나 있어.” {hero}는 조용히 중얼거렸다. 범인은 그 말을 듣지 못했다. 아직은.',
+      '거짓말은 언제나 작은 틈을 남긴다. {hero}는 사람들의 말끝과 시선이 머무는 자리를, 한 치도 놓치지 않고 따라갔다.',
+      '“모순이 둘이나 있군.” {hero}는 수첩을 덮으며 자리에서 일어섰다. 이제, 진실은 도망칠 곳이 없었다.'
     ],
     fantasy: [
       '공기 중에 희미하게 떠도는 마나의 입자들. 오래된 룬 하나가 {hero}의 손등 위에서 조용히 반짝였다.',
-      '옛 노래에는 이렇게 적혀 있었다. — 용이 잠들면 왕국이 흔들리고, 잠든 용을 깨우는 건 언제나 이름 없는 자다.'
+      '옛 노래에는 이렇게 적혀 있었다. — 용이 잠들면 왕국이 흔들리고, 잠든 용을 깨우는 건 언제나 이름 없는 자다.',
+      '공기 중의 마나가 {hero}의 발길에 맞춰 물들었다. 오래 잠들어 있던 세계의 규칙이, 하나씩 그의 편으로 돌아서고 있었다.',
+      '옛 예언은 이렇게 말했다. — 이름 없는 자가 문 앞에 서는 날, 잠든 세계가 다시 깨어나리라.'
     ]
   };
 
@@ -1236,30 +1256,261 @@
     { p: 2, m: 'MOD2' }
   ];
 
-  const HJ_CONT = [
-    { p: 0, s: '지난 화까지의 이야기 — {prevSummary}' },
-    { p: 0, s: '그 승리의 여운이 채 가시기도 전, 새로운 소문이 {school}에 돌기 시작했다. 무대는 {arcPlace}. 그리고 이번엔, 상대가 달랐다.' },
-    { p: 1, s: '“이번엔 진짜 큰일이야.” {friend}가 다급히 달려왔다. “{arcTest}가 벌어지는데, {arcPlace}에서 {arcEnemy}가 나타났대!”' },
-    { p: 0, s: '{hero}가 {arcPlace}에 도착했을 때, 그곳은 이미 아수라장이었다. {arcEnemy}. 이번 적은 지난번과는 격이 달랐다.' },
-    { p: 0, s: '적은 여유롭게 웃었다. “겨우 그 정도인가. {bossName}께서 왜 너를 경계했는지 알겠군.”' },
-    { p: 1, s: '{rivalName}가 이를 악물고 버티고 있었다. “…네가 왔으면 말해 줬어야지. 혼자 감당할 수 있는 상대가 아니라고!”' },
-    { p: 0, s: '{arcEnemy}가 내리쳤다. {hero}는 {powerA}를 끌어올리며 정면으로 맞섰다. 이번엔 처음부터 전력을 다할 생각이었다.' },
-    { p: 0, s: '팽팽하던 승부가 한순간에 기울었다. {hero}는 숨을 몰아쉬며, 몸 안에서 새롭게 깨어나는 감각을 느꼈다. — {arcSkill}.' },
-    { p: 0, s: '{arcSkill}이 {arcPlace}를 뒤흔들었다. {arcEnemy}의 자세가 무너졌고, {hero}는 그 틈을 놓치지 않고 결정타를 꽂아 넣었다.' },
-    { p: 1, s: '적이 쓰러지며 마지막으로 남긴 말은, 짧지만 묘하게 걸리는 것이었다. “…너 하나를 이기려는 게 아니었어. {bossName}의 문이… 이미 열렸다.”' },
-    { p: 1, s: '{hero}는 쓰러진 적 위로 흩어지는 검은 가루를 바라봤다. 지난 화의 조각과 똑같은 문양이었다. 모든 것이 하나로 이어지고 있었다.' },
-    { p: 0, t: 'cider', s: '“다음 상대는 누구지? 기다리기 지루하네.” {hero}는 어깨를 돌리며 씩 웃었다. 승리의 기분은 언제나 짧고, 중독적이었다.' },
-    { p: 0, t: 'immersion', s: '사람들은 환호했고, {hero}는 그 소리가 멀게 느껴졌다. {bossName}의 문이 열렸다는 말이, 귓가에서 떠나지 않았다.' },
-    { p: 0, t: 'comic', s: '“문이 열렸다는데, 나 문 닫는 알바 아니야.” {hero}는 중얼거리며 어깨를 으쓱했다. {friendName}가 빵 웃었다. “그 말, 되게 멋없다?” “멋있는 게 취미라서.”' },
-    { p: 0, m: 'MOD1' },
-    { p: 1, s: '{friendName}가 달려와 {hero}의 상태를 살폈다. “다쳤어? 아니, 이번엔 진짜 멋있었어!” {hero}는 대답 대신 옅게 웃고, 멀리 하늘을 올려다봤다.' },
-    { p: 1, t: 'cider', s: '{hero}는 손에 묻은 검은 가루를 툭 털어 내고, 사람들 쪽으로 걸어가며 외쳤다. “다음엔 더 센 놈으로 준비해 둬.”' },
-    { p: 1, t: 'immersion', s: '그날 밤, {hero}는 잠시 눈을 감고 오늘의 전투를 천천히 되감아 봤다. 아직 부족했다. 적이 말한 ‘문’이 무엇인지 알아내기 전까지는.' },
-    { p: 1, t: 'comic', s: '“아니, 내가 문지기는 무슨. 문 닫는 열쇠 같은 거 가져와 봐.” {hero}는 진지하게 손을 내밀었고, {friendName}는 그 손을 아무렇지 않게 툭 쳤다.' },
-    { p: 2, s: '그날 밤, {hero}의 꿈속에서 희미한 문 하나가 열렸다. 문 너머에서 아주 낯익은 목소리가 들려왔다. — 「드디어, 여기까지 왔구나.」' },
-    { p: 0, s: '승리는 또 한 번 {hero}의 것이었다. 그러나 그가 서 있는 자리는, 이제 시작점이 아니라 더 거대한 무엇의 문턱이었다. — 제 {ch}화 끝.' },
-    { p: 2, m: 'MOD2' }
+  // ------------------------------------------------------------------
+  // 4-b. 장편 아크 단계 풀 — 5화 이후 ~ 최종화 직전까지 12~20화 이상을
+  //      회차마다 다른 서사 단계(발단 → 전개 → 첫 시련 → 동료/비밀 → 중반 위기 →
+  //      반전 → 각성 → 전초전 → 심연의 문 → 마지막 간수 → 결전 전야)로 커버한다.
+  // ------------------------------------------------------------------
+  const HJ_ARC_RECAP = { p: 0, s: '지난 화까지의 이야기 — {prevSummary}' };
+
+  const HJ_ARC_STAGES = [
+    {
+      key: 'call', title: '새로운 그림자',
+      blocks: [
+        { p: 0, s: '그 승리의 여운이 채 가시기도 전, {school}에 낯선 소문이 돌기 시작했다. 무대는 {placeBig}이 아니라, 오래 잠겨 있던 {arcPlace}. 그리고 이번엔, 상대가 달랐다.' },
+        { p: 1, s: '“이번엔 진짜 큰일이야.” {friend}가 다급히 달려왔다. “{arcTest}가 벌어지는데, {arcPlace}에서 {arcEnemy}가 나타났대!” {hero}는 {item}을 주머니에 넣고 조용히 일어섰다.' },
+        { p: 0, s: '{arcPlace}에 도착했을 때, 그곳은 이미 아수라장이었다. 사방에 흩어진 잔해, 그리고 그 한가운데 서 있는 {arcEnemy}. “이번엔, 지난번 그 장난감이 아니다.”' },
+        { p: 1, s: '{hero}는 {powerA}를 끌어올리며 천천히 주변을 살폈다. 공기 속에서 흐르는 힘의 결이, 전과는 완전히 다르게 느껴졌다. — {skill1}을 쓸 각오도, 아직은 아껴 둬야 했다.' },
+        { p: 0, t: 'cider', s: '“또 시작인가.” {hero}는 어깨를 한 번 돌리며 씩 웃었다. “좋아. 이번에도 재미있게 해 주지.”' },
+        { p: 0, t: 'immersion', s: '{hero}는 숨을 천천히 내쉬었다. 이번 적은, 검을 뽑기 전부터 다르다는 걸 알 수 있었다.' },
+        { p: 0, t: 'comic', s: '“어? 또 나야? 나 진짜 바쁜데.” {hero}는 진지하게 중얼거리며 소매를 걷었다. “그래도, 안 싸울 수는 없으니까.”' },
+        { p: 0, m: 'MOD1' },
+        { p: 0, s: '“흥, 겁도 없군.” {arcEnemy}가 비웃었지만, 그 눈빛은 분명 {hero}를 경계하고 있었다. 첫 교전은 짧게 끝났다. 서로가 서로의 격을 가늠하는, 날카로운 한 합이었다.' },
+        { p: 1, s: '“이 몸이 직접 나서야 하는 날이 오다니.” {arcEnemy}는 턱을 치켜들었다. “다음엔, 이 세계의 진짜 얼굴을 보여 주마.” 그 말을 남기고 그림자 속으로 사라졌다.' },
+        { p: 1, s: '{hero}는 그 자리에 남아 {arcPlace}의 바닥을 내려다봤다. 발밑에는 낯익은 문양—{bossGroup}의 표식이 다시 또렷하게 새겨져 있었다.' },
+        { p: 1, s: '{mentor}가 뒤늦게 도착해 자리에 선 {hero}의 어깨를 봤다. “또 그 문양인가. 저것은… 원래 하나의 문에서 뻗어 나온 가지들이다.”' },
+        { p: 0, s: '{friendName}가 다가와 목소리를 낮췄다. “{hero}, 아까 그놈. 마지막에 뭐라고 했어?” “…이 세계의 진짜 얼굴을 보여 준다고 했어.” {friendName}의 표정이 굳었다.' },
+        { p: 1, s: '그날 밤, {school}의 등불이 하나둘 꺼졌다. 그러나 {hero}의 방 창문에는 희미한 빛이 새벽까지 꺼지지 않았다.' },
+        { p: 2, s: '승리는 또 한 번 {hero}의 것이었다. 그러나 그가 서 있는 자리는, 이제 시작점이 아니라 더 거대한 무엇의 문턱이었다. — 제 {ch}화 끝.' }
+      ]
+    },
+    {
+      key: 'ordeal', title: '벽 앞에서',
+      blocks: [
+        { p: 0, s: '그 소동 이후, {hero}는 조금 달라진 세상을 마주했다. 소문은 걷잡을 수 없이 퍼졌고, {school}의 시선은 반쯤은 경외, 반쯤은 두려움이었다.' },
+        { p: 1, s: '“{arcTest}가 시작된다. 이번 임무는 {arcPlace}.” {rivalName}가 팔짱을 끼며 말했다. “하지만 이번 상대는, 네가 감당할 수 있을 것 같아?” {hero}는 대꾸하지 않고 {item}을 품 안에 넣었다.' },
+        { p: 0, s: '{arcPlace}에 발을 들이자 공기는 무거웠다. 그곳에서 기다리고 있던 것은 {arcEnemy}. “…생각보다 일찍 오는군.”' },
+        { p: 0, s: '전세는 처음부터 기울어 있었다. {hero}의 {skill1}은 막혔고, {powerA}를 감싼 빛도 순식간에 갈라졌다. 부서지는 소리와 함께, 몸이 바닥에 내동댕이쳐졌다.' },
+        { p: 1, s: '“…이 정도인가.” {arcEnemy}는 눈 하나 깜짝하지 않았다. “밖에서 떠들던 소문이 겨우 이 정도라니.” {hero}는 피를 토하며 손가락을 움켜쥐었다. 지금의 자신으로는, 이길 수 없다.' },
+        { p: 0, t: 'cider', s: '“한 방 더 맞고 포기할까 했는데.” {hero}는 낄낄 웃으며 비틀거리며 일어섰다. “그건, 내 취향이 아니야.”' },
+        { p: 0, t: 'immersion', s: '뼛속까지 아팠다. 그러나 그 아픔은, 지금까지 자신이 얼마나 얕은 곳에 서 있었는지를 알려 주는 계기였다.' },
+        { p: 0, t: 'comic', s: '“으아… 진짜 아프다.” {hero}는 눈물이 핑 도는 걸 꾹 참으며 중얼거렸다. “이거, 나중에 보상 청구해도 되나?”' },
+        { p: 1, s: '결국 그날의 임무는 실패로 끝났다. {arcPlace}는 폐쇄되었고, {school}의 사람들은 {hero}를 탓하지 않았지만—그 침묵이 더 아팠다.' },
+        { p: 1, s: '{rivalName}는 한참 만에 입을 열었다. “…네 탓은 아니야. 그 괴물은, 우리 전원이 상대할 수 있는 격이 아니었어.”' },
+        { p: 0, s: '{friendName}가 말없이 {hero}의 손을 붙잡았다. “{hero}, 괜찮아? 진짜 괜찮아?” “…응. 아직, 쓰러질 때는 아니야.”' },
+        { p: 1, s: '{mentor}는 다친 {hero}의 상처에 약을 바르며 조용히 말했다. “벽에 부딪혔다는 건, 그만큼 앞으로 갔다는 증거다. 문제는, 그 벽을 어떻게 넘느냐지.”' },
+        { p: 0, s: '그날 밤, {hero}는 {school}의 훈련장에 홀로 남았다. {meas}의 눈금이 낮게 흔들렸다. 아직, 부족했다. — 제 {ch}화 끝.' },
+        { p: 2, s: '꺾이지 않기 위해. 이번엔, 진짜 강해져야 한다.' }
+      ]
+    },
+    {
+      key: 'secret', title: '동료의 비밀',
+      blocks: [
+        { p: 0, s: '패배의 후유증이 가시기도 전, {friendName}가 조심스럽게 {hero}를 불렀다. “{hero}… 나, 너한테 할 얘기가 있어.”' },
+        { p: 1, s: '따라간 곳은 {arcPlace}. 아무도 없는 그곳에서 {friendName}는 떨리는 손으로 무언가를 꺼냈다. {hero}와 똑같은 모양의 문양이 새겨진 조각이었다. “나, {bossGroup}의 문양을 어릴 때부터 보고 자랐어. 아마… 나도 저쪽 사람이었던 걸 거야.”' },
+        { p: 0, t: 'cider', s: '“그래서?” {hero}는 표정 하나 바꾸지 않았다. “그런 게 중요한 게 아니야. 지금 내 옆에 누가 서 있는지가 중요한 거지.”' },
+        { p: 0, t: 'immersion', s: '{hero}는 한참 그 조각을 바라보다, {friendName}의 손을 조용히 덮었다. “그 문양이 너를 만들지는 않아.”' },
+        { p: 0, t: 'comic', s: '“뭐야, 그런 거였으면 진작 말하지.” {hero}는 어처구니없다는 듯 웃었다. “나, 아까 아주 심각하게 고민했잖아. 내 인생 최대의 고민이었는데.”' },
+        { p: 0, m: 'MOD1' },
+        { p: 1, s: '“그 문양을 쫓던 자들에게는… 공통점이 하나 있어.” {friendName}의 말이 이어졌다. “모두 {item}을 노리고 움직여. 너의 힘도, 그 물건에서 나온 거야.”' },
+        { p: 1, s: '{mentor}는 두 사람의 대화를 등 뒤에서 듣고만 있었다. “…역시, 거기까지는 알고 있었구나.” 그가 천천히 걸어 나왔다. “나도 숨긴 게 있다. 저 문은, 원래 내가 닫았던 문이다.”' },
+        { p: 0, s: '한 가지 진실이 드러나자, 다음 조각이 저절로 맞춰졌다. {bossName}가 왜 유독 {hero}를 경계했는지. 왜 {item}의 문양이 그토록 오래 남아 있었는지.' },
+        { p: 1, s: '“원래 문을 닫으려면, 문을 연 자의 힘이 필요하다. 그리고 그 힘은…” {mentor}의 시선이 {hero}의 손에 쥔 {item}에 머물렀다.' },
+        { p: 1, s: '{rivalName}도 합류했다. “귀찮아서 그냥 지나가려 했는데.” 그런 그가 아무 말 없이 {hero}의 옆에 나란히 섰다. “…네가 가는 길이, 내가 가고 싶은 길이더라.”' },
+        { p: 0, s: '{friendName}가 처음으로 환하게 웃었다. “나, 정말 이쪽 편이어도 되는 거지?” “…처음부터 그랬어.”' },
+        { p: 1, s: '그날 밤의 {arcPlace}에는, 서로 다른 이유로 모인 네 사람의 그림자가 길게 늘어져 있었다.' },
+        { p: 0, s: '그러나 그 그림자 사이로, 아무도 눈치채지 못한 검은 문양 하나가 조용히 피어오르고 있었다.' },
+        { p: 0, s: '동료들의 비밀이 하나둘 풀린 밤. 드러난 것은 숨겨진 과거만이 아니었다. — 제 {ch}화 끝.' },
+        { p: 2, s: '문을 닫으려면, 먼저 문의 주인을 알아야 했다.' }
+      ]
+    },
+    {
+      key: 'crisis', title: '무너지는 균형',
+      blocks: [
+        { p: 0, s: '진실을 안 다음 날, {school}에 비극이 찾아왔다. {bossGroup}의 습격이었다.' },
+        { p: 1, s: '{arcPlace}는 순식간에 불길에 잠겼다. {arcEnemy}의 선봉이 {school}의 경계를 하나씩 찢어 냈다. “전원, 흩어져라! 지키는 게 먼저다!” {rivalName}의 목소리가 갈라졌다.' },
+        { p: 0, s: '{hero}는 {skill1}을 연달아 쏘아 냈지만, 상대는 물결처럼 밀려오는 군세였다. 한 명을 쓰러뜨리면 둘이, 둘을 막으면 넷이 밀려왔다.' },
+        { p: 1, t: 'cider', s: '“미치겠네. 진짜 수가 이렇게 많아?” {hero}는 피를 닦으며 소리쳤다. “그래도, 하나씩 세면 다 처리되잖아.”' },
+        { p: 1, t: 'immersion', s: '{hero}는 숨을 몰아쉬며 주위를 둘러봤다. 지켜야 할 것이 너무 많았다. 그리고 그 게—가장 무서운 약점이었다.' },
+        { p: 1, t: 'comic', s: '“아니, 이거 몇 명이 교대 근무라도 하나? 쉬지도 않고 계속 오잖아!” {hero}의 항변에, 옆의 {friendName}가 웃다가 숨이 넘어갔다.' },
+        { p: 0, m: 'MOD1' },
+        { p: 0, s: '그리고, 그 순간이었다. {arcEnemy}의 일격이 {hero}가 아닌, {friendName}를 향해 꺾였다.' },
+        { p: 1, s: '느려 보였다. 손을 뻗었지만, 닿을 수 없을 것 같았다. 그 틈을 {mentor}가 자기 몸으로 막아섰다. “…아직, 네가 쓰러질 때는 아니지.”' },
+        { p: 1, s: '{mentor}가 천천히 무너져 내렸다. {hero}의 눈이 크게 떴다. 손이 떨렸다. 그리고 그 순간—{item}의 금이 간 부분에서, 낯선 빛이 새어 나왔다.' },
+        { p: 0, s: '“이, 이런….” {arcEnemy}가 한 걸음 물러섰다. “무슨 힘이지? 아직 미완성인데…?”' },
+        { p: 0, s: '하늘이 갈라지고, {hero}의 몸에서 {powerA}가 폭풍처럼 뿜어져 나왔다. 그러나 그 힘은, {hero}가 감당할 수 있는 크기가 아니었다.' },
+        { p: 1, s: '폭주한 힘이 휘두르는 대로 적들을, 그리고 {school}의 일부까지도 부숴 버렸다. {hero}는 간신히 손을 내렸다. 눈앞에는, 자신이 만든 폐허가 남아 있었다.' },
+        { p: 1, s: '{rivalName}가 {hero}의 멱살을 잡았다. “…네가 무슨 힘을 쓴 거야? 방금 그게, 네가 지키려던 거야?” {hero}는 아무 말도 하지 못했다.' },
+        { p: 0, s: '그날 밤, {hero}는 아무도 모르는 자리에 혼자 앉아 있었다. 힘은 분명 강해졌다. 그런데… 왜 이렇게 손이 떨리는 걸까. — 제 {ch}화 끝.' },
+        { p: 2, s: '무너진 것은 건물만이 아니었다. {hero} 안에 있던, 단단했던 무언가도 함께 무너지고 있었다.' }
+      ]
+    },
+    {
+      key: 'twist', title: '뒤집힌 진실',
+      blocks: [
+        { p: 0, s: '“그게 다가 아니야.” {friendName}가 다시 {hero}를 찾아왔다. 손에는 낡은 기록이 들려 있었다. “{arcPlace}의 폐허에서 찾은 거야. 이 문양에 대해서…”' },
+        { p: 1, s: '기록의 첫 장에는, 이렇게 적혀 있었다. — {bossGroup}의 문은, 원래 이 세계가 가장 어두운 날을 견디기 위해 만든 ‘봉인’이었다.' },
+        { p: 0, s: '“{bossName}는… 문을 여는 자가 아니라, 문을 지키던 자였어.” {hero}는 그 문장을 여러 번 읽었다. 그럼 지금까지의 싸움은, 대체 무엇이었지.' },
+        { p: 1, t: 'cider', s: '“어이, 장난치지 마라.” {hero}는 이를 악물고 웃었다. “그럼 이쪽에서 문지기를 해 줬어야지. 왜 이렇게 만드는 거야.”' },
+        { p: 1, t: 'immersion', s: '{hero}는 기록을 덮으며 눈을 감았다. 적의 실체를 알게 된다는 것은, 때로는 지금까지의 모든 것을 지우는 일이었다.' },
+        { p: 1, t: 'comic', s: '“지켜 주던 자가, 왜 흑막이 돼.” {hero}는 머리를 긁적였다. “이거, 나중에 정정 기사라도 내야 하는 거 아냐?”' },
+        { p: 0, m: 'MOD1' },
+        { p: 1, s: '“진짜 문을 연 건, 그 뒤에 있던 다른 무언가야.” {mentor}의 목소리가 가라앉았다. “{item}이 금이 간 것도, {powerA}가 각성한 것도… 전부 그 문 너머의 존재가 부른 거야.”' },
+        { p: 0, s: '그 이름을 입에 올린 순간, {school}의 등불이 일제히 꺼졌다. 어둠 속에서 낮은 목소리가 울렸다. “드디어, 알게 되었군.”' },
+        { p: 1, s: '그 목소리의 주인은—{bossName}의 잔영이었다. “이제 문은, 누구도 닫을 수 없다. 너의 힘도, 그 문에서 나온 것이니.”' },
+        { p: 0, s: '{hero}는 {item}을 꽉 쥐었다. 금이 간 틈 사이로 빛이 새어 나왔다. 그것은 아직, 고요했다. “네가 이겼다? 아직 아니야. 아직, 내가 뭘 할 수 있는지 모르잖아.”' },
+        { p: 1, s: '{rivalName}가 검을 고쳐 쥐며 낮게 말했다. “…네가 문을 닫겠다면, 나도 간다. 이번엔, 혼자 가지 마.”' },
+        { p: 0, s: '{friendName}가 고개를 끄덕였다. “{hero}, 우리 같이 닫자. 그 문.”' },
+        { p: 0, s: '그날 밤, {hero}는 처음으로 웃지 않고 결심했다. 적이 단순한 악당이 아니라는 사실은, 오히려 발걸음을 무겁게 만들었다. — 제 {ch}화 끝.' },
+        { p: 2, s: '진실은 언제나, 사람을 두 번 무너뜨린다. 한 번은 알게 되었을 때, 한 번은 그것을 받아들여야 할 때.' }
+      ]
+    },
+    {
+      key: 'awaken', title: '눈뜨는 각성',
+      blocks: [
+        { p: 0, s: '문의 진실을 알게 된 뒤, {hero}는 {arcPlace}로 향했다. “저 문을 닫으려면, 내가 아직 쓰지 못한 힘이 있어.”' },
+        { p: 1, s: '그곳에서 기다리고 있던 것은 예상대로 {arcEnemy}였다. “…도망치지 않고 왔는가. 문에 이끌린 자답군.”' },
+        { p: 0, s: '이번엔 달랐다. {hero}의 {skill1}을 시작으로, {powerA}가 몸 밖으로 흘러나와 갑옷처럼 감쌌다. 머릿속에 낯선 문장들이 하나씩 떠오르기 시작했다.' },
+        { p: 1, s: '그것은 {item}에 새겨진 룬의 기억이었다. 문을 지키던 자들의, 아주 오래된 기록. “이게… 내가 몰랐던 힘.”' },
+        { p: 0, t: 'cider', s: '“좋아, 시험해 보자.” {hero}는 지면을 밟고 몸을 낮췄다. 다음 순간, 눈으로 쫓을 수 없을 만큼 빠른 궤적이 {arcPlace}를 가로질렀다.' },
+        { p: 0, t: 'immersion', s: '{hero}는 천천히 숨을 내쉬었다. 세상의 소리가 멀어지고, 심장 박동만이 또렷하게 들렸다. 그 박동에 맞춰, 몸 안의 힘이 한 점으로 모였다.' },
+        { p: 0, t: 'comic', s: '“오, 이거? 뭔가 엄청난 게 손에 잡히는데.” {hero}는 눈을 반짝이며 자기 손을 내려다봤다. “나, 이거 연습 좀 해 두면 진짜 멋있어지겠는데?”' },
+        { p: 0, m: 'MOD1' },
+        { p: 0, s: '— {arcSkill}. {hero}의 몸에서 터져 나온 빛이, {arcEnemy}의 방어를 정면으로 찢고 지나갔다.' },
+        { p: 1, s: '“그, 힘은… 정말로, 문의 열쇠였구나.” {arcEnemy}가 무릎을 꿇었다. “네가 문을 닫는 날, 나도 함께 사라지겠지. …한 번만, 믿어 보지.”' },
+        { p: 1, s: '{hero}는 그 말을 인정하지도, 부정하지도 않았다. 그저 {item}을 주머니에 넣고, {arcPlace}를 나왔다. 발걸음이, 처음으로 가벼웠다.' },
+        { p: 1, s: '{school}로 돌아온 {hero}를, 동료들이 기다리고 있었다. “그 표정… 뭘 찾은 거야?” {friendName}의 물음에 {hero}는 짧게 답했다. “네 문을 닫을 방법.”' },
+        { p: 1, s: '{mentor}의 병상 곁에서, {hero}는 낮게 말했다. “선생님. 이번엔, 제가 지킬게요.” {mentor}는 희미하게 웃으며 고개를 끄덕였다.' },
+        { p: 0, s: '그러나 그 밤, 하늘에 금이 가며 {bossGroup}의 그림자가 다시 드리워졌다. 문 너머에서, 진짜가 움직이기 시작한 것이다. — 제 {ch}화 끝.' },
+        { p: 2, s: '각성은 끝이 아니었다. 이제는, 이 힘으로 지켜야 할 차례였다.' }
+      ]
+    },
+    {
+      key: 'vanguard', title: '전초전',
+      blocks: [
+        { p: 0, s: '드디어 {bossGroup}의 본대가 움직였다. 그 선봉에 선 것은—{arcEnemy}. “문을 닫겠다면, 나부터 넘어가라.”' },
+        { p: 1, s: '{arcPlace}는 이미 전장이 되어 있었다. {school}의 방어선은 절반이 무너졌고, {rivalName}가 피투성이가 된 채 버티고 있었다. “…늦었어. 빨리 와.”' },
+        { p: 0, s: '“이번엔, 내가 간다.” {hero}는 숨을 고르고 {powerA}를 끌어올렸다. 손끝에서 일었던 빛이 이제는 온몸을 감쌌다. — {arcSkill}.' },
+        { p: 0, s: '전세는 처음부터 한쪽으로 기울었다. {arcEnemy}의 공격을 흘려 내리고, 빈틈을 노려 한 번, 두 번, 정확하게 꽂았다. 그 아래에 있던 적의 대열이 무너지기 시작했다.' },
+        { p: 1, t: 'cider', s: '“이 정도는 돼야, 전초전이지.” {hero}는 어깨에 걸친 피를 툭 털어 내고 연달아 몰아붙였다. 상대는 이제, 공격을 제대로 막지도 못했다.' },
+        { p: 1, t: 'immersion', s: '{hero}는 소리 죽여 숨을 내쉬었다. 적의 움직임이 느리게 보였다. 한 걸음, 또 한 걸음. 승리를 확신할 때는, 언제나 조용해야 했다.' },
+        { p: 1, t: 'comic', s: '“야, 아까 그 호언장담은 어디 갔어?” {hero}는 여유롭게 몸을 피하며 말했다. “그래도 이번엔, 좀 오래 버텼다. 칭찬해 줄게.”' },
+        { p: 0, m: 'MOD1' },
+        { p: 0, s: '최후의 일격이 떨어졌다. {arcEnemy}가 흩어지는 그림자 속에서, 마지막으로 이렇게 말했다. “…문 너머에는… 내가 아는 것보다 훨씬 큰 것이 있어. 진짜를, 보게 될 거다.”' },
+        { p: 1, s: '그 말과 함께, 적의 군세는 물러났다. {school}의 사람들이 환호성을 터뜨렸다. “이겼다! 저 놈들을 쫓아냈어!”' },
+        { p: 1, s: '그러나 {hero}는 웃지 않았다. 적의 마지막 말이 귓가에서 떠나지 않았다. 문 너머의 진짜. 그 말이 뜻하는 것은 하나뿐이었다.' },
+        { p: 1, s: '{mentor}가 부축을 받으며 걸어왔다. “이제 남은 건, 문 그 자체다. {hero}… 두렵구나?” “…조금요. 하지만, 피할 생각은 없어요.”' },
+        { p: 1, s: '{friendName}가 {hero}의 옆에 서서 하늘을 올려다봤다. “다 같이 가자. 그 문, 다 같이 닫자.”' },
+        { p: 0, s: '그날 밤, {school}의 광장에는 모닥불이 피었고, 사람들은 오랜만에 잠시 웃으며 지난 날을 이야기했다.' },
+        { p: 0, s: '하지만 하늘 저편의 문은, 조금씩 더 크게 열리고 있었다. — 제 {ch}화 끝.' },
+        { p: 2, s: '전초전은 이겼다. 이제, 진짜 결전만이 남아 있었다.' }
+      ]
+    },
+    {
+      key: 'rift', title: '심연의 문',
+      blocks: [
+        { p: 0, s: '전초전이 끝나고 며칠 뒤, 하늘에 열린 문틈에서 검은 비가 내리기 시작했다. 닿은 땅은 마르고, 닿은 사람은 기억을 잃었다.' },
+        { p: 1, s: '“문이, 더 열렸어.” {mentor}의 얼굴이 굳었다. “저건 이제 진짜의 얼굴이 보이는 틈이다. 저 틈이 완전히 열리면, 이 세계는…”' },
+        { p: 0, s: '{arcPlace}에서 다시 {arcEnemy}가 나타났다. 이번엔, 이전과는 격이 달랐다. “문이 나를 다시 불렀다. 이번에는, 지난번처럼 끝나지 않는다.”' },
+        { p: 1, s: '전투는 길고 지독했다. {hero}의 {arcSkill}이 번쩍일 때마다 적은 물러섰지만, 곧 다시 일어나 웃었다. “…너의 힘으로는, 이 문을 닫을 수 없어. 문은 이미 너의 힘보다 커졌다.”' },
+        { p: 1, t: 'cider', s: '“그럼 문을 닫는 힘을 더 키우면 되지.” {hero}는 숨을 헐떡이며 웃었다. “그게 안 될 것 같아?”' },
+        { p: 1, t: 'immersion', s: '{hero}는 무릎을 짚고 숨을 몰아쉬었다. 손끝이 떨렸다. 그러나 눈빛만은, 한 걸음도 물러서지 않았다.' },
+        { p: 1, t: 'comic', s: '“아니, 문 닫는 게 이렇게 어려운 일이었어?” {hero}는 목을 축이며 중얼거렸다. “이거, 문짝 하나 수리하는 것도 아니고 진짜.”' },
+        { p: 0, s: '간신히 적을 물리쳤지만, 하늘의 틈은 닫히지 않았다. 대신 틈 사이로, 낯선 기운이 쏟아져 내렸다. 그것은 분명한 의지였다.' },
+        { p: 1, s: '— “네가 아무리 발버둥 쳐도, 문은 이미 열렸다.” 그 목소리와 함께, {bossGroup}의 남은 간부들이 일제히 고개를 숙였다.' },
+        { p: 1, s: '{hero}가 다시 문을 봤다. 그 틈 너머로, 전에 보지 못한 왕좌의 윤곽이 어렴풋이 보였다. 저것이, 이 모든 것의 시작이었다.' },
+        { p: 1, s: '{rivalName}가 피 묻은 검을 짚고 일어섰다. “…문 너머에 뭐가 있어도, 결국 사람이지. 사람은, 베어지니까.”' },
+        { p: 0, s: '{hero}는 {item}을 꺼내 하늘로 들어 올렸다. 금이 간 틈에서 빛이 흘러나와, 문의 검은 틈과 맞부딪혔다. 잠시, 세상이 고요해졌다.' },
+        { p: 0, s: '그리고 {hero}는 알게 되었다. 문을 닫으려면, 문 너머로 가야 한다는 것을. — 제 {ch}화 끝.' },
+        { p: 2, s: '문은 이미 열렸다. 이제 남은 선택은 하나뿐이었다. 들어가는 것, 아니면 이 세계를 잃는 것.' }
+      ]
+    },
+    {
+      key: 'lastGuard', title: '마지막 간수',
+      blocks: [
+        { p: 0, s: '{bossGroup}의 마지막 간수가, 문 앞을 지키고 있었다. — {arcEnemy}. “문 너머로 가고 싶다면, 내 검은 피로 열어야 한다.”' },
+        { p: 1, s: '{arcPlace}에서 벌어진 결투는, 지금까지의 싸움과는 차원이 달랐다. 한 합, 한 합이 맞부딪칠 때마다 땅이 갈라지고, 하늘이 울렸다.' },
+        { p: 0, s: '“너희는 문이 무엇인지도 모른다.” {arcEnemy}가 검을 휘두르며 외쳤다. “문은 열려야 한다. 그래야 이 세계가 다시 시작된다!”' },
+        { p: 1, s: '“이 세계는 끝내려고 있는 거야.” {hero}는 {arcSkill}을 정면으로 맞받아쳤다. “다시 시작하는 건, 끝내 버린 다음이어야 해. 우리는, 아직 끝내지 않아.”' },
+        { p: 1, t: 'cider', s: '“그러니까.” {hero}는 웃으며 검을 고쳐 쥐었다. “네가 지키는 문, 오늘 내가 열 테니까. 그 대신, 닫는 건 내가 한다.”' },
+        { p: 1, t: 'immersion', s: '{hero}는 상대의 숨이 흐트러지는 순간을 기다렸다. 눈을 깜빡이지 않고, 한 호흡의 틈만을 노렸다.' },
+        { p: 1, t: 'comic', s: '“마지막 간수? 별명이 좀 거창하신데.” {hero}는 어깨를 으쓱했다. “그럼 오늘부로 해고야. 수고했어요.”' },
+        { p: 0, m: 'MOD1' },
+        { p: 0, s: '긴 승부 끝에, {arcEnemy}의 검기가 흩어졌다. {hero}의 한 합이, 간수의 가슴을 정확히 꿰뚫었다.' },
+        { p: 1, s: '쓰러지며, {arcEnemy}는 마지막으로 문을 돌아봤다. “…이기고도, 너는 후회할 거다. 문 너머에는… 진짜가…” 그 말을 끝으로, 그림자가 사라졌다.' },
+        { p: 1, s: '문 앞에 남은 것은 {hero}와 동료들뿐이었다. {rivalName}가 창에 기대어 말했다. “…들어가면, 못 돌아올지도 몰라.”' },
+        { p: 1, s: '{friendName}는 단호하게 고개를 저었다. “돌아와. 우리가 기다리고 있을 테니까, 꼭.”' },
+        { p: 1, s: '{hero}는 동료들의 얼굴을 한 명씩 바라봤다. {mentor}의 희미한 웃음, {rivalName}의 까칠한 표정, {friendName}의 걱정 섞인 눈빛. 전부 기억에 새겼다.' },
+        { p: 0, s: '{hero}가 문에 손을 댔다. 문은 스스로 열리며, 검은 안개를 내뿜었다. — 제 {ch}화 끝.' },
+        { p: 2, s: '이제, 남은 것은 결전뿐이다.' }
+      ]
+    },
+    {
+      key: 'eve', title: '결전 전야',
+      blocks: [
+        { p: 0, s: '문이 열리기 전 마지막 밤, {school}의 모두가 한자리에 모였다. {arena}에는 간단한 식탁이 차려졌고, 사람들은 오랜만에 무기를 내려놓았다.' },
+        { p: 1, s: '{friendName}가 웃으며 말했다. “처음 봤을 때 넌, 정말 꼴찌였는데.” “지금도 그런데?” “음… 이제는, 우리의 자랑이지.”' },
+        { p: 1, s: '{rivalName}가 술잔을 기울이며 한숨을 쉬었다. “…솔직히 아직도 인정하기 싫지만. 네가 없었으면, 우리는 여기까지 오지도 못했어.”' },
+        { p: 0, t: 'cider', s: '“그래서, 내일 내가 다 해치울 거야. 빨리 끝내고 밥이나 먹자고.” {hero}는 빈 잔을 탁 내려놓으며 시원하게 웃었다.' },
+        { p: 0, t: 'immersion', s: '{hero}는 잔을 쥔 채 불빛을 내려다봤다. 내일, 모든 것이 끝난다는 사실이 실감 나지 않았다. 그래서 오히려, 지금의 이 온기가 소중했다.' },
+        { p: 0, t: 'comic', s: '“내일, 이기면 내가 한턱 쏜다.” {hero}의 말에 다들 조용해졌다. “…진짜? 아직 밥값도 안 갚은 사람이?” “그건… 이기고 나서 생각하자.”' },
+        { p: 1, s: '{mentor}가 {hero}를 조용히 불러 냈다. “이것을 가져가라.” 건네진 것은, {item}과 똑같은 모양의 오래된 열쇠 조각이었다. “문을 닫을 때, 네 몫의 힘으로 써라.”' },
+        { p: 1, s: '“돌아오겠다고, 약속했잖아.” {friendName}가 울먹이며 말했다. “지켜, 그 약속. 꼭.”' },
+        { p: 1, s: '{hero}는 {school}의 지붕 위에 올라가 하늘을 올려다봤다. 검은 틈은 어제보다 더 커져 있었다. 그 너머에서, 무언가가 지금도 {hero}를 내려다보고 있었다.' },
+        { p: 0, s: '{hero}는 {item}을 하늘로 들어 올렸다. 금이 간 틈 사이로 빛이 새어 나와, 밤하늘을 가로질렀다. “기다려. 내일, 끝내러 간다.”' },
+        { p: 1, s: '{rivalName}가 옆에 올라와 나란히 섰다. “혼자 멋있는 거 하지 마. 내일은 내가, 그 문까지 같이 간다.”' },
+        { p: 0, s: '그날 밤 {hero}는 꿈을 꾸지 않았다. 마음이 이상할 정도로 고요했다.' },
+        { p: 0, s: '새벽이 밝기 전, {school}의 종이 조용히 울렸다. — 제 {ch}화 끝.' },
+        { p: 2, s: '이제, 끝을 낼 시간이다.' }
+      ]
+    }
   ];
+
+  // 최종화 — 최후의 결전 + 갈등 해소 + 주인공의 변화 + 동료들과의 마무리 + 에필로그 + (완)
+  const HJ_FINALE = {
+    title: '최후의 결전',
+    blocks: [
+      { p: 0, s: '문이 활짝 열렸다. {hero}가 문 안으로 발을 들이자, 세상의 소리가 통째로 사라졌다. 검은 하늘 아래, 그곳은 {placeBig}이었다. 그리고 그 정면에—{boss}가 서 있었다.' },
+      { p: 1, s: '“기다렸다.” {boss}의 목소리는 전에 들었던 것과 달랐다. 낮고, 무겁고, 거대했다. “그날 네가 베었던 것은, 내 그림자였지. 진짜는… 처음부터 여기 있었다.”' },
+      { p: 1, s: '“{hero}.” 뒤에서 {friendName}가 불렀다. {rivalName}가 검을 뽑았고, {mentor}의 목소리가 메아리처럼 울렸다. “우리는, 여기 함께 있다.”' },
+      { p: 0, s: '전투가 시작됐다. {boss}가 손을 들자 {placeBig} 전체가 검게 물들었다. {hero}가 {skill1}을 쏘고, {rivalName}가 옆에서 길을 열었다. 하지만 어둠은, 끝없이 밀려왔다.' },
+      { p: 1, s: '“아직 부족하군.” {boss}의 일격이 {hero}를 벽으로 밀어냈다. 입에서 피가 튀었다. 무릎이 꺾였다. — 그러나 {hero}는, 웃고 있었다.' },
+      { p: 0, t: 'cider', s: '“이제야 좀, 싸울 맛이 나는데.” {hero}는 피를 닦고 비틀거리며 일어섰다. “너 하나를 위해 내가 얼마나 기다렸는지 알아?”' },
+      { p: 0, t: 'immersion', s: '{hero}는 숨을 몰아쉬며 {item}을 꺼냈다. 손안에서 금이 간 룬석이, 지금까지 본 적 없는 밝은 빛으로 울고 있었다. — 기다렸다는 듯이.' },
+      { p: 0, t: 'comic', s: '“으아, 진짜 아프다….” {hero}는 중얼거리며 일어섰다. “이거 끝나면, 진짜 병원부터 가야겠다. 그러니까 빨리 끝내자고.”' },
+      { p: 0, s: '{arcEnemy}의 마지막 잔재마저 빛 속으로 흩어지고, {hero}의 몸 안에서 {powerA}가 폭발적으로 타올랐다. 함께 걷고 함께 싸운 기억들이 한 점으로 모여들었다. — 각성한 {arcSkill}. 그리고 그 모든 것이 하나로 겹쳐진다. “{skill3}.”' },
+      { p: 0, s: '빛이 {placeBig}를 가로질렀다. {boss}의 어둠이 갈라지고, 그 안에서 놀란 눈동자가 드러났다. “……내가, 지다니. 이 작은 {lowRole}에게.”' },
+      { p: 1, s: '“넌 혼자였어.” {hero}는 검을 짚고 서서, 가쁜 숨을 몰아쉬며 말했다. “난, 아니거든.” 그 말에 {friendName}와 {rivalName}가, {hero}의 좌우에 나란히 섰다.' },
+      { p: 1, s: '최후의 일격이 떨어졌다. {boss}의 몸이 천천히 무너져 내렸고, {bossGroup}의 검은 문이 산산조각 났다. 하늘에 갈라져 있던 틈이, 빛의 조각으로 흩어지며 닫혔다.' },
+      { p: 0, s: '정적이 흘렀다. 그리고 다음 순간—하늘에서 햇빛이 쏟아져 내렸다. {school}의 모두가, {region}의 사람들이—모두가 하늘을 올려다보며 울고 웃었다.' },
+      { p: 1, s: '{friendName}가 달려와 {hero}의 목을 끌어안았다. “바보야… 진짜 돌아왔네. 진짜 돌아왔어!” {rivalName}는 한숨을 쉬며 웃었다. “…수고했다. 인정하지 않겠다고 말하기 싫을 만큼.”' },
+      { p: 1, s: '{mentor}가 {hero}의 어깨에 손을 올렸다. “네가 이 세계를 구했다. 그리고, 네가 이 세계의 규칙을 바꿨다.”' },
+      { p: 0, s: '그 뒤, {school}에는 잔치가 벌어졌다. {hero}의 이름은 이제 아무도 모르는 이가 없었고, {lowRole}라는 말은 옛날이야기가 되었다. {hero}는 그 소란 속에서 조용히, {item}을 손안에 올려다봤다.' },
+      { p: 0, s: '금이 갔던 룬석은 이제 아무 빛도 내지 않았다. 그저 조용히, {hero}의 손바닥 안에 누워 있을 뿐이었다.' },
+      { p: 1, s: '“고마워.” {hero}는 작게 속삭였다. {item}에게인지, 그동안 곁에 있어 준 사람들에게인지, 아니면 이 모든 이야기에게인지 — 알 수 없는 소리였다.' },
+      { p: 1, s: '처음 이 세계에 깨어났을 때, {hero}는 아무것도 기대하지 않는 자리였다. 이제 그 자리에는, 지켜 낸 사람들과 지켜 낸 하루들이 남아 있었다. 그 차이가, 그가 걸어온 길이었다.' },
+      { p: 2, s: '{hero}는 천천히 걸음을 옮겼다. 처음 이 세계에 깨어났을 때와 같은 아침이었다. 그러나 이번에는, 그 아침이 낯설지 않았다.' },
+      { p: 0, s: '그리고 이제, 이야기는 끝난다. — {hero}의 모험이, 여기서 완결된다. (완)' }
+    ]
+  };
+
+  // 완결 후 외전 — 짧고 따뜻한 에필로그
+  const HJ_SIDE = {
+    title: '외전 — 그 후의 하루',
+    blocks: [
+      { p: 0, s: '{hero}의 이야기가 끝난 뒤, {school}에는 작은 변화가 하나 생겼다. {lowRole}였던 {hero}의 이름 옆에, 이제 작게 ‘문을 닫은 자’라는 칭호가 붙었다.' },
+      { p: 1, s: '“아침이에요, {hero}!” {friendName}가 문을 열고 들어왔다. “오늘은 아무 일도 없을 거라던데요? 진짜 아무 일도?” “아무 일도 없어야 정상이지.”' },
+      { p: 1, t: 'cider', s: '“심심한데.” {hero}는 기지개를 켜며 일어섰다. “한 바퀴 돌고 오자. 요즘 나 태만해졌어.”' },
+      { p: 1, t: 'immersion', s: '{hero}는 창문으로 들어오는 햇빛을 바라봤다. 아무 일도 일어나지 않는 아침. 그것이 이제는, 가장 좋은 아침이었다.' },
+      { p: 1, t: 'comic', s: '“심심하니까, 누가 또 사건 안 일으키나.” {hero}의 말에 {friendName}가 빵 터졌다. “그런 말 하면 진짜 일어난다니까요?”' },
+      { p: 0, s: '{school}의 훈련장에는 여전히 새내기들이 넘어지고 일어서기를 반복하고 있었다. {hero}는 울타리에 기대어 그 모습을 한참 바라봤다.' },
+      { p: 1, s: '{rivalName}가 옆에 와서 한숨을 쉬었다. “저 중에 하나는, 너처럼 할 만한 거물이 나올까?” “글쎄. 나처럼은 아니어도, 괜찮은 친구는 나오겠지.”' },
+      { p: 0, s: '{hero}는 손안의 {item}을 꺼내 잠시 바라봤다. 여전히 아무 빛도 나지 않았다. 그래서 마음이 놓였다.' },
+      { p: 1, s: '{mentor}의 병상 곁에는, 매일 누군가가 찾아가 말동무를 해 드렸다. “오늘은 그 녀석이 또 말썽을 부렸지요.” “…그래도, 저는 저 녀석이 마음에 듭니다.”' },
+      { p: 0, s: '해가 기울고, {school}의 종이 울렸다. 그 평범한 소리를 들으며, {hero}는 천천히 걸음을 옮겼다.' },
+      { p: 0, s: '그리고 그 발걸음이, 새 이야기의 시작처럼 느껴졌다. (외전 끝)' }
+    ]
+  };
 
   const HJ_SUM = {
     1: '{hero}는 {school}의 {lowRole}로 깨어나 {rivalName}의 비웃음 속에서 {item}의 힘을 각성했다. {skill1} 한 방으로 모두를 침묵시켰고, 그 순간 {bossGroup}이 움직이기 시작했다.',
@@ -1267,14 +1518,71 @@
     3: '{friendName}가 {bossGroup}에게 붙잡혀 {place3}으로 끌려갔고, {hero}는 봉인을 뚫고 각성했다. — {skill2}. {bossName}가 직접 나서겠다고 선언했다.',
     4: '{hero}는 {placeBig}에서 {boss}와 맞서 결전을 끝냈다. 마지막 일격은 — {skill3}. 모두가 {hero}를 인정했지만, 검은 조각은 아직 끝나지 않은 이야기를 가리키고 있었다.'
   };
-  const HJ_SUM_CONT = '{hero}는 {arcPlace}에서 {arcEnemy}를 꺾었다. 그 순간 {arcSkill}이 깨어났고, 적은 {bossName}의 문이 이미 열렸다는 말을 남겼다.';
 
-  function hjModText(modId, chapterNo, seed) {
+  const HJ_SUM_ARC = {
+    call: '{hero}는 {arcPlace}에 나타난 {arcEnemy}와 첫 교전을 나누고 {bossGroup}의 표식을 다시 발견했다. 상대는 이 세계의 진짜 얼굴을 보여 주겠다며 그림자 속으로 사라졌다.',
+    ordeal: '{hero}는 {arcPlace}에서 {arcEnemy}에게 패해 {arcTest}를 실패했다. {mentor}의 조언과 {friendName}의 위로 속에서 더 강해져야 할 이유를 새겼다.',
+    secret: '{friendName}가 {bossGroup}의 문양과 얽힌 과거를 고백했고, {mentor}는 자신이 그 문을 닫았던 자라고 밝혔다. 문을 닫으려면 {item}을 지닌 {hero}의 힘이 필요하다는 진실이 드러났다.',
+    crisis: '{bossGroup}의 습격으로 {arcPlace}가 무너지고 {mentor}가 {hero}를 지키다 쓰러졌다. {hero}의 {powerA}가 폭주해 적을 몰아냈지만 {hero}는 그 힘을 감당하지 못했다.',
+    twist: '{friendName}가 찾은 기록으로 {bossGroup}의 문이 사실은 봉인이었고 {bossName}가 문지기였음이 드러났다. 진짜 문을 연 존재가 {hero}를 부른 장본인이라는 말에 모두가 흔들렸다.',
+    awaken: '{hero}는 {arcPlace}에서 {arcEnemy}를 상대로 {item}에 새겨진 룬의 기억을 깨우고 {arcSkill}을 각성했다. {hero}는 문을 닫을 방법을 찾아 동료들의 곁으로 돌아왔다.',
+    vanguard: '{hero}는 {arcPlace}에서 {arcEnemy}가 이끄는 {bossGroup} 본대를 격파했다. 적은 문 너머의 진짜를 경고하며 사라졌고, {school}에 잠시 평화가 찾아왔다.',
+    rift: '하늘의 문틈에서 검은 비가 내리고 {arcPlace}에서 {arcEnemy}가 다시 나타났다. {hero}는 적을 물리쳤지만 하늘의 틈은 닫히지 않았고, 문 너머로 진짜 왕좌가 보이기 시작했다.',
+    lastGuard: '{hero}와 동료들은 문 앞을 지키던 마지막 간수 {arcEnemy}를 꺾었다. 간수의 마지막 경고를 뒤로하고 {hero}는 문에 손을 댔다.',
+    eve: '결전 전날 밤 {school}의 모두가 한자리에 모여 마지막 시간을 나눴다. {mentor}는 오래된 열쇠 조각을 건넜고 {hero}는 동료들과 다시 만나기로 약속했다.'
+  };
+
+  const HJ_SUM_FINAL = '{hero}는 {placeBig}에서 {bossName}의 진짜 본체와 최후의 결전을 벌여 {bossGroup}의 문을 닫았다. 각성한 {arcSkill}과 {skill3}를 겹친 일격에 어둠이 걷혔고, 동료들과 {school}은 평화를 되찾았다. {hero}는 금이 간 {item}을 내려다보며 긴 여정을 마무리한다. (완결)';
+  const HJ_SUM_SIDE = '{hero}는 평화를 되찾은 {school}에서 평범한 하루를 보낸다. {friendName}, {rivalName}, {mentor}와 나눈 소소한 일상 속에서, 긴 모험을 마친 {hero}의 새로운 하루가 시작된다.';
+
+  function hjIsFinalChapter(work, n) {
+    const pe = Number(work && work.plannedEnd);
+    return !!(pe && n >= pe);
+  }
+
+  // 5화 이후 회차의 서사 단계 인덱스 (0..9). 완결 목표가 있으면 그 목표에 맞춰 단계를 배분한다.
+  function hjArcStageIndex(n, plannedEnd) {
+    const pool = HJ_ARC_STAGES.length;
+    const pe = Number(plannedEnd) || 0;
+    if (pe && pe > 5) {
+      const k = pe - 5;            // 최종화 전까지의 중반 회차 수 (5화~pe-1화)
+      const i = n - 5;
+      if (i < 0) return 0;
+      if (i >= k) return 7 + (((i - 7) % 3) + 3) % 3;
+      if (k === 5) return [0, 1, 2, 3, 6][i];
+      if (k === 6) return [0, 1, 2, 3, 5, 6][i];
+      if (k === 7) return i;
+      if (k <= pool) return i;
+      if (i < 7) return i;
+      return 7 + ((i - 7) % 3);
+    }
+    if (n <= 11) return Math.max(0, n - 5);
+    return 7 + ((n - 12) % 3);
+  }
+
+  // 단계별로 바뀌는 장소·적·시험·기술 슬롯 (세계관 키트의 extra* 배열을 회전하며 단계별 변주)
+  function hjArcSlots(kit, stageIdx) {
+    const places = (kit.extraPlaces && kit.extraPlaces.length) ? kit.extraPlaces : [kit.place2 || kit.place1 || '낯선 땅'];
+    const enemies = (kit.extraEnemies && kit.extraEnemies.length) ? kit.extraEnemies : [kit.threatMid || kit.threat1 || '정체불명의 적'];
+    const tests = (kit.extraTests && kit.extraTests.length) ? kit.extraTests : [kit.exam2 || kit.exam1 || '새 임무'];
+    const skills = (kit.extraSkills && kit.extraSkills.length) ? kit.extraSkills : [kit.skill2 || kit.skill1 || '새 힘'];
+    const tier = Math.floor(stageIdx / enemies.length);
+    const baseEnemy = enemies[stageIdx % enemies.length];
+    const enemy = tier === 0 ? baseEnemy : (tier === 1 ? '한층 강해진 ' + baseEnemy : '각성한 ' + baseEnemy);
+    return {
+      arcPlace: places[stageIdx % places.length],
+      arcEnemy: enemy,
+      arcTest: tests[stageIdx % tests.length],
+      arcSkill: skills[stageIdx % skills.length]
+    };
+  }
+
+  function hjModText(modId, useIdx, seed) {
     const arr = HJ_MOD_LINES[modId];
     if (!arr || !arr.length) return '';
-    // 작품마다 시작점은 다르게, 회차마다는 번갈아 나오게 (연속 중복 방지)
+    // 작품마다 시작점은 다르게, 쓰일 때마다(useIdx) 다음 줄로 넘어가게 (장편에서도 과다 반복 없음)
     const offset = hjHash(String(seed || 0) + ':' + modId) % arr.length;
-    const idx = ((chapterNo - 1) + offset) % arr.length;
+    const idx = (((Number(useIdx) || 0) + offset) % arr.length + arr.length) % arr.length;
     return arr[idx];
   }
 
@@ -1284,17 +1592,36 @@
     return 1;
   }
 
+  // 회차 n의 템플릿에 MOD 슬롯(1·2) 문단이 실제로 들어가는지 (과거 회차 회전 계산용)
+  function hjModBlockIncluded(work, chapterNo, slot, limit) {
+    if (chapterNo <= 4) {
+      if (slot === 1) return true;       // 1~4화 모두 MOD1 포함 (p:0)
+      return limit >= 2;                 // 1~4화의 MOD2는 p:2 (길게에서만)
+    }
+    if (hjIsFinalChapter(work, chapterNo)) return false;
+    if (slot !== 1) return false;
+    const s = hjArcStageIndex(chapterNo, work.plannedEnd);
+    return (s % 2) === 0;                // 아크 중반의 짝수 단계에만 MOD1
+  }
+
+  function hjModUseIndex(work, n, slot) {
+    const limit = hjLengthLimit(work.length);
+    let cnt = 0;
+    for (let k = 1; k < n; k++) {
+      if (hjModBlockIncluded(work, k, slot, limit)) cnt++;
+    }
+    return cnt;
+  }
+
   function hjCompose(blocks, ctx, work, limit, rng) {
     const out = [];
     const mods = work.mods || [];
     blocks.forEach(function (b) {
       if (b.p > limit) return;
       if (b.m) {
-        if (b.m === 'MOD1' && mods.length > 0) {
-          const t = hjModText(mods[0], ctx.ch, work.seed);
-          if (t) out.push(hjFill(t, ctx));
-        } else if (b.m === 'MOD2' && mods.length > 1) {
-          const t = hjModText(mods[1], ctx.ch, work.seed);
+        const slot = (b.m === 'MOD1') ? 1 : 2;
+        if (mods.length >= slot) {
+          const t = hjModText(mods[slot - 1], ctx['modUse' + slot] || 0, work.seed);
           if (t) out.push(hjFill(t, ctx));
         }
         return;
@@ -1306,19 +1633,19 @@
   }
 
   // 선택한 종족·직업·세계관 테마의 전용 문장을 회차 본문에 자연스럽게 끼워 넣는다.
+  // 장편(12화 이상)에서도 같은 문장이 과하게 반복되지 않도록, 회차마다 테마당 1개씩
+  // 4개 문장을 순환한다(12화에 각 3회 이하).
   function hjAddTraitLines(paras, ctx, work, n) {
     const traits = hjTraitsOf(work);
     if (!traits.length || !paras.length) return paras;
     const out = paras.slice();
     const picks = [];
-    // 테마가 하나면 두 군데, 여러 개면 테마마다 한 군데씩 (최대 4)
     const queue = traits.slice(0, 4);
-    if (queue.length === 1) queue.push(queue[0]);
     const fractions = [0.22, 0.58, 0.8, 0.93];
     queue.forEach(function (tr, ti) {
       if (!tr.lines || !tr.lines.length) return;
       const offset = hjHash(String(work.seed || 0) + ':' + tr.id);
-      const idx = (offset + (n - 1) * 2 + ti) % tr.lines.length;
+      const idx = (((offset + (n - 1)) % tr.lines.length) + tr.lines.length) % tr.lines.length;
       const line = hjFill(tr.lines[idx], ctx);
       if (!line) return;
       const at = Math.max(1, Math.min(out.length - 1, Math.round(out.length * fractions[ti])));
@@ -1331,15 +1658,23 @@
   }
 
   // 데모 모드 회차 생성 (순수 함수: DOM 접근 없음)
-  function hjBuildChapter(work, n) {
+  // opts.final: 최종화 강제 / opts.side: 완결 후 외전
+  function hjBuildChapter(work, n, opts) {
+    opts = opts || {};
     const kit = hjEffectiveKit(work);
     const traits = hjTraitsOf(work);
     const chCount = (work.chapters && work.chapters.length) || 0;
     const rng = hjRng(hjHash(String(work.seed || 0) + ':' + n + ':' + chCount));
     const ctx = hjMakeContext(work, n);
     let chTitle, blocks, summaryTpl;
+    let isFinal = false, isSide = false;
 
-    if (n === 1) {
+    if (opts.side) {
+      isSide = true;
+      chTitle = HJ_SIDE.title;
+      blocks = HJ_SIDE.blocks;
+      summaryTpl = HJ_SUM_SIDE;
+    } else if (n === 1) {
       chTitle = (traits[0] && traits[0].chTitle) ? traits[0].chTitle : kit.chTitles[0];
       blocks = HJ_CH1;
       summaryTpl = HJ_SUM[1];
@@ -1355,34 +1690,53 @@
       chTitle = kit.chTitles[3];
       blocks = HJ_CH4;
       summaryTpl = HJ_SUM[4];
+    } else if (opts.final || hjIsFinalChapter(work, n)) {
+      isFinal = true;
+      const lastStage = HJ_ARC_STAGES.length - 1;
+      const slots = hjArcSlots(kit, lastStage);
+      ctx.arcPlace = kit.placeBig;
+      ctx.arcEnemy = slots.arcEnemy;
+      ctx.arcTest = slots.arcTest;
+      ctx.arcSkill = slots.arcSkill;
+      chTitle = HJ_FINALE.title;
+      blocks = [HJ_ARC_RECAP].concat(HJ_FINALE.blocks);
+      summaryTpl = HJ_SUM_FINAL;
     } else {
-      const i = (n - 5) % kit.extraPlaces.length;
-      ctx.arcPlace = kit.extraPlaces[i];
-      ctx.arcEnemy = kit.extraEnemies[i];
-      ctx.arcTest = kit.extraTests[i];
-      ctx.arcSkill = kit.extraSkills[i];
-      chTitle = kit.contTitles[(n - 5) % kit.contTitles.length];
-      blocks = HJ_CONT;
-      summaryTpl = HJ_SUM_CONT;
+      const s = hjArcStageIndex(n, work.plannedEnd);
+      const stage = HJ_ARC_STAGES[s] || HJ_ARC_STAGES[0];
+      const slots = hjArcSlots(kit, s);
+      ctx.arcPlace = slots.arcPlace;
+      ctx.arcEnemy = slots.arcEnemy;
+      ctx.arcTest = slots.arcTest;
+      ctx.arcSkill = slots.arcSkill;
+      chTitle = stage.title;
+      blocks = [HJ_ARC_RECAP].concat(stage.blocks);
+      summaryTpl = HJ_SUM_ARC[stage.key] || HJ_SUM_ARC.call;
     }
 
     const limit = hjLengthLimit(work.length);
+    ctx.modUse1 = hjModUseIndex(work, n, 1);
+    ctx.modUse2 = hjModUseIndex(work, n, 2);
     const baseParas = hjCompose(blocks, ctx, work, limit, rng);
     const paras = hjAddTraitLines(baseParas, ctx, work, n);
-    return {
+    const out = {
       n: n,
       title: chTitle,
       paragraphs: paras,
       summary: hjFill(summaryTpl, ctx)
     };
+    if (isFinal) out.final = true;
+    if (isSide) out.side = true;
+    return out;
   }
 
   /* == DEMO-ENGINE:END == */
+
   // ------------------------------------------------------------------
   // 5. 저장소 · 공용 상태
   // ------------------------------------------------------------------
   const STORAGE_KEY = 'hanjul.novel.v1';
-  const APP_VERSION = '1.0';
+  const APP_VERSION = '1.3';
 
   const DEFAULT_SETTINGS = {
     mode: 'demo',            // demo | gemini | proxy
@@ -1393,6 +1747,7 @@
     rate: 1.0,               // TTS 기본 배속
     autoScroll: true,        // 읽는 문단 자동 스크롤
     continuousPlay: true,    // 한 화가 끝나면 다음 화를 이어서 듣기
+    ttsEngine: 'device',     // device(기기 무료 음성) | ai(AI 오디오북 성우급 TTS)
     theme: 'dark',           // dark | paper
     fontSize: 18,            // 리더 본문 글자 크기(px)
     voiceURI: '',            // 선택한 한국어 음성(voiceURI 또는 name)
@@ -1441,6 +1796,7 @@
     if (['demo', 'gemini', 'proxy'].indexOf(state.settings.mode) < 0) state.settings.mode = 'demo';
     state.settings.autoScroll = state.settings.autoScroll !== false;
     state.settings.continuousPlay = state.settings.continuousPlay !== false;
+    state.settings.ttsEngine = state.settings.ttsEngine === 'ai' ? 'ai' : 'device';
   }
 
   let saveTimer = null;
@@ -1486,6 +1842,15 @@
     'player', 'pp-fill', 'tts-prev', 'tts-play', 'tts-next', 'tts-stop', 'tts-para', 'tts-status',
     'speed-row', 'voice-select', 'tts-continuous', 'tabbar',
     'btn-install',
+    'player-panel', 'btn-player-toggle', 'btn-sound-test', 'sound-test-result',
+    'btn-finish-story', 'reader-final-badge',
+    'tts-engine-seg', 'tts-engine-hint', 'tts-engine-note', 'btn-sound-test-settings', 'sound-test-result-settings',
+    'view-webtoon', 'webtoon-home', 'webtoon-form', 'webtoon-idea', 'webtoon-chips', 'webtoon-count-seg', 'webtoon-idea-count', 'webtoon-count-hint',
+    'webtoon-hero-input', 'btn-webtoon-from-novel', 'btn-webtoon-generate', 'webtoon-mode-note',
+    'webtoon-viewer', 'webtoon-viewer-title', 'webtoon-viewer-meta', 'webtoon-diagram', 'btn-webtoon-save',
+    'btn-webtoon-back', 'btn-webtoon-read-book',
+    'webtoon-library-list', 'webtoon-library-empty', 'webtoon-library-count',
+    'webtoon-gen-overlay', 'webtoon-gen-title', 'webtoon-gen-step',
     'gen-overlay', 'gen-title', 'gen-step', 'gen-tip',
     'modal', 'modal-title', 'modal-message', 'modal-detail', 'modal-actions',
     'toast'
@@ -1581,7 +1946,7 @@
   }
 
   // ----- tab navigation -----
-  const TAB_NAMES = ['create', 'reader', 'library', 'settings'];
+  const TAB_NAMES = ['create', 'reader', 'webtoon', 'library', 'settings'];
   function switchTab(tab) {
     if (TAB_NAMES.indexOf(tab) < 0) tab = 'create';
     if (ui.tab === 'reader' && tab !== 'reader') stopTts(true);
@@ -1602,7 +1967,9 @@
       E.player.hidden = !currentChapter();
     } else {
       E.player.hidden = true;
+      setPlayerOpen(false);
     }
+    if (tab === 'webtoon') renderWebtoonView();
     if (tab === 'library') renderLibrary();
     if (tab === 'settings') renderSettings();
     window.scrollTo(0, 0);
@@ -1724,6 +2091,7 @@
       b.className = 'seg-btn' + (o.id === current ? ' is-on' : '');
       b.setAttribute('data-id', o.id);
       b.setAttribute('aria-pressed', o.id === current ? 'true' : 'false');
+      if (o.title) { b.title = o.title; b.setAttribute('aria-label', o.title); }
       b.textContent = o.label;
       b.addEventListener('click', function () { onSelect(o.id); });
       root.appendChild(b);
@@ -1747,16 +2115,36 @@
     const s = HJ_STYLES.find(function (x) { return x.id === ui.style; }) || HJ_STYLES[0];
     E.styleHint.textContent = s.hint;
   }
-  const HJ_CHAPTER_COUNTS = [1, 3, 5];
+  const HJ_FINAL_CHAPTERS = 12;              // 완결(12화) — 최종화 + 에필로그
+  const HJ_CHAPTER_COUNTS = [1, 3, 5, 10, 'final'];
+  function hjCountNumber(v) {
+    return v === 'final' ? HJ_FINAL_CHAPTERS : Math.max(1, Number(v) || 1);
+  }
+  function hjCountLabel(v) {
+    return v === 'final' ? '완결' : ((Number(v) || 1) + '화');
+  }
+  // 현재 회차 수에서 완결 목표 화수 (5화 미만 → 10화, 10화 미만 → 12화, 그 이상 → +3화)
+  function hjCompletionTarget(w) {
+    const c = ((w && w.chapters) || []).length;
+    const planned = Number(w && w.plannedEnd) || 0;
+    if (planned && planned > c) return planned;
+    if (c < 5) return 10;
+    if (c < 10) return 12;
+    return c + 3;
+  }
   function updateCountHint() {
-    const n = ui.chapterCount || 1;
+    const v = ui.chapterCount || 1;
     let hint = '1화만 빠르게';
-    if (n === 3) hint = '3화 연속 — 앞 화 요약을 이어서';
-    else if (n === 5) hint = '5화 연속 — 한 권으로 저장';
+    if (v === 3) hint = '3화 연속 — 앞 화 요약을 이어서';
+    else if (v === 5) hint = '5화 연속 — 한 권으로 저장';
+    else if (v === 10) hint = '10화 연속 — 장편 한 권 통째로';
+    else if (v === 'final') hint = '완결(' + HJ_FINAL_CHAPTERS + '화) — 최종화·에필로그까지';
     if (E.countHint) E.countHint.textContent = hint;
   }
   function generateBtnLabel() {
-    const n = ui.chapterCount || 1;
+    const v = ui.chapterCount || 1;
+    if (v === 'final') return '🏁 완결(' + HJ_FINAL_CHAPTERS + '화) 만들기';
+    const n = hjCountNumber(v);
     return '✨ ' + (n > 1 ? n + '화 ' : '1화 ') + '만들기';
   }
   function updateGenerateBtnLabel() {
@@ -1833,8 +2221,10 @@
       markSeg(E.styleSeg, id);
       updateStyleHint();
     });
-    renderSeg(E.countSeg, HJ_CHAPTER_COUNTS.map(function (n) { return { id: String(n), label: n + '화' }; }), String(ui.chapterCount), function (id) {
-      ui.chapterCount = Number(id) || 1;
+    renderSeg(E.countSeg, HJ_CHAPTER_COUNTS.map(function (v) {
+      return { id: String(v), label: hjCountLabel(v), title: v === 'final' ? ('완결(' + HJ_FINAL_CHAPTERS + '화) — 최종화·에필로그까지') : (v + '화 연속 생성') };
+    }), String(ui.chapterCount), function (id) {
+      ui.chapterCount = (id === 'final') ? 'final' : (Number(id) || 1);
       markSeg(E.countSeg, String(ui.chapterCount));
       updateCountHint();
       updateGenerateBtnLabel();
@@ -2062,7 +2452,10 @@
     };
   }
 
-  function buildNovelPrompt(work, n) {
+  function buildNovelPrompt(work, n, opts) {
+  opts = opts || {};
+  const isFinal = !!opts.final;
+  const isSide = !!opts.side;
     const styleMeta = HJ_STYLES.find(function (s) { return s.id === work.style; }) || HJ_STYLES[0];
     const lenMeta = HJ_LENGTHS.find(function (l) { return l.id === work.length; }) || HJ_LENGTHS[1];
     const tagIds = (work.tags && work.tags.length) ? work.tags.slice() : [work.primary];
@@ -2095,11 +2488,24 @@
         L.push('  제' + ch.n + '화 「' + (ch.title || '') + '」: ' + (ch.summary || ''));
       });
       L.push('');
-      L.push('[제' + n + '화 지시]');
-      L.push('- 앞 화의 사건·인물·복선을 자연스럽게 이어받아 “새로운” 전개를 쓴다. 앞 화와 같은 패턴이나 같은 승부 방식을 반복하지 않는다.');
-      L.push('- 앞 화의 마지막 훅(위협·선언·수수께끼)을 실제 사건으로 발전시킨다.');
-      L.push('- ' + (hero || '주인공') + '의 성장과 통쾌한 순간을 보여 주고, 더 큰 위협이나 반전으로 다음 화를 부르는 훅으로 끝낸다.');
-      L.push('- 이번 화는 제' + n + '화이며, 앞 화와 분명히 다른 장소·상대·사건을 쓴다.');
+      if (isSide) {
+        L.push('[외전 지시]');
+        L.push('- 완결 이후의 짧고 따뜻한 에필로그성 외전 1화를 쓴다. 큰 사건 없이 주인공과 동료들의 평범한 하루를 그린다.');
+        L.push('- 새 위협이나 떡밥을 만들지 말고, 마지막 문단을 “(외전 끝)”으로 끝낸다.');
+      } else if (isFinal) {
+        L.push('[최종화 · 완결 지시]');
+        L.push('- 이 화로 연재를 완결한다. 지금까지의 모든 주요 갈등과 복선을 회수하고 최종 결전을 끝낸다.');
+        L.push('- 주인공의 변화와 성장을 보여 주고, 동료들과의 마무리 인사, 평화를 되찾은 뒤의 에필로그를 반드시 포함한다.');
+        L.push('- 여운 있는 마지막 문장으로 끝내고, 마지막 문단 끝에 “(완)”을 정확히 붙인다.');
+        L.push('- chapterTitle 은 “최후의 결전”처럼 최종화에 어울리는 부제로 쓴다.');
+      } else {
+        L.push('[제' + n + '화 지시]');
+        L.push('- 앞 화의 사건·인물·복선을 자연스럽게 이어받아 “새로운” 전개를 쓴다. 앞 화와 같은 패턴이나 같은 승부 방식을 반복하지 않는다.');
+        L.push('- 앞 화의 마지막 훅(위협·선언·수수께끼)을 실제 사건으로 발전시킨다.');
+        L.push('- ' + (hero || '주인공') + '의 성장과 통쾌한 순간을 보여 주고, 더 큰 위협이나 반전으로 다음 화를 부르는 훅으로 끝낸다.');
+        L.push('- 이번 화는 제' + n + '화이며, 앞 화와 분명히 다른 장소·상대·사건을 쓴다.');
+        L.push('- 서사 단계(발단 → 전개 → 첫 시련 → 동료·비밀 → 중반 위기 → 반전 → 각성 → 전초전 → 최종 결전)에서 이번 화의 위치에 맞는 단계를 쓴다.');
+      }
     }
     L.push('');
     L.push('[문체 규칙]');
@@ -2114,23 +2520,25 @@
       L.push('{"title":"작품 제목(10자 내외)","world":"세계관 한 줄 요약(60자 내외)","hero":"주인공 한 줄 소개(60자 내외, 이름 — 설명)","chapterTitle":"1화 부제(12자 내외)","paragraphs":["문단1","문단2","..."],"summary":"1화 줄거리 2문장"}');
     } else {
       L.push('[출력 형식] 다른 말 없이 아래 키를 가진 JSON 객체 하나만 출력한다.');
-      L.push('{"chapterTitle":"제' + n + '화 부제(12자 내외)","paragraphs":["문단1","문단2","..."],"summary":"지금까지의 누적 줄거리 3문장 이내"}');
+      if (isFinal) L.push('{"chapterTitle":"최후의 결전 부제(12자 내외)","paragraphs":["문단1","문단2","...","... (완)"],"summary":"완결까지의 누적 줄거리 3문장 이내"}');
+      else L.push('{"chapterTitle":"' + (isSide ? '외전 부제' : '제' + n + '화 부제') + '(12자 내외)","paragraphs":["문단1","문단2","..."],"summary":"지금까지의 누적 줄거리 3문장 이내"}');
     }
     return { prompt: L.join('\n'), maxTokens: lenMeta.maxTokens || 8192 };
   }
 
   // 회차 생성 진입점 (데모/AI 공통 반환 형태: {n, title, paragraphs, summary, workTitle?, world?, hero?})
-  async function generateChapterFor(work, n, mode) {
+  async function generateChapterFor(work, n, mode, opts) {
+    opts = opts || {};
     const m = mode || state.settings.mode || 'demo';
     if (m === 'demo') {
       await sleep(520 + Math.random() * 340);
-      return hjBuildChapter(work, n);
+      return hjBuildChapter(work, n, opts);
     }
-    const built = buildNovelPrompt(work, n);
-    const opts = { maxTokens: built.maxTokens, temperature: 0.95, json: true };
+    const built = buildNovelPrompt(work, n, opts);
+    const callOpts = { maxTokens: built.maxTokens, temperature: 0.95, json: true };
     let out;
-    if (m === 'proxy') out = await callProxy(built.prompt, opts);
-    else out = await callGeminiDirect(built.prompt, opts);
+    if (m === 'proxy') out = await callProxy(built.prompt, callOpts);
+    else out = await callGeminiDirect(built.prompt, callOpts);
     let data;
     try {
       data = parseJsonLoose(out.text);
@@ -2166,9 +2574,20 @@
       E.btnNextChapter.disabled = !!busy;
       E.btnNextChapter.classList.toggle('is-busy', !!busy);
     }
+    if (E.btnFinishStory) {
+      E.btnFinishStory.disabled = !!busy;
+      E.btnFinishStory.classList.toggle('is-busy', !!busy);
+    }
   }
 
-  function appendChapterToWork(work, n, ch, mode, isNewWork) {
+  function isWorkCompleted(w) {
+    if (!w) return false;
+    if (w.status === 'completed') return true;
+    return (w.chapters || []).some(function (c) { return !!(c && c.final); });
+  }
+
+  function appendChapterToWork(work, n, ch, mode, isNewWork, opts) {
+    opts = opts || {};
     if (isNewWork && mode !== 'demo') {
       if (ch.workTitle) work.title = ch.workTitle;
       if (ch.world) work.world = ch.world;
@@ -2176,15 +2595,31 @@
     }
     const iso = new Date().toISOString();
     work.mode = mode;
-    work.chapters.push({
+    const isFinal = !!opts.final || !!ch.final;
+    const isSide = !!opts.side || !!ch.side;
+    const paras = (ch.paragraphs || []).slice();
+    if (isFinal && paras.length) {
+      // AI 응답에 (완) 표기가 없으면 마지막 문단 끝에 확실히 붙인다
+      const last = String(paras[paras.length - 1] || '');
+      if (last.indexOf('(완)') < 0) paras[paras.length - 1] = last.replace(/\s*$/, '') + ' (완)';
+    }
+    const rec = {
       n: n,
       title: ch.title || ('이야기 ' + n),
-      paragraphs: ch.paragraphs,
+      paragraphs: paras,
       summary: ch.summary || '',
       mode: mode,
       createdAt: iso
-    });
+    };
+    if (isFinal) rec.final = true;
+    if (isSide) rec.side = true;
+    work.chapters.push(rec);
     work.updatedAt = iso;
+    if (isFinal) {
+      work.status = 'completed';
+      work.completedAt = iso;
+      work.plannedEnd = n;
+    }
   }
 
   async function handleCreateSubmit(ev) {
@@ -2200,19 +2635,27 @@
     }
     const draft = hjBuildDraft({ tags: tags, premise: premise, style: ui.style, length: ui.length, heroName: heroName }, Date.now());
     draft.mode = state.settings.mode;
-    await runGeneration({ work: draft, n: 1, isNewWork: true, count: ui.chapterCount || 1 });
+    const isFinalRun = ui.chapterCount === 'final';
+    const count = isFinalRun ? HJ_FINAL_CHAPTERS : hjCountNumber(ui.chapterCount);
+    await runGeneration({ work: draft, n: 1, isNewWork: true, count: count, plannedEnd: isFinalRun ? HJ_FINAL_CHAPTERS : 0 });
   }
 
-  // 생성 완료 후 화면 전환 (만들기/다음 화 공용)
-  function finishGenerationUi(work, isNewWork, lastN, mode, totalMade) {
+  // 생성 완료 후 화면 전환 (만들기/다음 화/완결까지/외전 공용)
+  function finishGenerationUi(work, isNewWork, lastN, mode, totalMade, extra) {
+    extra = extra || {};
     hideGenOverlay();
     ui.generating = false;
     setGenerateBusy(false);
+    const totalCh = (work.chapters || []).length;
+    const finished = !!extra.final;
+    const sided = !!extra.side;
     if (isNewWork) {
       afterNewWorkFormReset();
       openReader(work.id, 0);
       switchTab('reader');
-      if (mode === 'demo') {
+      if (finished) {
+        toast('🏁 완결! 전 ' + totalCh + '화를 완성했어요 ✨');
+      } else if (mode === 'demo') {
         toast(totalMade > 1 ? totalMade + '화 완성! 내 서재에 한 권으로 저장했어요 ✨' : '1화 완성! 내 서재에 저장했어요 ✨');
       } else {
         toast(totalMade > 1 ? 'AI가 ' + totalMade + '화를 썼어요 ✨' : 'AI가 1화를 썼어요 ✨');
@@ -2223,7 +2666,9 @@
       renderReader(false);
       stopTts(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      toast((mode === 'demo' ? '데모 모드로 제 ' : '제 ') + lastN + '화 완성! ✨');
+      if (finished) toast('🏁 완결! 전 ' + totalCh + '화 완성! 최종화까지 저장했어요 ✨');
+      else if (sided) toast('외전 완성! ✨');
+      else toast((mode === 'demo' ? '데모 모드로 제 ' : '제 ') + lastN + '화 완성! ✨');
     }
   }
 
@@ -2239,8 +2684,9 @@
         '데모 모드로 대신 쓰고 있어요.'
       );
       await sleep(520 + Math.random() * 240);
-      const ch = hjBuildChapter(work, n);
-      appendChapterToWork(work, n, ch, 'demo', isNewWork && made === 0);
+      const opts = { final: hjIsFinalChapter(work, n) };
+      const ch = hjBuildChapter(work, n, opts);
+      appendChapterToWork(work, n, ch, 'demo', isNewWork && made === 0, opts);
       made++;
       if (!inLibrary) { state.works.unshift(work); inLibrary = true; }
       state.settings.lastWorkId = work.id;
@@ -2254,21 +2700,29 @@
     const work = params.work;
     const startN = params.n;
     const isNewWork = !!params.isNewWork;
-    const count = Math.max(1, params.count || 1);
-    const total = startN + count - 1;
+    const isSide = !!params.side;
     if (ui.generating) return;
+    let total = startN + Math.max(1, params.count || 1) - 1;
+    const pe = Number(params.plannedEnd) || 0;
+    if (!isSide && pe && pe >= startN) {
+      work.plannedEnd = pe;           // 완결 목표 — 마지막 화를 최종화·완결로 쓴다
+      total = pe;
+    }
+    const count = Math.max(1, total - startN + 1);
+    const willFinish = !isSide && !!(Number(work.plannedEnd) && total >= Number(work.plannedEnd));
     ui.generating = true;
     setGenerateBusy(true);
     stopTts(true);
     const mode = state.settings.mode || 'demo';
     const firstTitle = count > 1
-      ? ('제 ' + startN + '화~' + total + '화를 쓰고 있어요…')
-      : (isNewWork ? '1화를 쓰고 있어요…' : '제 ' + startN + '화를 쓰고 있어요…');
+      ? ((willFinish ? '🏁 완결까지 ' : '') + '제 ' + startN + '화~' + total + '화를 쓰고 있어요…')
+      : (isSide ? '✨ 외전을 쓰고 있어요…' : (isNewWork ? '1화를 쓰고 있어요…' : '제 ' + startN + '화를 쓰고 있어요…'));
     showGenOverlay(firstTitle, stepsFor(mode, isNewWork, startN), isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]);
     let generated = 0;
     let inLibrary = !isNewWork;
     try {
       for (let n = startN; n <= total; n++) {
+        const opts = { final: !isSide && hjIsFinalChapter(work, n), side: isSide };
         if (generated > 0) {
           showGenOverlay(
             '제 ' + n + '화를 쓰고 있어요…' + (count > 1 ? ' (' + (n - startN + 1) + ' / ' + count + ')' : ''),
@@ -2276,15 +2730,15 @@
             isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]
           );
         }
-        const ch = await generateChapterFor(work, n, mode);
-        appendChapterToWork(work, n, ch, mode, isNewWork && n === startN);
+        const ch = await generateChapterFor(work, n, mode, opts);
+        appendChapterToWork(work, n, ch, mode, isNewWork && n === startN, opts);
         generated++;
         if (!inLibrary) { state.works.unshift(work); inLibrary = true; }
         state.settings.lastWorkId = work.id;
         saveState();
         if (n < total) await sleep(60);
       }
-      finishGenerationUi(work, isNewWork, total, mode, generated);
+      finishGenerationUi(work, isNewWork, total, mode, generated, { final: willFinish, side: isSide, endN: total });
     } catch (err) {
       hideGenOverlay();
       ui.generating = false;
@@ -2300,13 +2754,14 @@
     const made = generated || 0;
     const remain = Math.max(1, remaining || 1);
     const hasPartial = made > 0;
+    const finishing = !!(Number(work.plannedEnd) && n <= Number(work.plannedEnd));
     const choice = await showModal({
       title: hasPartial ? ('제 ' + n + '화에서 멈췄어요') : '소설을 쓰지 못했어요',
       message: info.message + (hasPartial ? '\n이미 ' + made + '화까지는 내 서재에 저장했어요.' : ''),
       detail: info.detail,
       actions: [
         { label: '🔁 다시 시도', value: 'retry', kind: 'primary' },
-        { label: '🎭 데모 모드로 대신 쓰기 (무료)', value: 'demo', kind: 'ghost' },
+        { label: finishing ? '🎭 데모로 완결까지 채우기 (무료)' : '🎭 데모 모드로 대신 쓰기 (무료)', value: 'demo', kind: 'ghost' },
         { label: hasPartial ? '📖 저장한 화 읽기' : (isNewWork ? '✏️ 입력으로 돌아가기' : '닫기'), value: 'cancel', kind: 'ghost' }
       ]
     });
@@ -2329,7 +2784,7 @@
     try {
       const total = n + remain - 1;
       const madeAll = await generateDemoChapters(work, n, total, isNewWork, made);
-      finishGenerationUi(work, isNewWork, total, 'demo', madeAll);
+      finishGenerationUi(work, isNewWork, total, 'demo', madeAll, { final: !!(Number(work.plannedEnd) && total >= Number(work.plannedEnd)), endN: total });
     } catch (e2) {
       hideGenOverlay();
       ui.generating = false;
@@ -2348,7 +2803,26 @@
       window.scrollTo(0, 0);
       return;
     }
-    runGeneration({ work: work, n: ch.n + 1, isNewWork: false });
+    if (isWorkCompleted(work)) {
+      // 완결 후 — 외전 1화 이어 쓰기
+      runGeneration({ work: work, n: ch.n + 1, isNewWork: false, count: 1, side: true });
+      return;
+    }
+    runGeneration({ work: work, n: ch.n + 1, isNewWork: false, count: 1 });
+  }
+
+  // 리더의 "🏁 완결까지 쓰기" — 현재 화수에서 목표 완결 화수까지 한 번에 연속 생성
+  function handleFinishStory() {
+    const work = currentWork();
+    const ch = currentChapter();
+    if (!work || !ch || ui.generating) return;
+    if (isWorkCompleted(work)) return;
+    const lastCh = work.chapters[work.chapters.length - 1];
+    const lastN = lastCh ? lastCh.n : 0;
+    const target = hjCompletionTarget(work);
+    if (target <= lastN) return;
+    stopTts(true);
+    runGeneration({ work: work, n: lastN + 1, isNewWork: false, count: target - lastN, plannedEnd: target });
   }
   // ------------------------------------------------------------------
   // 11. 리더 화면
@@ -2421,6 +2895,13 @@
     }
   }
 
+  function chapterShortLabel(c) {
+    if (!c) return '';
+    if (c.final) return '최종화';
+    if (c.side) return '외전';
+    return '제' + c.n + '화';
+  }
+
   function renderReader(scrollTop) {
     const w = currentWork();
     const ch = currentChapter();
@@ -2432,8 +2913,12 @@
     }
     E.readerEmpty.hidden = true;
     E.readerArticle.hidden = false;
+    const completed = isWorkCompleted(w);
+    const atLast = ui.chIdx >= w.chapters.length - 1;
 
-    E.chapterPill.textContent = '제 ' + ch.n + '화 · ' + (ui.chIdx + 1) + ' / ' + w.chapters.length;
+    const pillLabel = ch.final ? '최종화' : (ch.side ? '외전' : ('제 ' + ch.n + '화'));
+    E.chapterPill.textContent = pillLabel + ' · ' + (ui.chIdx + 1) + ' / ' + w.chapters.length;
+    if (E.readerFinalBadge) E.readerFinalBadge.hidden = !completed;
 
     // 회차 목록 드롭다운
     if (E.chapterSelect) {
@@ -2441,7 +2926,7 @@
       w.chapters.forEach(function (c, idx) {
         const o = document.createElement('option');
         o.value = String(idx);
-        o.textContent = '제' + c.n + '화 · ' + (c.title || '');
+        o.textContent = chapterShortLabel(c) + ' · ' + (c.title || '');
         E.chapterSelect.appendChild(o);
       });
       E.chapterSelect.value = String(ui.chIdx);
@@ -2464,7 +2949,7 @@
     E.readerPremise.hidden = !w.premise;
     renderBrief(w, ch);
 
-    E.chLabel.textContent = '제 ' + ch.n + '화';
+    E.chLabel.textContent = ch.final ? '최종화 · 완결' : (ch.side ? '외전' : ('제 ' + ch.n + '화'));
     E.chTitle.textContent = ch.title || '';
 
     E.story.innerHTML = '';
@@ -2485,19 +2970,38 @@
 
     const chars = (ch.paragraphs || []).join('').length;
     const mins = Math.max(1, Math.round(chars / 380));
-    E.endLabel.textContent = '— 제 ' + ch.n + '화 끝 · ' + chars.toLocaleString('ko-KR') + '자 · 약 ' + mins + '분 —';
+    const endWord = ch.final ? '최종화 · 완결' : (ch.side ? '외전 끝' : ('제 ' + ch.n + '화 끝'));
+    E.endLabel.textContent = '— ' + endWord + ' · ' + chars.toLocaleString('ko-KR') + '자 · 약 ' + mins + '분 —';
 
-    const hasNext = ui.chIdx < w.chapters.length - 1;
-    E.btnNextChapter.textContent = hasNext
-      ? ('➡️ 다음 화 · 제 ' + (ch.n + 1) + '화')
-      : ('➡️ 다음 화 쓰기 · 제 ' + (ch.n + 1) + '화');
-    E.endNote.textContent = hasNext
-      ? '다음 화가 이미 있어요. 이어서 읽거나, 마지막 화에서 새 화를 쓸 수 있어요.'
-      : '다음 화는 앞 화 ' + w.chapters.length + '편의 줄거리와 인물 설정을 이어서 씁니다.';
+    const hasNext = !atLast;
+    if (hasNext) {
+      const nextCh = w.chapters[ui.chIdx + 1];
+      E.btnNextChapter.textContent = (nextCh && nextCh.side) ? ('➡️ 외전 읽기 · 제 ' + nextCh.n + '화') : ('➡️ 다음 화 · 제 ' + (ch.n + 1) + '화');
+    } else if (completed) {
+      E.btnNextChapter.textContent = '✨ 외전 쓰기 · 제 ' + (ch.n + 1) + '화';
+    } else {
+      E.btnNextChapter.textContent = '➕ 다음 화 쓰기 · 제 ' + (ch.n + 1) + '화';
+    }
+    if (E.btnFinishStory) {
+      if (atLast && !completed) {
+        const target = hjCompletionTarget(w);
+        E.btnFinishStory.hidden = false;
+        E.btnFinishStory.textContent = '🏁 완결까지 쓰기 · 완결(' + target + '화)';
+      } else {
+        E.btnFinishStory.hidden = true;
+      }
+    }
+    if (atLast && completed) {
+      E.endNote.textContent = '🏁 완결된 작품이에요. ✨ 외전 쓰기로 이야기를 한 편 더 이어 쓸 수 있어요.';
+    } else if (atLast) {
+      E.endNote.textContent = '다음 화는 앞 화 ' + w.chapters.length + '편의 줄거리와 인물 설정을 이어서 씁니다. 🏁 완결까지 쓰기를 누르면 완결(' + hjCompletionTarget(w) + '화)까지 한 번에 써요.';
+    } else {
+      E.endNote.textContent = '다음 화가 이미 있어요. 이어서 읽거나, 마지막 화에서 새 화를 쓸 수 있어요.';
+    }
 
     if (E.btnPrevChapter) E.btnPrevChapter.disabled = (ui.chIdx <= 0);
     if (E.btnNextChapterTop) {
-      E.btnNextChapterTop.textContent = hasNext ? '다음 화 ⏭' : '➕ 다음 화 쓰기';
+      E.btnNextChapterTop.textContent = hasNext ? '다음 화 ⏭' : (completed ? '✨ 외전 쓰기' : '➕ 다음 화 쓰기');
     }
 
     E.readerBrief.open = false;
@@ -2520,18 +3024,22 @@
       tts.playing = true;
       tts.paused = false;
       updatePlayer();
-      speakChunk(0, 0, 60);
+      speakChunk(0, 0);
     }
     return true;
   }
 
   // ------------------------------------------------------------------
-  // 12. 오디오북 (Web Speech API · speechSynthesis)
+  // 12. 오디오북 — ① 기기 무료 음성(Web Speech API) ② AI 오디오북(성우급 TTS)
+  //  ① iOS 사파리 대응: 사용자 탭 핸들러 안에서 speak()를 '동기'로 즉시 호출한다.
+  //     (타이머 콜백의 speak()는 iOS가 차단/무음 처리) 이어 읽기는 onend 체인으로
+  //     지연 없이 바로 다음 조각을 speak()한다. 일시정지는 cancel 후 위치를 기억했다가
+  //     재개 시 다시 speak()하는 안전한 방식을 쓴다.
+  //  ② AI 오디오북: Worker /tts(프록시) 또는 Gemini TTS 직접 호출로 문단 오디오를 받아
+  //     <audio>로 재생한다. 설정이 없거나 실패하면 기기 무료 음성으로 자동 폴백한다.
   // ------------------------------------------------------------------
-  // [확장 여지 — 향후 AI TTS] worker/gemini-proxy.js 에 TTS용 라우트(예: body.tts === true →
-  // Gemini TTS 모델 호출 후 오디오/URL 반환)를 추가하면, speakChunk() 대신 그 오디오를
-  // HTMLAudioElement로 재생하는 식으로 교체할 수 있습니다. 지금은 API 키 없이도 바로
-  // 체감할 수 있는 기기 내장 TTS의 음질(고품질 음성 자동 선택 + 문장 단위 호흡)을 개선합니다.
+  const TTS_SILENT_TIP = '소리가 안 나면 아이폰 측면 무음(진동) 스위치를 해제하거나 볼륨을 올려 주세요';
+
   const tts = {
     supported: (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'),
     paraChunks: [],
@@ -2541,26 +3049,170 @@
     chunkIdx: 0,
     playing: false,
     paused: false,
-    speaking: false,         // 현재 발화가 실제로 재생 중인지
-    pendingPos: null,        // 쉼 타이머 대기 중인 다음 [문단, 조각]
-    timer: null,             // 발화 예약 setTimeout id (항상 하나만 유지)
+    speaking: false,         // onstart / onplaying 이 실제로 확인된 뒤에만 true (정직 표시)
+    resumePos: null,         // 일시정지 후 이어 읽을 [문단, 조각]
     token: 0,
     voices: [],
-    voice: null
+    voice: null,
+    engine: null,            // null(미정) | 'device' | 'ai'
+    startWatch: null         // onstart 감시 타이머 (발화를 지연시키는 용도가 아님)
   };
 
-  // 발화 예약 타이머 정리 — 일시정지/정지/배속 변경/문단 이동 시 반드시 호출
-  function clearTtsTimer() {
-    if (tts.timer) {
-      clearTimeout(tts.timer);
-      tts.timer = null;
+  const AI_TTS = {
+    audio: null,
+    cache: {},
+    cacheOrder: [],
+    controller: null,
+    active: false,
+    waiting: false,
+    disabled: false,         // 이번 세션에서 실패 → 기기 음성으로 폴백
+    fallbackNotified: false,
+    warnedNoConfig: false
+  };
+  const AI_TTS_DIRECT_MODEL = 'gemini-2.5-flash-preview-tts';
+  const AI_TTS_DIRECT_VOICE = 'Kore';
+
+  function clearStartWatch() {
+    if (tts.startWatch) {
+      clearTimeout(tts.startWatch);
+      tts.startWatch = null;
     }
   }
 
-  // 문단을 '문장' 단위 조각으로 나눈다. 문장 사이에 짧은 쉼을 넣어 자연스럽게 읽기 위함.
-  // - 문장 끝(. ! ? …) 뒤에 닫는 따옴표/괄호가 붙은 경우도 그 문장에 포함
-  // - 대사(“…”) 뒤 서술이 이어져도 문장 경계로 나눠 호흡을 준다
-  // - 한 문장이 120자를 넘으면 쉼표·공백 위치에서 100자 안팎으로 나눈다
+  function rateForAudio() {
+    const r = Number(state.settings.rate) || 1.0;
+    return Math.max(0.5, Math.min(2.0, r));
+  }
+
+  // AI 오디오북 설정 — 프록시 우선, 없으면 Gemini 키 직접
+  function aiTtsConfig() {
+    const s = state.settings || {};
+    const proxyUrl = String(s.proxyUrl || '').trim();
+    const key = String(s.geminiKey || '').trim();
+    if (proxyUrl) return { kind: 'proxy', url: proxyUrl, token: String(s.proxyToken || '').trim() };
+    if (key) return { kind: 'gemini', key: key };
+    return null;
+  }
+
+  function resolveTtsEngine() {
+    if (state.settings.ttsEngine !== 'ai') return 'device';
+    if (AI_TTS.disabled) return 'device';
+    if (!aiTtsConfig()) return 'device';
+    if (typeof window === 'undefined' || typeof window.Audio !== 'function') return 'device';
+    return 'ai';
+  }
+
+  function aiTtsEndpoint(cfg) {
+    if (cfg.kind === 'proxy') {
+      let u = String(cfg.url || '').replace(/\/+$/, '');
+      if (/\/tts$/i.test(u)) return u;
+      return u + '/tts';
+    }
+    return GEMINI_BASE + encodeURIComponent(AI_TTS_DIRECT_MODEL) + ':generateContent?key=' + encodeURIComponent(cfg.key);
+  }
+
+  function pcmBase64ToWavUrl(b64, mimeType) {
+    const rateMatch = String(mimeType || '').match(/rate=(\d+)/i);
+    const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+    const bin = atob(String(b64 || ''));
+    const len = bin.length;
+    const wav = new Uint8Array(44 + len);
+    const view = new DataView(wav.buffer);
+    function wstr(off, str) { for (let i = 0; i < str.length; i++) wav[off + i] = str.charCodeAt(i); }
+    wstr(0, 'RIFF'); view.setUint32(4, 36 + len, true); wstr(8, 'WAVE');
+    wstr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    wstr(36, 'data'); view.setUint32(40, len, true);
+    for (let i = 0; i < len; i++) wav[44 + i] = bin.charCodeAt(i) & 0xff;
+    try {
+      const blob = new Blob([wav], { type: 'audio/wav' });
+      if (window.URL && typeof window.URL.createObjectURL === 'function') return window.URL.createObjectURL(blob);
+    } catch (err) { /* 아래 data URL 로 폴백 */ }
+    return 'data:audio/wav;base64,' + b64;
+  }
+
+  async function aiTtsFetchAudio(text) {
+    if (AI_TTS.cache[text]) return AI_TTS.cache[text];
+    const cfg = aiTtsConfig();
+    if (!cfg) throw new Error('no-tts-config');
+    let src = '';
+    if (cfg.kind === 'proxy') {
+      const headers = { 'Content-Type': 'application/json' };
+      if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+      const controller = (typeof AbortController === 'function') ? new AbortController() : null;
+      AI_TTS.controller = controller;
+      const res = await fetch(aiTtsEndpoint(cfg), {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({ text: text, format: 'json' }),
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) {
+        let d = null;
+        try { d = await res.json(); } catch (err) { d = null; }
+        const msg = (d && (typeof d.error === 'string' ? d.error : (d.error && d.error.message))) || ('HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      const ctype = String((res.headers && res.headers.get && res.headers.get('content-type')) || '').toLowerCase();
+      if (ctype.indexOf('json') >= 0 || typeof res.blob !== 'function') {
+        const data = await res.json();
+        const b64 = data && (data.audio || data.audioBase64);
+        const mime = (data && (data.mimeType || data.mime || '')) || 'audio/mpeg';
+        if (!b64) throw new Error('empty-audio');
+        if (/mpeg|mp3/i.test(mime)) src = 'data:' + mime + ';base64,' + b64;
+        else if (/pcm|L16/i.test(mime)) src = pcmBase64ToWavUrl(b64, mime);
+        else src = 'data:' + mime + ';base64,' + b64;
+      } else {
+        const blob = await res.blob();
+        src = (window.URL && typeof window.URL.createObjectURL === 'function') ? window.URL.createObjectURL(blob) : '';
+      }
+    } else {
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: '한국어 성우처럼 자연스럽게, 장면에 맞는 감정을 살려 낭독하세요:\n' + text }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: AI_TTS_DIRECT_VOICE } } }
+        }
+      };
+      const res = await fetch(aiTtsEndpoint(cfg), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      let data = null;
+      try { data = await res.json(); } catch (err) { data = null; }
+      if (!res.ok) {
+        const msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      let inline = null;
+      parts.forEach(function (p) { if (p && p.inlineData && p.inlineData.data) inline = p.inlineData; });
+      if (!inline) throw new Error('empty-audio');
+      const mime = inline.mimeType || 'audio/L16;codec=pcm;rate=24000';
+      if (/pcm|L16/i.test(mime)) src = pcmBase64ToWavUrl(inline.data, mime);
+      else src = 'data:' + mime + ';base64,' + inline.data;
+    }
+    if (!src) throw new Error('empty-audio');
+    AI_TTS.cache[text] = src;
+    AI_TTS.cacheOrder.push(text);
+    if (AI_TTS.cacheOrder.length > 24) {
+      const k = AI_TTS.cacheOrder.shift();
+      delete AI_TTS.cache[k];
+    }
+    return src;
+  }
+
+  function stopAiAudio() {
+    AI_TTS.active = false;
+    AI_TTS.waiting = false;
+    if (AI_TTS.controller) { try { AI_TTS.controller.abort(); } catch (err) {} AI_TTS.controller = null; }
+    const a = AI_TTS.audio;
+    if (a) {
+      try { a.onplaying = null; a.onended = null; a.onerror = null; } catch (err) {}
+      try { a.pause(); } catch (err) {}
+      try { if (a.removeAttribute) a.removeAttribute('src'); } catch (err) {}
+    }
+  }
+
+  // 문단을 '문장' 단위 조각으로 나눈다. (긴 문장은 110자 안팎에서 쉼표·공백 기준으로 분할 → iOS 15초 컷 방지)
   function splitChunks(text) {
     const str = String(text || '').replace(/\s+/g, ' ').trim();
     if (!str) return [];
@@ -2569,15 +3221,14 @@
     raw.forEach(function (part) {
       const s = part.trim();
       if (!s) return;
-      if (s.length <= 120) { out.push(s); return; }
+      if (s.length <= 110) { out.push(s); return; }
       let rest = s;
-      while (rest.length > 120) {
-        // 55~120자 구간에서 쉼표 → 세미콜론 → 공백 순으로 자연스러운 끊는 곳을 찾는다
-        const win = rest.slice(55, 121);
+      while (rest.length > 110) {
+        const win = rest.slice(50, 111);
         let cut = win.lastIndexOf(',');
         if (cut < 0) cut = win.lastIndexOf(';');
         if (cut < 0) cut = win.lastIndexOf(' ');
-        const idx = cut >= 0 ? (55 + cut + 1) : 100;
+        const idx = cut >= 0 ? (50 + cut + 1) : 90;
         const piece = rest.slice(0, idx).trim();
         if (piece) out.push(piece);
         rest = rest.slice(idx).trim();
@@ -2587,23 +3238,12 @@
     return out;
   }
 
-  // 방금 읽은 조각 뒤의 자연스러운 쉼(ms) — 문장 부호에 따라 180~280ms
-  function pauseAfterChunk(text, isParaEnd) {
-    const s = String(text || '').trim();
-    if (!s) return 180;
-    if (isParaEnd) return 280;
-    if (/(…|\.\.\.)\s*[”’"'」』)\]]*$/.test(s)) return 280;
-    if (/[?!]\s*[”’"'」』)\]]*$/.test(s)) return 250;
-    if (/[”’"'」』)\]]$/.test(s) && /[.!?…]/.test(s)) return 260; // 대사(따옴표) 전환
-    if (/[.!?…]\s*[”’"'」』)\]]*$/.test(s)) return 210;
-    if (/[,;:]$/.test(s)) return 150; // 긴 문장을 쉼표에서 나눈 경우
-    return 120;                       // 긴 문장을 문장 중간에서 나눈 조각
-  }
-
   function ttsPrepare(ch) {
-    clearTtsTimer();
-    tts.pendingPos = null;
+    clearStartWatch();
+    stopAiAudio();
+    tts.resumePos = null;
     tts.speaking = false;
+    tts.engine = null;
     if (tts.supported) {
       try { window.speechSynthesis.cancel(); } catch (err) {}
     }
@@ -2633,8 +3273,7 @@
     return '';
   }
 
-  // 한국어 음성 품질 점수 — 고품질 키워드와 최신 iOS 음성일수록 높고,
-  // 구형 Yuna / Compact / 로컬 기본 음성은 낮게 잡는다.
+  // 한국어 음성 품질 점수 — 고품질 키워드와 최신 iOS 음성일수록 높다.
   function koreanVoiceScore(v) {
     if (!v) return -9999;
     const lang = String(v.lang || '').replace('_', '-').toLowerCase();
@@ -2642,24 +3281,20 @@
     const hay = (String(v.name || '') + ' ' + String(v.voiceURI || '')).toLowerCase();
     let score = /^ko-kr$/.test(lang) ? 30 : 0;
 
-    // 고품질 키워드 최우선
     if (/premium/.test(hay)) score += 160;
     if (/enhanced/.test(hay)) score += 130;
     if (/natural|neural/.test(hay)) score += 120;
     if (/wavenet|studio/.test(hay)) score += 110;
-    if (/google/.test(hay) && /(한국|korean|ko-kr)/.test(hay)) score += 100; // Chrome "Google 한국의"
+    if (/google/.test(hay) && /(한국|korean|ko-kr)/.test(hay)) score += 100;
     if (/online/.test(hay)) score += 25;
 
-    // Apple iOS의 상대적으로 자연스러운 한국어 음성 (Sora·Jian·Mina·Minji 등 신세대)
     if (/\b(sora|jian|mina|minji)\b/.test(hay)) score += 75;
-    if (/yuna/.test(hay)) score += 15; // 구형 Yuna는 기본점, Enhanced/Premium이면 위 가산으로 올라감
-    if (/\b(suhyun|hyeri|seoyeon|jimin|gookmin|kyuri|jiyeon|seulgi)\b/.test(hay)) score += 35; // 삼성·기타 한국어 음성
+    if (/yuna/.test(hay)) score += 15;
+    if (/\b(suhyun|hyeri|seoyeon|jimin|gookmin|kyuri|jiyeon|seulgi)\b/.test(hay)) score += 35;
 
-    // 저품질 음성 감점
     if (/compact/.test(hay)) score -= 90;
     if (/espeak|pico|mbrola|festival/.test(hay)) score -= 200;
 
-    // 온라인·고품질 다운로드 음성 가산, 로컬 기본 음성은 약한 감점
     if (v.localService === false) score += 20;
     else if (/premium|enhanced|natural|neural|wavenet|studio|sora|jian|mina|minji/.test(hay)) score += 15;
     else score -= 15;
@@ -2675,7 +3310,6 @@
   }
 
   function pickAutoVoice() {
-    // tts.voices는 점수 내림차순으로 정렬되어 있으므로 첫 번째가 최고 품질
     return tts.voices.length ? tts.voices[0] : null;
   }
 
@@ -2745,10 +3379,12 @@
     const pIdx = total ? Math.max(0, Math.min(tts.paraIdx, total - 1)) : 0;
     E.ttsPara.textContent = total ? ('문단 ' + (pIdx + 1) + ' / ' + total) : '문단 0 / 0';
 
+    const engineNow = tts.engine || resolveTtsEngine();
     let status;
-    if (!tts.supported) status = '이 브라우저는 음성 읽기를 지원하지 않아요';
-    else if (tts.playing && tts.paused) status = '일시정지됨 · ▶를 누르면 이어서 읽어요';
-    else if (tts.playing) status = '읽는 중 · ' + Number(state.settings.rate).toFixed(1) + 'x';
+    if (tts.playing && tts.paused) status = '일시정지됨 · ▶를 누르면 이어서 읽어요';
+    else if (tts.playing && tts.speaking) status = '읽는 중 · ' + Number(state.settings.rate).toFixed(1) + 'x' + (engineNow === 'ai' ? ' · AI 성우' : '');
+    else if (tts.playing) status = (engineNow === 'ai') ? 'AI 성우 음성 준비 중…' : '소리를 준비하는 중…';
+    else if (!tts.supported && resolveTtsEngine() !== 'ai') status = '이 브라우저는 음성 읽기를 지원하지 않아요';
     else status = total ? '재생을 누르거나, 문단을 눌러 그 문단부터 읽어요' : '읽을 문단이 없어요';
     E.ttsStatus.textContent = status;
 
@@ -2783,20 +3419,43 @@
     return null;
   }
 
+  function firstChunkFrom(pIdx, cIdx) {
+    let p = Math.max(0, pIdx || 0);
+    let c = Math.max(0, cIdx || 0);
+    while (p < tts.paraChunks.length) {
+      const arr = tts.paraChunks[p] || [];
+      if (c < arr.length) return [p, c];
+      p++;
+      c = 0;
+    }
+    return null;
+  }
+
+  function firstParaFrom(pIdx) {
+    let p = Math.max(0, pIdx || 0);
+    while (p < tts.paraChunks.length) {
+      if ((tts.paraChunks[p] || []).length) return p;
+      p++;
+    }
+    return -1;
+  }
+
   function finishReading() {
+    clearStartWatch();
+    stopAiAudio();
     tts.token++;
     tts.playing = false;
     tts.paused = false;
     tts.chunkIdx = 0;
-    clearTtsTimer();
-    tts.pendingPos = null;
+    tts.resumePos = null;
     tts.speaking = false;
+    tts.engine = null;
     if (tts.supported) { try { window.speechSynthesis.cancel(); } catch (err) {} }
     clearParaHighlight();
 
     const w = currentWork();
     const ch = currentChapter();
-    // 다음 화 이어 듣기(기본 ON): 다음 화가 이미 있으면 자동으로 넘어가 계속 읽는다
+    // 다음 화 이어 듣기(기본 ON): 다음 화가 이미 있으면 자동으로 넘어가 계속 읽는다 (지연 없이 onend 체인)
     if (state.settings.continuousPlay !== false && w && ui.chIdx < w.chapters.length - 1) {
       ui.chIdx += 1;
       ui.paraIdx = 0;
@@ -2807,129 +3466,261 @@
       const nextCh = currentChapter();
       tts.playing = true;
       tts.paused = false;
+      tts.engine = null;
       updatePlayer();
-      speakChunk(0, 0, 100);
+      speakChunk(0, 0);
       toast('제 ' + (nextCh ? nextCh.n : '') + '화로 이어서 읽어요 ▶');
       return;
     }
     updatePlayer();
+    if (w && isWorkCompleted(w)) {
+      E.ttsStatus.textContent = '🏁 완결까지 다 읽었어요! 수고하셨어요';
+      return;
+    }
     E.ttsStatus.textContent = '제 ' + (ch ? ch.n : '') + '화를 다 읽었어요 🎉 다음 화를 이어 볼까요?';
     if (state.settings.autoScroll && E.btnNextChapter && E.btnNextChapter.scrollIntoView) {
       try { E.btnNextChapter.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
     }
   }
 
-  // 문장(조각) 하나를 예약 발화한다. delay가 있으면 그만큼 쉰 뒤 읽는다(문장 사이 호흡).
-  function speakChunk(pIdx, cIdx, delay) {
-    if (!tts.supported) return;
-    clearTtsTimer();
-    if (pIdx >= tts.paraChunks.length) { finishReading(); return; }
-    const chunks = tts.paraChunks[pIdx] || [];
-    if (!chunks.length) { speakChunk(pIdx + 1, 0, 0); return; }
-    if (cIdx >= chunks.length) { speakChunk(pIdx + 1, 0, 0); return; }
+  // ---- 재생 진입점: 기기 음성 / AI 오디오북 분기 ----
+  function speakChunk(pIdx, cIdx) {
+    if (!tts.engine) tts.engine = resolveTtsEngine();
+    if (tts.engine === 'ai') { aiSpeakPara(pIdx); return; }
+    speakChunkDevice(pIdx, cIdx);
+  }
 
-    tts.paraIdx = pIdx;
-    tts.chunkIdx = cIdx;
-    highlightPara(pIdx, true);
+  // 기기 무료 음성 — 사용자 탭/onend 체인 안에서 '동기'로 speak() 호출 (setTimeout 지연 없음)
+  function speakChunkDevice(pIdx, cIdx) {
+    clearStartWatch();
+    if (!tts.supported) return;
+    const pos = firstChunkFrom(pIdx, cIdx);
+    if (!pos) { finishReading(); return; }
+    const p = pos[0];
+    const c = pos[1];
+    const chunks = tts.paraChunks[p] || [];
+    const text = chunks[c];
+    tts.paraIdx = p;
+    tts.chunkIdx = c;
+    tts.speaking = false;
+    highlightPara(p, true);
     updatePlayer();
 
     const myToken = ++tts.token;
-    tts.speaking = false;
-    try { window.speechSynthesis.cancel(); } catch (err) {}
+    const synth = window.speechSynthesis;
+    // 발화 중일 때만 이전 발화를 정리한다 (idle 상태에서 cancel→speak 같은 틱 호출은 iOS에서 먹히지 않을 수 있음)
+    try { if (synth.speaking || synth.pending) synth.cancel(); } catch (err) {}
+    try { if (synth.paused) synth.resume(); } catch (err) {}
 
-    const u = new SpeechSynthesisUtterance(chunks[cIdx]);
-    u.lang = 'ko-KR';
-    const baseRate = Number(state.settings.rate) || 1.0;
-    // 1.0x는 살짝 차분하게(0.97), 그 밖의 배속은 사용자가 고른 값 그대로
-    u.rate = Math.abs(baseRate - 1.0) < 0.001 ? 0.97 : Math.max(0.5, Math.min(2.0, baseRate));
-    u.pitch = 0.98;  // 살짝 낮춰 기계적인 날카로움을 줄임
-    u.volume = 1;
-    if (tts.voice) { try { u.voice = tts.voice; } catch (err) {} }
-
-    u.onstart = function () {
-      if (myToken !== tts.token) return;
-      tts.speaking = true;
-    };
-    u.onend = function () {
-      if (myToken !== tts.token) return;
+    function stopOnError(code) {
       tts.speaking = false;
-      if (!tts.playing) return;
-      if (tts.paused) {
-        // 일시정지 중 발화가 끝나 버린 경우: 이어서 읽을 위치를 기억해 둔다
-        const n = nextChunkPos(pIdx, cIdx);
-        if (n) tts.pendingPos = n; else finishReading();
-        return;
-      }
-      const nxt = nextChunkPos(pIdx, cIdx);
-      if (!nxt) { finishReading(); return; }
-      const nextText = ((tts.paraChunks[nxt[0]] || [])[nxt[1]]) || '';
-      let gap = pauseAfterChunk(chunks[cIdx], nxt[0] !== pIdx);
-      // 대사(따옴표) 전환 느낌: 대사에서 나오거나 대사로 들어갈 때는 조금 더 쉰다
-      if (/^[“"'‘「『]/.test(nextText) || /[”"'’」』]$/.test(chunks[cIdx])) gap = Math.max(gap, 250);
-      speakChunk(nxt[0], nxt[1], gap);
-    };
-    u.onerror = function (ev) {
-      if (myToken !== tts.token) return;
-      tts.speaking = false;
-      const code = (ev && ev.error) ? ev.error : '';
-      if (code === 'interrupted' || code === 'canceled') return;
       tts.playing = false;
       tts.paused = false;
-      clearTtsTimer();
-      tts.pendingPos = null;
+      tts.resumePos = null;
       updatePlayer();
-      toast('음성 재생에 문제가 생겼어요' + (code ? ' (' + code + ')' : ''));
-    };
+      E.ttsStatus.textContent = '소리가 나지 않았어요 — ' + TTS_SILENT_TIP;
+      toast('음성 재생에 문제가 생겼어요' + (code ? ' (' + code + ')' : '') + ' — ' + TTS_SILENT_TIP, 4200);
+    }
 
-    // 예약: 첫 발화는 40ms(취소 직후 안정화), 문장 사이는 gap만큼 쉼
-    const wait = (delay && delay > 0) ? delay : 40;
-    tts.pendingPos = [pIdx, cIdx];
-    tts.timer = setTimeout(function () {
-      tts.timer = null;
-      if (myToken !== tts.token || !tts.playing || tts.paused) return;
-      tts.pendingPos = null;
-      try {
+    function speakNow(useVoice) {
+      if (myToken !== tts.token) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      const baseRate = Number(state.settings.rate) || 1.0;
+      u.rate = Math.abs(baseRate - 1.0) < 0.001 ? 0.97 : Math.max(0.5, Math.min(2.0, baseRate));
+      u.pitch = 0.98;
+      u.volume = 1;
+      if (useVoice && tts.voice) { try { u.voice = tts.voice; } catch (err) {} }
+
+      u.onstart = function () {
+        if (myToken !== tts.token) return;
+        clearStartWatch();
         tts.speaking = true;
-        window.speechSynthesis.speak(u);
-      } catch (err) {
-        tts.speaking = false;
-        tts.playing = false;
         updatePlayer();
-        toast('음성 재생을 시작하지 못했어요.');
+      };
+      u.onend = function () {
+        if (myToken !== tts.token) return;
+        clearStartWatch();
+        tts.speaking = false;
+        if (!tts.playing) return;
+        const nxt = nextChunkPos(p, c);
+        if (tts.paused) { tts.resumePos = nxt || [p, c]; return; }
+        if (!nxt) { finishReading(); return; }
+        speakChunkDevice(nxt[0], nxt[1]);   // 지연 없이 바로 이어 읽기
+      };
+      u.onerror = function (ev) {
+        if (myToken !== tts.token) return;
+        clearStartWatch();
+        tts.speaking = false;
+        const code = (ev && ev.error) ? ev.error : '';
+        if (code === 'interrupted' || code === 'canceled') return;
+        if (useVoice) { speakNow(false); return; }   // 음성 지정 오류 → 기본 한국어 음성으로 즉시 재시도
+        stopOnError(code);
+      };
+
+      try {
+        synth.speak(u);   // ← 동기 호출 (사용자 제스처 컨텍스트 유지)
+      } catch (err) {
+        if (useVoice) { speakNow(false); return; }
+        stopOnError('speak-exception');
+        return;
       }
-    }, wait);
+      if (!tts.speaking) {
+        clearStartWatch();
+        tts.startWatch = setTimeout(function () {
+          tts.startWatch = null;
+          if (myToken !== tts.token || !tts.playing || tts.paused) return;
+          if (!tts.speaking) {
+            E.ttsStatus.textContent = TTS_SILENT_TIP;
+            toast(TTS_SILENT_TIP, 4200);
+          }
+        }, 3200);
+      }
+    }
+    speakNow(!!tts.voice);
+  }
+
+  // AI 오디오북 — 문단 단위로 오디오를 받아 <audio> 로 재생, 실패 시 기기 음성으로 폴백
+  function aiTtsFallback(pIdx) {
+    AI_TTS.waiting = false;
+    AI_TTS.active = false;
+    AI_TTS.disabled = true;
+    tts.speaking = false;
+    tts.engine = 'device';
+    const a = AI_TTS.audio;
+    if (a) {
+      try { a.onplaying = null; a.onended = null; a.onerror = null; a.pause(); } catch (err) {}
+    }
+    if (!AI_TTS.fallbackNotified) {
+      AI_TTS.fallbackNotified = true;
+      toast('AI 오디오북을 불러오지 못해 무료 기기 음성으로 이어서 읽어요', 3600);
+    }
+    if (!tts.playing) { updatePlayer(); return; }
+    if (!tts.supported) { tts.playing = false; updatePlayer(); return; }
+    tts.token++;
+    const nxt = firstChunkFrom(pIdx, 0);
+    if (!nxt) { finishReading(); return; }
+    speakChunkDevice(nxt[0], nxt[1]);
+  }
+
+  function aiSpeakPara(pIdx) {
+    const p = firstParaFrom(pIdx);
+    if (p < 0) { finishReading(); return; }
+    const text = (tts.paraChunks[p] || []).join(' ');
+    const myToken = ++tts.token;
+    tts.paraIdx = p;
+    tts.chunkIdx = 0;
+    tts.speaking = false;
+    AI_TTS.active = false;
+    AI_TTS.waiting = true;
+    highlightPara(p, true);
+    updatePlayer();
+    aiTtsFetchAudio(text).then(function (src) {
+      if (myToken !== tts.token || !tts.playing || tts.paused) return;
+      AI_TTS.waiting = false;
+      if (!AI_TTS.audio) AI_TTS.audio = new window.Audio();
+      const a = AI_TTS.audio;
+      a.onplaying = function () {
+        if (myToken !== tts.token) return;
+        tts.speaking = true;
+        updatePlayer();
+      };
+      a.onended = function () {
+        if (myToken !== tts.token) return;
+        AI_TTS.active = false;
+        tts.speaking = false;
+        if (!tts.playing) return;
+        if (tts.paused) { tts.resumePos = [p + 1, 0]; return; }
+        aiSpeakPara(p + 1);
+      };
+      a.onerror = function () {
+        if (myToken !== tts.token) return;
+        aiTtsFallback(p);
+      };
+      AI_TTS.active = true;
+      try {
+        a.src = src;
+        a.playbackRate = rateForAudio();
+        const pr = a.play();
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(function () {
+            if (myToken !== tts.token) return;
+            AI_TTS.active = false;
+            tts.playing = true;
+            aiTtsFallback(p);
+          });
+        }
+      } catch (err) {
+        AI_TTS.active = false;
+        aiTtsFallback(p);
+      }
+    }).catch(function () {
+      if (myToken !== tts.token) return;
+      aiTtsFallback(p);
+    });
+  }
+
+  function canPlayNow() {
+    return tts.supported || resolveTtsEngine() === 'ai';
+  }
+
+  function maybeWarnAiFallback(engine) {
+    if (state.settings.ttsEngine === 'ai' && engine === 'device' && !AI_TTS.warnedNoConfig) {
+      AI_TTS.warnedNoConfig = true;
+      toast('AI 오디오북 설정(프록시 URL 또는 Gemini API 키)이 없어 무료 기기 음성으로 재생해요', 3600);
+    }
   }
 
   function startFromPara(i) {
-    if (!tts.supported) {
+    const engine = resolveTtsEngine();
+    if (engine === 'device' && !tts.supported) {
       toast('이 브라우저는 음성 읽기를 지원하지 않아요. 크롬(안드로이드)에서 열어 보세요.');
       return;
     }
+    maybeWarnAiFallback(engine);
     const total = tts.paraChunks.length;
     if (!total) return;
     let idx = Math.max(0, Math.min(i, total - 1));
     while (idx < total && !(tts.paraChunks[idx] || []).length) idx++;
     if (idx >= total) return;
     ensureVoicesLoaded();
+    clearStartWatch();
+    stopAiAudio();
+    tts.token++;
+    if (tts.supported) { try { window.speechSynthesis.cancel(); } catch (err) {} }
     tts.playing = true;
     tts.paused = false;
-    speakChunk(idx, 0, 0);
+    tts.resumePos = null;
+    tts.speaking = false;
+    tts.engine = engine;
+    speakChunk(idx, 0);
   }
 
   function togglePlay() {
-    if (!tts.supported) {
+    const engine = tts.engine || resolveTtsEngine();
+    if (engine === 'device' && !tts.supported) {
       toast('이 브라우저는 음성 읽기를 지원하지 않아요. 크롬(안드로이드)에서 열어 보세요.');
       return;
     }
+    maybeWarnAiFallback(engine);
     ensureVoicesLoaded();
     if (tts.playing && !tts.paused) {
-      // 일시정지: 발화 중이면 speechSynthesis.pause, 문장 사이 쉼 타이머 중이면 타이머만 멈춘다
+      // 일시정지 — iOS에서 오작동이 적은 '멈추고 위치 기억' 방식
       tts.paused = true;
-      if (tts.speaking) {
-        try { window.speechSynthesis.pause(); } catch (err) {}
-      } else if (tts.timer) {
-        clearTtsTimer();
+      if (tts.engine === 'ai') {
+        if (AI_TTS.audio && AI_TTS.active) {
+          try { AI_TTS.audio.pause(); } catch (err) {}
+        } else {
+          AI_TTS.waiting = false;
+          tts.token++;
+        }
+        tts.resumePos = [tts.paraIdx, 0];
+      } else {
+        tts.resumePos = [tts.paraIdx, tts.chunkIdx];
         tts.token++;
+        clearStartWatch();
+        tts.speaking = false;
+        if (tts.supported) { try { window.speechSynthesis.cancel(); } catch (err) {} }
       }
       updatePlayer();
       return;
@@ -2937,20 +3728,23 @@
     if (tts.playing && tts.paused) {
       // 이어 읽기
       tts.paused = false;
-      if (tts.speaking) {
-        try { window.speechSynthesis.resume(); } catch (err) {}
+      if (tts.engine === 'ai' && AI_TTS.audio && AI_TTS.active) {
+        try {
+          AI_TTS.audio.playbackRate = rateForAudio();
+          const pr = AI_TTS.audio.play();
+          if (pr && typeof pr.catch === 'function') pr.catch(function () { aiTtsFallback(tts.paraIdx); });
+        } catch (err) { aiTtsFallback(tts.paraIdx); }
         updatePlayer();
-      } else if (tts.pendingPos) {
-        const pos = tts.pendingPos;
-        tts.pendingPos = null;
-        updatePlayer();
-        speakChunk(pos[0], pos[1], 0);
       } else {
+        const pos = tts.resumePos || [tts.paraIdx, tts.chunkIdx || 0];
+        tts.resumePos = null;
         updatePlayer();
-        speakChunk(tts.paraIdx, tts.chunkIdx || 0, 0);
+        speakChunk(pos[0], pos[1]);
       }
       return;
     }
+    // 처음 재생 — 여기서 바로 speak() 된다
+    tts.engine = engine;
     const total = tts.paraChunks.length;
     if (!total) return;
     let p = Math.max(0, Math.min(tts.paraIdx, total - 1));
@@ -2958,17 +3752,20 @@
     if (p >= total) p = 0;
     tts.playing = true;
     tts.paused = false;
-    speakChunk(p, tts.chunkIdx || 0, 0);
+    tts.resumePos = null;
+    speakChunk(p, tts.engine === 'ai' ? 0 : (tts.chunkIdx || 0));
   }
 
   function stopTts() {
+    clearStartWatch();
     tts.token++;
     tts.playing = false;
     tts.paused = false;
     tts.chunkIdx = 0;
-    clearTtsTimer();
-    tts.pendingPos = null;
+    tts.resumePos = null;
     tts.speaking = false;
+    tts.engine = null;
+    stopAiAudio();
     if (tts.supported) {
       try { window.speechSynthesis.cancel(); } catch (err) {}
     }
@@ -2982,16 +3779,20 @@
     const cur = Math.max(0, Math.min(tts.paraIdx, total - 1));
     const target = Math.max(0, Math.min(cur + delta, total - 1));
     if (tts.playing && !tts.paused) {
-      speakChunk(target, 0, 0);
+      stopAiAudio();
+      tts.resumePos = null;
+      speakChunk(target, 0);
       return;
     }
     if (tts.playing && tts.paused) {
       tts.token++;
       tts.playing = false;
       tts.paused = false;
-      clearTtsTimer();
-      tts.pendingPos = null;
       tts.speaking = false;
+      tts.engine = null;
+      tts.resumePos = null;
+      clearStartWatch();
+      stopAiAudio();
       if (tts.supported) { try { window.speechSynthesis.cancel(); } catch (err) {} }
     }
     tts.paraIdx = target;
@@ -3007,9 +3808,79 @@
     saveState();
     const wasActive = tts.playing && !tts.paused;
     updatePlayer();
-    if (wasActive && tts.supported) {
-      if (tts.speaking) speakChunk(tts.paraIdx, tts.chunkIdx, 0);
-      else if (tts.pendingPos) speakChunk(tts.pendingPos[0], tts.pendingPos[1], 0);
+    if (wasActive) {
+      if (tts.engine === 'ai' && AI_TTS.audio && AI_TTS.active) {
+        try { AI_TTS.audio.playbackRate = rateForAudio(); } catch (err) {}
+      } else if (tts.supported && tts.speaking) {
+        speakChunkDevice(tts.paraIdx, tts.chunkIdx);
+      }
+    }
+  }
+
+  // 🔊 소리 테스트 — '한줄소설 음성 테스트입니다.'를 클릭 핸들러 안에서 즉시 동기 발화
+  function updateSoundTestResult(cls, txt) {
+    [E.soundTestResult, E.soundTestResultSettings].forEach(function (el) {
+      if (!el) return;
+      el.className = 'test-result' + (cls ? ' ' + cls : '');
+      el.textContent = txt;
+    });
+  }
+
+  function playSoundTest() {
+    const msg = '한줄소설 음성 테스트입니다. 소리가 들리면 정상이에요.';
+    if (!tts.supported) {
+      updateSoundTestResult('err', '⚠️ 이 브라우저는 음성 읽기를 지원하지 않아요.');
+      toast('이 브라우저는 음성 읽기를 지원하지 않아요.');
+      return;
+    }
+    ensureVoicesLoaded();
+    if (tts.playing) stopTts();
+    clearStartWatch();
+    const myToken = ++tts.token;
+    const synth = window.speechSynthesis;
+    try { if (synth.speaking || synth.pending) synth.cancel(); } catch (err) {}
+    try { if (synth.paused) synth.resume(); } catch (err) {}
+    updateSoundTestResult('', '🔊 소리를 내는 중…');
+
+    function speakTest(useVoice) {
+      if (myToken !== tts.token) return;
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = 'ko-KR';
+      u.rate = 1;
+      u.pitch = 1;
+      u.volume = 1;
+      if (useVoice && tts.voice) { try { u.voice = tts.voice; } catch (err) {} }
+      u.onstart = function () {
+        if (myToken !== tts.token) return;
+        clearStartWatch();
+        updateSoundTestResult('ok', '✅ 소리가 나왔어요');
+      };
+      u.onerror = function (ev) {
+        if (myToken !== tts.token) return;
+        const code = (ev && ev.error) ? ev.error : '';
+        if (code === 'interrupted' || code === 'canceled') return;
+        if (useVoice) { speakTest(false); return; }
+        clearStartWatch();
+        updateSoundTestResult('err', '⚠️ 소리가 나지 않았어요 — ' + TTS_SILENT_TIP);
+        toast(TTS_SILENT_TIP, 4200);
+      };
+      try {
+        synth.speak(u);   // 동기 즉시 발화
+      } catch (err) {
+        if (useVoice) { speakTest(false); return; }
+        updateSoundTestResult('err', '⚠️ 소리를 시작하지 못했어요 — ' + TTS_SILENT_TIP);
+      }
+    }
+    speakTest(!!tts.voice);
+    if (E.soundTestResult && E.soundTestResult.textContent.indexOf('✅') < 0) {
+      clearStartWatch();
+      tts.startWatch = setTimeout(function () {
+        tts.startWatch = null;
+        if (myToken !== tts.token) return;
+        if (!E.soundTestResult || E.soundTestResult.textContent.indexOf('✅') < 0) {
+          updateSoundTestResult('err', '⚠️ 소리가 확인되지 않았어요 — ' + TTS_SILENT_TIP);
+        }
+      }, 3200);
     }
   }
 
@@ -3029,8 +3900,26 @@
     });
   }
 
+  // 리더 하단 플레이어: 기본은 얇은 1줄 미니 바, 🎛 조절 탭으로 상세 패널 열기/닫기
+  let playerOpen = false;
+  function setPlayerOpen(open) {
+    playerOpen = !!open;
+    if (E.player) {
+      E.player.classList.toggle('is-open', playerOpen);
+      E.player.classList.toggle('is-collapsed', !playerOpen);
+    }
+    if (E.playerPanel) E.playerPanel.hidden = !playerOpen;
+    if (E.btnPlayerToggle) {
+      E.btnPlayerToggle.setAttribute('aria-expanded', playerOpen ? 'true' : 'false');
+      E.btnPlayerToggle.textContent = playerOpen ? '🎛 접기 ▴' : '🎛 조절 ▾';
+      E.btnPlayerToggle.title = playerOpen ? '오디오 조절 닫기' : '오디오 조절 열기';
+    }
+    if (E.viewReader) E.viewReader.classList.toggle('player-open', playerOpen);
+  }
+
   function initReaderView() {
     renderSpeedRow();
+    setPlayerOpen(false);
     E.readerBack.addEventListener('click', function () { switchTab('library'); });
     E.fontDec.addEventListener('click', function () { setFontSize(state.settings.fontSize - 1); });
     E.fontInc.addEventListener('click', function () { setFontSize(state.settings.fontSize + 1); });
@@ -3039,7 +3928,25 @@
     E.ttsStop.addEventListener('click', function () { stopTts(); });
     E.ttsPrev.addEventListener('click', function () { movePara(-1); });
     E.ttsNext.addEventListener('click', function () { movePara(1); });
+    if (E.btnPlayerToggle) {
+      E.btnPlayerToggle.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        setPlayerOpen(!playerOpen);
+      });
+    }
+    if (E.btnSoundTest) E.btnSoundTest.addEventListener('click', playSoundTest);
+    if (E.btnSoundTestSettings) E.btnSoundTestSettings.addEventListener('click', playSoundTest);
+    // 펼친 상태에서 바깥(본문 등)을 탭하면 깔끔하게 닫기
+    document.addEventListener('click', function (ev) {
+      if (!playerOpen) return;
+      if (E.player && ev.target && E.player.contains(ev.target)) return;
+      setPlayerOpen(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && playerOpen) setPlayerOpen(false);
+    });
     E.btnNextChapter.addEventListener('click', handleNextChapter);
+    if (E.btnFinishStory) E.btnFinishStory.addEventListener('click', handleFinishStory);
     if (E.btnPrevChapter) {
       E.btnPrevChapter.addEventListener('click', function () {
         if (ui.chIdx > 0) switchReaderChapter(ui.chIdx - 1);
@@ -3080,9 +3987,8 @@
       state.settings.voiceName = picked ? picked.name : '';
       saveState();
       tts.voice = picked || pickAutoVoice();
-      if (tts.playing && !tts.paused) {
-        if (tts.speaking) speakChunk(tts.paraIdx, tts.chunkIdx, 0);
-        else if (tts.pendingPos) speakChunk(tts.pendingPos[0], tts.pendingPos[1], 0);
+      if (tts.playing && !tts.paused && tts.engine !== 'ai' && tts.supported) {
+        speakChunkDevice(tts.paraIdx, tts.chunkIdx);
       }
     });
 
@@ -3098,7 +4004,8 @@
       setTimeout(refreshVoices, 600);
       setTimeout(refreshVoices, 1600);
       window.addEventListener('pagehide', function () {
-        clearTtsTimer();
+        clearStartWatch();
+        stopAiAudio();
         try { window.speechSynthesis.cancel(); } catch (err) {}
       });
     } else {
@@ -3149,10 +4056,19 @@
     const title = document.createElement('h3');
     title.className = 'lib-title';
     title.textContent = w.title || '제목 없는 소설';
+    const completed = isWorkCompleted(w);
+    if (completed) {
+      const badge = document.createElement('span');
+      badge.className = 'final-badge lib-final';
+      badge.textContent = '🏁 완결';
+      top.appendChild(title);
+      top.appendChild(badge);
+    } else {
+      top.appendChild(title);
+    }
     const count = document.createElement('span');
     count.className = 'lib-count';
     count.textContent = '전 ' + w.chapters.length + '화';
-    top.appendChild(title);
     top.appendChild(count);
     card.appendChild(top);
 
@@ -3195,7 +4111,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip-chapter' + ((w.id === ui.workId && idx === ui.chIdx) ? ' is-current' : '');
-      b.textContent = '제' + c.n + '화 ' + (c.title || '');
+      b.textContent = (c.final ? '최종화 ' : (c.side ? '외전 ' : ('제' + c.n + '화 '))) + (c.title || '');
       b.addEventListener('click', function () {
         openReader(w.id, idx);
         switchTab('reader');
@@ -3276,7 +4192,7 @@
     lines.push('');
     (w.chapters || []).forEach(function (ch) {
       lines.push('');
-      lines.push('제 ' + ch.n + '화. ' + (ch.title || ''));
+      lines.push((ch.final ? '최종화 · 완결. ' : (ch.side ? '외전. ' : ('제 ' + ch.n + '화. '))) + (ch.title || ''));
       lines.push('-'.repeat(20));
       lines.push('');
       (ch.paragraphs || []).forEach(function (p) {
@@ -3378,6 +4294,8 @@
     E.settingRate.value = String(Number(state.settings.rate));
     E.settingAutoscroll.checked = state.settings.autoScroll !== false;
     if (E.ttsContinuous) E.ttsContinuous.checked = state.settings.continuousPlay !== false;
+    if (E.ttsEngineSeg) markSeg(E.ttsEngineSeg, state.settings.ttsEngine === 'ai' ? 'ai' : 'device');
+    updateTtsEngineUi();
     applyTheme();
     let bytes = 0;
     try { bytes = new Blob([JSON.stringify({ works: state.works, settings: state.settings })]).size; }
@@ -3441,6 +4359,9 @@
     });
     if (!ok) return;
     try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+    try { localStorage.removeItem(WT_KEY); } catch (err) {}
+    webtoons = [];
+    wtUi.current = null; wtUi.savedId = null;
     state.works = [];
     state.settings = Object.assign({}, DEFAULT_SETTINGS);
     ui.workId = null;
@@ -3454,6 +4375,7 @@
     renderSettings();
     renderLibrary();
     renderReader(false);
+    closeWebtoonViewer();
     switchTab('create');
     saveState();
     toast('모든 데이터를 초기화했어요.');
@@ -3490,7 +4412,47 @@
     Array.prototype.forEach.call(E.settingThemeSeg.querySelectorAll('.seg-btn'), function (b) {
       b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme-opt')); });
     });
+    if (E.ttsEngineSeg) {
+      renderSeg(E.ttsEngineSeg, [
+        { id: 'device', label: '기기 무료 음성', title: '기기 무료 음성 (기본) — 인터넷 없이 바로 재생' },
+        { id: 'ai', label: 'AI 오디오북', title: 'AI 오디오북 — 성우급 TTS (프록시 URL 또는 Gemini API 키 필요)' }
+      ], state.settings.ttsEngine === 'ai' ? 'ai' : 'device', function (id) {
+        state.settings.ttsEngine = id === 'ai' ? 'ai' : 'device';
+        AI_TTS.warnedNoConfig = false;
+        AI_TTS.fallbackNotified = false;
+        AI_TTS.disabled = false;
+        markSeg(E.ttsEngineSeg, state.settings.ttsEngine);
+        saveState();
+        updateTtsEngineUi();
+        if (tts.playing) stopTts();
+        toast(state.settings.ttsEngine === 'ai'
+          ? (aiTtsConfig() ? 'AI 오디오북 음성으로 재생할게요 🎙️' : 'AI 오디오북 설정이 없어 무료 기기 음성으로 자동 재생돼요')
+          : '기기 무료 음성으로 재생할게요 🔊');
+      });
+    }
+    if (E.geminiKey) E.geminiKey.addEventListener('input', updateTtsEngineUi);
+    if (E.proxyUrl) E.proxyUrl.addEventListener('input', updateTtsEngineUi);
     E.btnResetAll.addEventListener('click', resetAllData);
+  }
+
+  function updateTtsEngineUi() {
+    if (!E.ttsEngineHint && !E.ttsEngineNote) return;
+    const ai = state.settings.ttsEngine === 'ai';
+    const cfg = aiTtsConfig();
+    if (E.ttsEngineHint) {
+      E.ttsEngineHint.textContent = ai
+        ? (cfg ? 'AI 성우급 TTS · 인터넷 필요' : '설정 필요 → 무료 음성으로 자동 재생')
+        : '무료 · 기기 내장 음성';
+    }
+    if (E.ttsEngineNote) {
+      if (!ai) {
+        E.ttsEngineNote.textContent = '기기 무료 음성 — 인터넷 없이 바로 재생돼요. 아이폰은 “향상된/프리미엄” 한국어 음성을 받으면 더 자연스러워요.';
+      } else if (!cfg) {
+        E.ttsEngineNote.textContent = '⚠️ 지금은 프록시 서버 URL과 Gemini API 키가 모두 비어 있어 AI 오디오북을 쓸 수 없어요. 재생하면 자동으로 무료 기기 음성으로 읽어 줍니다. 위 “소설 생성 방식”에서 프록시 서버 URL(권장) 또는 Gemini API 키를 먼저 설정해 주세요.';
+      } else {
+        E.ttsEngineNote.textContent = '🎙️ AI 오디오북 준비됨(' + (cfg.kind === 'proxy' ? '프록시 /tts' : 'Gemini TTS 직접') + ') — 문단마다 성우급 음성을 받아 재생해요. 인터넷이 필요하고 무료 한도가 있으며, 실패하면 기기 무료 음성으로 자동으로 이어서 읽어요.';
+      }
+    }
   }
 
   // ------------------------------------------------------------------
@@ -3604,6 +4566,566 @@
     }
   }
 
+  // ------------------------------------------------------------------
+  // 16. 🎨 웹툰 탭 — 아이디어 한 줄로 세로 스크롤 웹툰(데모, 인라인 SVG/CSS) 생성 + 보관함
+  // ------------------------------------------------------------------
+  const WT_KEY = 'hanjul_webtoons';
+  let webtoons = [];
+  const wtUi = {
+    tags: new Set(),
+    cuts: 6,
+    idea: '',
+    hero: '',
+    current: null,      // 지금 보고 있는 웹툰
+    savedId: null,      // 보관함에 이미 저장된 웹툰 id
+    fromNovel: null,    // { workId, chIdx } — 이 소설로 만들기
+    lastRandomIdx: -1
+  };
+  const WT_CUTS = [4, 6, 8];
+  let wtGenTimer = null;
+
+  const WT_THEME_LABELS = {
+    dragonkin: '드래곤', elf: '엘프', dwarf: '드워프', vampire: '뱀파이어', demonkin: '마족', beastkin: '수인',
+    wizard: '마법사', paladin: '성기사', necromancer: '네크로맨서', alchemist: '연금술사', summoner: '정령사', ranger: '궁수', assassin: '암살자',
+    magictower: '마탑', dungeonraid: '던전', territory: '영지', demonking: '마왕', kingdomwar: '왕국·전쟁', academy: '아카데미'
+  };
+
+  const WT_PALETTES = {
+    dragon: { sky: ['#21123f', '#7d2b1a'], accent: '#ffb347', ground: '#1a0f1f' },
+    elf: { sky: ['#0c2a25', '#2f6b4f'], accent: '#c6f5c8', ground: '#0a1c18' },
+    dwarf: { sky: ['#2a1a12', '#8a4a1c'], accent: '#ffd166', ground: '#1a0f0a' },
+    tower: { sky: ['#10163a', '#4a3a8a'], accent: '#9ad7ff', ground: '#0a0d22' },
+    castle: { sky: ['#1b1030', '#5a2a5e'], accent: '#f4c6ff', ground: '#12081d' },
+    planet: { sky: ['#070b1e', '#1b2a5e'], accent: '#8fe3ff', ground: '#050814' },
+    flame: { sky: ['#2a0a0a', '#b23a1a'], accent: '#ffd27a', ground: '#1a0706' },
+    mist: { sky: ['#0f2428', '#2f5a60'], accent: '#d7f5ef', ground: '#0a171a' },
+    rose: { sky: ['#3a1530', '#b4527a'], accent: '#ffd7e6', ground: '#1c0a17' },
+    gold: { sky: ['#1a1406', '#8a6414'], accent: '#ffe9a8', ground: '#100d04' },
+    forest: { sky: ['#0d2414', '#3a6b3a'], accent: '#d8f5b8', ground: '#08160c' }
+  };
+
+  function wtMotifFor(det, traits, kit) {
+    const ids = (det.traits || []).slice();
+    if (ids.indexOf(det.primary) < 0) ids.push(det.primary);
+    const rules = [
+      ['dragonkin', 'dragon'], ['elf', 'elf'], ['dwarf', 'dwarf'], ['wizard', 'tower'], ['magictower', 'tower'],
+      ['vampire', 'castle'], ['demonkin', 'flame'], ['demonking', 'flame'], ['sf', 'planet'], ['mystery', 'mist'],
+      ['romance', 'rose'], ['territory', 'forest'], ['murim', 'mist'], ['hunter', 'tower'], ['academy', 'gold'], ['kingdomwar', 'castle'], ['fantasy', 'castle']
+    ];
+    for (let i = 0; i < rules.length; i++) {
+      if (ids.indexOf(rules[i][0]) >= 0) return { key: rules[i][1], pal: WT_PALETTES[rules[i][1]] || WT_PALETTES.castle, tag: rules[i][0] };
+    }
+    return { key: 'castle', pal: WT_PALETTES.castle, tag: 'fantasy' };
+  }
+
+  function wtEsc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // 컷 배경 SVG 아트 — 테마별 실루엣·하늘·달·불꽃·성을 인라인 SVG 로 그린다
+  function wtSvgArt(scene, motif, pal, idx) {
+    const gid = 'wtg' + idx + '_' + Math.floor(Math.random() * 1e6);
+    const accent = pal.accent;
+    const seed = hjHash(String(scene.narration || '') + ':' + idx);
+    const stars = [];
+    for (let i = 0; i < 14; i++) {
+      const x = (seed >> (i % 16)) % 360;
+      const y = (seed >> ((i + 5) % 16)) % 120;
+      const r = 0.6 + ((i * 7) % 3) * 0.5;
+      stars.push('<circle cx="' + Math.abs(x) + '" cy="' + Math.abs(y) + '" r="' + r.toFixed(1) + '" fill="#fff" opacity="' + (0.25 + (i % 4) * 0.15).toFixed(2) + '"/>');
+    }
+    let art = '';
+    if (motif === 'dragon') {
+      art = '<path d="M40 150 Q120 70 200 120 Q260 150 320 90 Q280 160 210 165 Q140 170 90 190 Z" fill="#0b0614" opacity="0.9"/>' +
+            '<path d="M150 120 L190 55 L215 115 Z" fill="#140a24"/>' +
+            '<circle cx="292" cy="104" r="4" fill="' + accent + '"/>';
+    } else if (motif === 'elf') {
+      art = '<rect x="172" y="120" width="16" height="90" fill="#0a1712"/>' +
+            '<ellipse cx="180" cy="105" rx="78" ry="52" fill="#0e2f22"/>' +
+            '<ellipse cx="132" cy="128" rx="42" ry="30" fill="#123a2a"/>' +
+            '<ellipse cx="232" cy="126" rx="46" ry="30" fill="#0f3324"/>' +
+            '<circle cx="160" cy="96" r="3" fill="' + accent + '"/><circle cx="206" cy="112" r="2.5" fill="' + accent + '"/>';
+    } else if (motif === 'dwarf') {
+      art = '<rect x="112" y="164" width="136" height="14" rx="4" fill="#1a0f0a"/>' +
+            '<path d="M142 164 L182 122 L222 164 Z" fill="#2a1a12"/>' +
+            '<rect x="262" y="66" width="12" height="76" fill="#3a2412" transform="rotate(18 268 104)"/>' +
+            '<rect x="248" y="56" width="44" height="24" rx="5" fill="#c9c2b5" transform="rotate(18 268 104)"/>' +
+            '<circle cx="205" cy="140" r="3" fill="' + accent + '"/><circle cx="232" cy="118" r="2.5" fill="' + accent + '"/><circle cx="250" cy="146" r="2" fill="' + accent + '"/>';
+    } else if (motif === 'tower') {
+      art = '<rect x="150" y="60" width="60" height="150" fill="#0c0f24"/>' +
+            '<path d="M144 60 L180 14 L216 60 Z" fill="#171b3e"/>' +
+            '<rect x="166" y="92" width="10" height="16" fill="' + accent + '"/>' +
+            '<rect x="186" y="92" width="10" height="16" fill="' + accent + '"/>' +
+            '<rect x="166" y="132" width="10" height="16" fill="' + accent + '"/>' +
+            '<circle cx="180" cy="32" r="7" fill="' + accent + '" opacity="0.85"/>' +
+            '<rect x="96" y="150" width="40" height="60" fill="#0a0d1d"/><rect x="226" y="140" width="46" height="70" fill="#0a0d1d"/>';
+    } else if (motif === 'planet') {
+      art = '<circle cx="262" cy="68" r="36" fill="#1c2f6a"/>' +
+            '<ellipse cx="262" cy="68" rx="58" ry="14" fill="none" stroke="' + accent + '" stroke-width="3" opacity="0.8" transform="rotate(-18 262 68)"/>' +
+            '<rect x="84" y="140" width="86" height="12" rx="4" fill="#18204a"/><rect x="112" y="118" width="30" height="24" rx="3" fill="#222d63"/>';
+    } else if (motif === 'flame') {
+      art = '<path d="M40 210 Q90 120 140 180 Q170 110 210 170 Q250 80 300 200 L320 210 Z" fill="#1a0706"/>' +
+            '<path d="M196 196 Q188 156 206 128 Q212 150 222 138 Q230 166 214 196 Z" fill="' + accent + '" opacity="0.9"/>' +
+            '<path d="M96 198 Q92 172 104 154 Q110 170 116 162 Q122 180 112 198 Z" fill="' + accent + '" opacity="0.7"/>';
+    } else if (motif === 'elf') {
+      art = '<ellipse cx="180" cy="170" rx="160" ry="40" fill="#0a1a12"/>';
+    } else if (motif === 'rose') {
+      art = '<rect x="120" y="96" width="120" height="114" fill="#1c0a17"/>' +
+            '<path d="M120 96 L180 52 L240 96 Z" fill="#2c1226"/>' +
+            '<rect x="168" y="130" width="24" height="80" fill="#160712"/>' +
+            '<circle cx="180" cy="78" r="12" fill="' + accent + '" opacity="0.8"/>';
+    } else if (motif === 'gold') {
+      art = '<rect x="70" y="110" width="220" height="100" fill="#1a1406"/>' +
+            '<path d="M70 110 L180 50 L290 110 Z" fill="#2a200a"/>' +
+            '<rect x="96" y="132" width="20" height="28" fill="' + accent + '"/><rect x="140" y="132" width="20" height="28" fill="' + accent + '"/>' +
+            '<rect x="200" y="132" width="20" height="28" fill="' + accent + '"/><rect x="244" y="132" width="20" height="28" fill="' + accent + '"/>';
+    } else if (motif === 'forest') {
+      art = '<ellipse cx="90" cy="196" rx="150" ry="46" fill="#0d2a16"/>' +
+            '<ellipse cx="300" cy="190" rx="140" ry="52" fill="#0a2011"/>' +
+            '<rect x="60" y="112" width="12" height="64" fill="#071408"/><rect x="284" y="106" width="12" height="70" fill="#071408"/>' +
+            '<circle cx="66" cy="106" r="30" fill="#12361c"/><circle cx="290" cy="100" r="32" fill="#0f2e18"/>';
+    } else {
+      // default: castle + moon
+      art = '<rect x="138" y="96" width="84" height="114" fill="#12081d"/>' +
+            '<rect x="110" y="128" width="32" height="82" fill="#0e0617"/><rect x="218" y="128" width="32" height="82" fill="#0e0617"/>' +
+            '<path d="M106 128 L126 104 L146 128 Z" fill="#1d0f2e"/><path d="M214 128 L234 104 L254 128 Z" fill="#1d0f2e"/>' +
+            '<path d="M138 96 L152 74 L166 96 Z M174 96 L180 64 L186 96 Z M194 96 L208 74 L222 96 Z" fill="#1d0f2e"/>' +
+            '<rect x="172" y="150" width="16" height="28" rx="8" fill="' + accent + '" opacity="0.85"/>';
+    }
+    const moon = '<circle cx="300" cy="46" r="24" fill="' + accent + '" opacity="0.88"/><circle cx="290" cy="40" r="22" fill="#0b0a18" opacity="0.35"/>';
+    const hills = '<path d="M0 186 Q70 150 150 178 T360 168 L360 220 L0 220 Z" fill="' + pal.ground + '"/>' +
+                  '<path d="M0 200 Q110 176 230 198 T360 190 L360 220 L0 220 Z" fill="#000" opacity="0.35"/>';
+    // 주인공 실루엣 (컷에 따라 좌/우)
+    const fx = scene.side === 'left' ? 76 : 286;
+    const hero = '<g transform="translate(' + fx + ' 0)"><circle cx="0" cy="132" r="13" fill="#05040c"/>' +
+      '<path d="M-18 214 Q-16 152 0 148 Q16 152 18 214 Z" fill="#05040c"/>' +
+      '<path d="M-14 156 Q-34 186 -30 214 L-16 214 Z" fill="#05040c" opacity="0.9"/>' +
+      '<circle cx="4" cy="131" r="2" fill="' + accent + '"/></g>';
+    const speed = (scene.shot === 'action')
+      ? '<g stroke="' + accent + '" stroke-width="2" opacity="0.55"><line x1="10" y1="60" x2="110" y2="40"/><line x1="20" y1="90" x2="120" y2="76"/><line x1="250" y1="36" x2="350" y2="58"/><line x1="240" y1="72" x2="340" y2="90"/></g>'
+      : '';
+    return '<svg class="wt-svg" viewBox="0 0 360 220" role="img" aria-label="' + wtEsc(scene.narration || ('웹툰 컷 ' + (idx + 1))) + '" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + pal.sky[0] + '"/><stop offset="100%" stop-color="' + pal.sky[1] + '"/></linearGradient></defs>' +
+      '<rect width="360" height="220" fill="url(#' + gid + ')"/>' +
+      stars.join('') + moon + hills + art + speed + hero +
+      '</svg>';
+  }
+
+  function wtPick(list, rng) { return list[Math.floor(rng() * list.length) % list.length]; }
+
+  function wtBuildScenes(input) {
+    const rng = hjRng(hjHash('webtoon|' + (input.idea || '') + '|' + (input.tags || []).join(',') + '|' + Date.now() + '|' + Math.random()));
+    const det = hjDetect(input.tags, input.idea);
+    const kit = hjEffectiveKit({ primary: det.primary, traits: det.traits });
+    const traits = (det.traits || []).map(function (id) { return HJ_TRAITS[id]; }).filter(Boolean);
+    const hero = String(input.hero || '').trim() || hjHeroName(det.primary, rng);
+    const motif = wtMotifFor(det, traits, kit);
+    const ctx = {};
+    Object.keys(kit).forEach(function (k) { if (typeof kit[k] === 'string') ctx[k] = kit[k]; });
+    ctx.hero = hero;
+    ctx.idea = input.idea || (hero + '의 모험');
+    ctx.traits = traits.map(function (t) { return t.label; }).join(' · ') || (kit.label || '판타지');
+    const label = hjLabel(det.primary);
+    const beats = {
+      0: {
+        shot: 'wide', side: 'right', sfx: '',
+        narration: '어느 날, {region}. — “{idea}”',
+        bubbles: [{ side: 'right', name: hero, text: '…여기서부터, 이야기가 시작된다.' }]
+      },
+      1: {
+        shot: 'action', side: 'left', sfx: '쾅!',
+        narration: '{bossGroup}의 그림자가 {place1}을(를) 덮쳤다! 주민들이 흩어지고, 공기가 무겁게 가라앉았다.',
+        bubbles: [{ side: 'left', name: ctx.friendName || '동료', text: '큰일이야! 저걸 봐!' }]
+      },
+      2: {
+        shot: 'close', side: 'right', sfx: '번쩍!',
+        narration: '{hero}, 눈을 뜨다. 손안의 {item}이(가) 묵직하게 빛났다. — {traits}의 힘이 깨어난다.',
+        bubbles: [{ side: 'right', name: hero, text: '이 힘은… 내 거야.' }]
+      },
+      3: {
+        shot: 'action', side: 'left', sfx: '쿠궁!',
+        narration: '{skill1}이(가) {place2}를 가로질렀다! 적의 대열이 순식간에 무너진다.',
+        bubbles: [{ side: 'left', name: ctx.bossName || '적', text: '겨우 그 정도인가…!' }]
+      },
+      4: {
+        shot: 'wide', side: 'right', sfx: '두근',
+        narration: '{friendName}이(가) 곁에 섰다. “혼자 싸우지 마. 나도 있어.”',
+        bubbles: [{ side: 'left', name: ctx.friendName || '동료', text: '같이 가자, {hero}!' }]
+      },
+      5: {
+        shot: 'action', side: 'right', sfx: '쾅!!',
+        narration: '전광석화 — {skill2}. {hero}의 일격이 하늘을 갈랐다!',
+        bubbles: [{ side: 'right', name: hero, text: '한 번에, 끝낸다!' }]
+      },
+      6: {
+        shot: 'wide', side: 'left', sfx: '',
+        narration: '{bossName}이(가) 물러갔다. {school}에 다시 빛이 들고, 사람들의 환호가 울렸다.',
+        bubbles: [{ side: 'left', name: ctx.friendName || '동료', text: '해냈어…! 진짜 해냈어!' }]
+      },
+      7: {
+        shot: 'close', side: 'right', sfx: '두근두근',
+        narration: '{item}의 문양이 다시 한번 희미하게 빛났다. — 그리고, 다음 이야기가 시작된다.',
+        bubbles: [{ side: 'right', name: hero, text: '…아직, 끝이 아니야.' }]
+      }
+    };
+    const pick = input.cuts === 4 ? [0, 2, 5, 7]
+      : (input.cuts === 8 ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 5, 7]);
+    const scenes = pick.map(function (bIdx) {
+      const b = beats[bIdx];
+      return {
+        narration: hjFill(b.narration, ctx),
+        sfx: b.sfx || '',
+        shot: b.shot,
+        side: b.side,
+        bubbles: (b.bubbles || []).map(function (bb) { return { side: bb.side, name: hjFill(bb.name || '', ctx), text: hjFill(bb.text, ctx) }; })
+      };
+    });
+    return {
+      title: hjFill('{hero}의 {label} 한 컷'.replace('{label}', label), ctx),
+      idea: input.idea || '',
+      tags: (input.tags || []).slice(),
+      traits: det.traits || [],
+      primary: det.primary,
+      hero: hero,
+      motif: motif,
+      cuts: input.cuts,
+      scenes: scenes
+    };
+  }
+
+  // 현재 읽던 소설의 한 화 → 웹툰 컷으로
+  function wtScenesFromNovel(work, ch, cuts) {
+    const paras = (ch.paragraphs || []).filter(Boolean);
+    const det = { primary: work.primary || 'fantasy', traits: (work.traits || []).slice() };
+    const kit = hjEffectiveKit(work);
+    const motif = wtMotifFor(det, [], kit);
+    const hero = work.heroName || '주인공';
+    const friendName = kit.friendName || '동료';
+    const scenes = [];
+    for (let i = 0; i < cuts; i++) {
+      const p = paras[Math.floor((i * paras.length) / cuts)] || (ch.summary || '');
+      const quotes = p.match(/[“"][^”"]{2,44}[”"]/g) || [];
+      const noQuote = p.replace(/[“"][^”"]*[”"]/g, ' ').replace(/\s+/g, ' ').trim();
+      const narration = (noQuote || p).slice(0, 74) + ((noQuote || p).length > 74 ? '…' : '');
+      const bubbles = [];
+      if (quotes[0]) bubbles.push({ side: (i % 2 === 0) ? 'right' : 'left', name: (i % 2 === 0) ? hero : friendName, text: quotes[0].replace(/^[“"]|[”"]$/g, '').slice(0, 48) });
+      else bubbles.push({ side: (i % 2 === 0) ? 'right' : 'left', name: hero, text: (ch.title || '이야기') + ' — ' + (i + 1) + '컷' });
+      scenes.push({
+        narration: narration || (ch.title || ''),
+        sfx: ['', '쿠궁!', '번쩍!', '쾅!'][i % 4],
+        shot: (i % 3 === 1) ? 'action' : (i % 3 === 2 ? 'close' : 'wide'),
+        side: (i % 2 === 0) ? 'right' : 'left',
+        bubbles: bubbles
+      });
+    }
+    return {
+      title: (work.title || '한줄소설') + ' — ' + (ch.final ? '최종화' : (ch.side ? '외전' : ('제 ' + ch.n + '화'))),
+      idea: work.premise || '',
+      tags: (work.tags || []).slice(),
+      traits: (work.traits || []).slice(),
+      primary: work.primary || 'fantasy',
+      hero: hero,
+      motif: motif,
+      cuts: cuts,
+      scenes: scenes,
+      sourceWorkId: work.id
+    };
+  }
+
+  function wtEnsureId(wt) {
+    if (!wt.id) wt.id = 'wt' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+    return wt.id;
+  }
+
+  function loadWebtoons() {
+    try {
+      const raw = localStorage.getItem(WT_KEY);
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) webtoons = arr.filter(function (w) { return w && w.id && Array.isArray(w.scenes); });
+    } catch (err) { webtoons = []; }
+  }
+
+  function saveWebtoons() {
+    try { localStorage.setItem(WT_KEY, JSON.stringify(webtoons)); return true; }
+    catch (err) { toast('웹툰을 저장하지 못했어요 (저장 공간 부족).'); return false; }
+  }
+
+  function wtCountLabel(n) {
+    if (n === 4) return '4컷 · 한 장면처럼 짧게';
+    if (n === 8) return '8컷 · 한 편의 이야기';
+    return '6컷 · 한 편의 짧은 웹툰';
+  }
+
+  function renderWebtoonChips() {
+    const root = E.webtoonChips;
+    if (!root) return;
+    root.innerHTML = '';
+    HJ_TAGS.forEach(function (t) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tag-chip';
+      b.setAttribute('data-tag', t.id);
+      b.setAttribute('aria-pressed', wtUi.tags.has(t.id) ? 'true' : 'false');
+      const em = document.createElement('span');
+      em.className = 'chip-emoji';
+      em.textContent = t.emoji;
+      em.setAttribute('aria-hidden', 'true');
+      const lb = document.createElement('span');
+      lb.textContent = t.label;
+      b.appendChild(em);
+      b.appendChild(lb);
+      b.addEventListener('click', function () {
+        if (wtUi.tags.has(t.id)) wtUi.tags.delete(t.id); else wtUi.tags.add(t.id);
+        b.setAttribute('aria-pressed', wtUi.tags.has(t.id) ? 'true' : 'false');
+      });
+      root.appendChild(b);
+    });
+  }
+
+  function syncWebtoonChips() {
+    const chips = document.querySelectorAll('#webtoon-chips .tag-chip');
+    Array.prototype.forEach.call(chips, function (b) {
+      b.setAttribute('aria-pressed', wtUi.tags.has(b.getAttribute('data-tag')) ? 'true' : 'false');
+    });
+  }
+
+  function wtUpdateIdeaCount() {
+    if (E.webtoonIdea && E.webtoonIdeaCount) E.webtoonIdeaCount.textContent = E.webtoonIdea.value.length + ' / 140';
+  }
+
+  function renderWebtoonView() {
+    if (!E.viewWebtoon) return;
+    renderWebtoonLibrary();
+    if (E.webtoonViewer && !E.webtoonViewer.hidden) return;
+    if (E.webtoonHome) E.webtoonHome.hidden = false;
+  }
+
+  function renderWebtoonLibrary() {
+    if (!E.webtoonLibraryList) return;
+    E.webtoonLibraryList.innerHTML = '';
+    const list = webtoons.slice().sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+    if (E.webtoonLibraryCount) E.webtoonLibraryCount.textContent = list.length + '편';
+    if (E.webtoonLibraryEmpty) E.webtoonLibraryEmpty.hidden = list.length > 0;
+    list.forEach(function (wt) {
+      const card = document.createElement('article');
+      card.className = 'wt-card';
+      const top = document.createElement('div');
+      top.className = 'wt-card-top';
+      const th = document.createElement('h4');
+      th.className = 'wt-card-title';
+      th.textContent = wt.title || '제목 없는 웹툰';
+      const cnt = document.createElement('span');
+      cnt.className = 'lib-count';
+      cnt.textContent = wt.cuts + '컷';
+      top.appendChild(th);
+      top.appendChild(cnt);
+      card.appendChild(top);
+      const meta = document.createElement('p');
+      meta.className = 'wt-card-meta';
+      meta.textContent = (wt.idea ? ('“' + wt.idea + '” · ') : '') + '저장 ' + formatDate(wt.createdAt);
+      card.appendChild(meta);
+      const row = document.createElement('div');
+      row.className = 'wt-card-actions';
+      const bOpen = document.createElement('button');
+      bOpen.type = 'button'; bOpen.className = 'ghost-btn small'; bOpen.textContent = '📖 보기';
+      bOpen.addEventListener('click', function () { openWebtoonViewer(wt, true); });
+      const bDel = document.createElement('button');
+      bDel.type = 'button'; bDel.className = 'ghost-btn small danger'; bDel.textContent = '🗑️ 삭제';
+      bDel.addEventListener('click', function () { deleteWebtoon(wt.id); });
+      row.appendChild(bOpen); row.appendChild(bDel);
+      card.appendChild(row);
+      E.webtoonLibraryList.appendChild(card);
+    });
+  }
+
+  function paintWebtoon(wt) {
+    if (!E.webtoonDiagram) return;
+    E.webtoonDiagram.innerHTML = '';
+    E.webtoonViewerTitle.textContent = wt.title || '웹툰';
+    const motif = wt.motif || { key: 'castle', pal: WT_PALETTES.castle };
+    const pal = motif.pal || WT_PALETTES.castle;
+    E.webtoonViewerMeta.textContent = wt.cuts + '컷 · ' + (wt.idea || wt.title || '') + ' · ' + (wt.hero ? ('주인공 ' + wt.hero + ' · ') : '') + formatDate(wt.createdAt || new Date().toISOString());
+    wt.scenes.forEach(function (sc, i) {
+      const cut = document.createElement('section');
+      cut.className = 'wt-cut';
+      cut.setAttribute('aria-label', '컷 ' + (i + 1));
+      const art = document.createElement('div');
+      art.className = 'wt-art';
+      art.innerHTML = wtSvgArt(sc, motif.key, pal, i);
+      // 컷 번호
+      const num = document.createElement('span');
+      num.className = 'wt-num';
+      num.textContent = String(i + 1);
+      art.appendChild(num);
+      // 나레이션 박스
+      if (sc.narration) {
+        const nb = document.createElement('div');
+        nb.className = 'wt-narration';
+        nb.textContent = sc.narration;
+        art.appendChild(nb);
+      }
+      // 효과음
+      if (sc.sfx) {
+        const sx = document.createElement('span');
+        sx.className = 'wt-sfx' + (sc.sfx.indexOf('!!') >= 0 ? ' is-big' : '');
+        sx.textContent = sc.sfx;
+        sx.style.color = pal.accent;
+        art.appendChild(sx);
+      }
+      // 대사 말풍선
+      (sc.bubbles || []).forEach(function (bb, bi) {
+        const bl = document.createElement('div');
+        bl.className = 'wt-bubble ' + (bb.side === 'left' ? 'left' : 'right') + (bi > 0 ? ' second' : '');
+        const nm = document.createElement('b');
+        nm.textContent = bb.name || '';
+        const p = document.createElement('p');
+        p.textContent = bb.text || '';
+        bl.appendChild(nm);
+        bl.appendChild(p);
+        art.appendChild(bl);
+      });
+      cut.appendChild(art);
+      E.webtoonDiagram.appendChild(cut);
+    });
+  }
+
+  function openWebtoonViewer(wt, fromLibrary) {
+    wtUi.current = wt;
+    wtUi.savedId = (fromLibrary || webtoons.some(function (x) { return x.id === wt.id && wt.id; })) ? wt.id : null;
+    if (E.webtoonHome) E.webtoonHome.hidden = true;
+    if (E.webtoonViewer) E.webtoonViewer.hidden = false;
+    if (E.btnWebtoonSave) E.btnWebtoonSave.textContent = wtUi.savedId ? '✅ 보관함에 저장됨' : '💾 보관함에 저장';
+    if (E.btnWebtoonReadBook) E.btnWebtoonReadBook.hidden = !(wt.sourceWorkId && state.works.some(function (w) { return w.id === wt.sourceWorkId; }));
+    paintWebtoon(wt);
+    try { if (E.webtoonViewer.scrollIntoView) E.webtoonViewer.scrollIntoView({ block: 'start' }); } catch (err) {}
+    window.scrollTo(0, 0);
+  }
+
+  function closeWebtoonViewer() {
+    if (E.webtoonViewer) E.webtoonViewer.hidden = true;
+    if (E.webtoonHome) E.webtoonHome.hidden = false;
+    wtUi.current = null;
+    wtUi.savedId = null;
+    renderWebtoonLibrary();
+  }
+
+  function saveCurrentWebtoon() {
+    const wt = wtUi.current;
+    if (!wt) return;
+    wtEnsureId(wt);
+    if (!wt.createdAt) wt.createdAt = new Date().toISOString();
+    const idx = webtoons.findIndex(function (x) { return x.id === wt.id; });
+    if (idx >= 0) webtoons[idx] = wt; else webtoons.unshift(wt);
+    if (!saveWebtoons()) return;
+    wtUi.savedId = wt.id;
+    if (E.btnWebtoonSave) E.btnWebtoonSave.textContent = '✅ 보관함에 저장됨';
+    renderWebtoonLibrary();
+    toast('🎨 내 웹툰 보관함에 저장했어요!');
+  }
+
+  function deleteWebtoon(id) {
+    const idx = webtoons.findIndex(function (x) { return x.id === id; });
+    if (idx < 0) return;
+    webtoons.splice(idx, 1);
+    saveWebtoons();
+    if (wtUi.current && wtUi.current.id === id) { wtUi.savedId = null; if (E.btnWebtoonSave) E.btnWebtoonSave.textContent = '💾 보관함에 저장'; }
+    renderWebtoonLibrary();
+    toast('웹툰을 삭제했어요.');
+  }
+
+  function wtShowGenOverlay(title, steps) {
+    if (!E.webtoonGenOverlay) return;
+    E.webtoonGenTitle.textContent = title || '웹툰을 그리고 있어요…';
+    E.webtoonGenStep.textContent = (steps && steps[0]) || '컷을 나누는 중…';
+    E.webtoonGenOverlay.hidden = false;
+    let i = 0;
+    if (wtGenTimer) clearInterval(wtGenTimer);
+    wtGenTimer = setInterval(function () {
+      i = Math.min(i + 1, (steps ? steps.length : 1) - 1);
+      if (E.webtoonGenStep) E.webtoonGenStep.textContent = steps[i];
+    }, 420);
+  }
+  function wtHideGenOverlay() {
+    if (wtGenTimer) { clearInterval(wtGenTimer); wtGenTimer = null; }
+    if (E.webtoonGenOverlay) E.webtoonGenOverlay.hidden = true;
+  }
+
+  async function wtGenerateFromForm(ev) {
+    if (ev) ev.preventDefault();
+    const idea = (E.webtoonIdea && E.webtoonIdea.value || '').trim();
+    const tags = Array.from(wtUi.tags);
+    const hero = (E.webtoonHeroInput && E.webtoonHeroInput.value || '').trim();
+    if (!idea && !tags.length) {
+      toast('아이디어를 한 줄 적거나, 장르를 하나 골라 주세요.');
+      if (E.webtoonIdea) E.webtoonIdea.focus();
+      return;
+    }
+    wtShowGenOverlay('웹툰을 그리고 있어요…', ['아이디어를 읽는 중…', '컷을 나누는 중…', '장면을 그리는 중…', '대사와 효과음을 넣는 중…']);
+    await sleep(860);
+    const wt = wtBuildScenes({ idea: idea, tags: tags, hero: hero, cuts: wtUi.cuts });
+    wt.createdAt = new Date().toISOString();
+    wtEnsureId(wt);
+    wtHideGenOverlay();
+    openWebtoonViewer(wt, false);
+    toast('🎨 ' + wt.cuts + '컷 웹툰이 완성됐어요! 보관함에 저장해 보세요 ✨');
+  }
+
+  async function wtGenerateFromNovel() {
+    const work = currentWork() || (state.works.length ? state.works[0] : null);
+    const ch = currentChapter() || (work && work.chapters && work.chapters[work.chapters.length - 1]);
+    if (!work || !ch) {
+      toast('먼저 소설을 만들거나 리더에서 한 화를 열어 주세요.');
+      return;
+    }
+    wtUi.tags = new Set((work.tags || []).filter(function (t) { return hjTagInfo(t); }));
+    if (E.webtoonIdea) E.webtoonIdea.value = work.premise || '';
+    if (E.webtoonHeroInput) E.webtoonHeroInput.value = work.heroName || '';
+    wtUpdateIdeaCount();
+    syncWebtoonChips();
+    wtShowGenOverlay('「' + (work.title || '소설') + '」을 웹툰으로 그려요…', ['소설 문단을 고르는 중…', '컷을 나누는 중…', '장면을 그리는 중…']);
+    await sleep(820);
+    const wt = wtScenesFromNovel(work, ch, wtUi.cuts);
+    wt.createdAt = new Date().toISOString();
+    wtEnsureId(wt);
+    wtUi.fromNovel = { workId: work.id, chIdx: work.chapters.indexOf(ch) };
+    wtHideGenOverlay();
+    openWebtoonViewer(wt, false);
+    toast('📖 소설을 ' + wt.cuts + '컷 웹툰으로 옮겼어요! ✨');
+  }
+
+  function initWebtoonView() {
+    if (!E.viewWebtoon) return;
+    loadWebtoons();
+    renderWebtoonChips();
+    if (E.webtoonCountSeg) {
+      renderSeg(E.webtoonCountSeg, WT_CUTS.map(function (n) { return { id: String(n), label: n + '컷' }; }), String(wtUi.cuts), function (id) {
+        wtUi.cuts = Number(id) || 6;
+        markSeg(E.webtoonCountSeg, String(wtUi.cuts));
+        if (E.webtoonCountHint) E.webtoonCountHint.textContent = wtCountLabel(wtUi.cuts);
+      });
+    }
+    if (E.webtoonIdea) E.webtoonIdea.addEventListener('input', wtUpdateIdeaCount);
+    if (E.webtoonForm) E.webtoonForm.addEventListener('submit', wtGenerateFromForm);
+    if (E.btnWebtoonFromNovel) E.btnWebtoonFromNovel.addEventListener('click', wtGenerateFromNovel);
+    if (E.btnWebtoonBack) E.btnWebtoonBack.addEventListener('click', closeWebtoonViewer);
+    if (E.btnWebtoonSave) E.btnWebtoonSave.addEventListener('click', saveCurrentWebtoon);
+    if (E.btnWebtoonReadBook) {
+      E.btnWebtoonReadBook.addEventListener('click', function () {
+        const wt = wtUi.current;
+        if (!wt || !wt.sourceWorkId) return;
+        const w = state.works.find(function (x) { return x.id === wt.sourceWorkId; });
+        if (!w) { toast('원본 소설을 찾을 수 없어요.'); return; }
+        openReader(w.id, Math.max(0, w.chapters.length - 1));
+        switchTab('reader');
+      });
+    }
+    wtUpdateIdeaCount();
+    renderWebtoonLibrary();
+  }
+
   function init() {
     initZoomGuards();
     grabEls(DOM_IDS);
@@ -3615,6 +5137,7 @@
     initCreateView();
     initReaderView();
     initSettingsView();
+    initWebtoonView();
 
     E.brandBtn.addEventListener('click', function () { switchTab('create'); });
     E.themeToggle.addEventListener('click', toggleTheme);

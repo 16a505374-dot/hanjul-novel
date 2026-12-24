@@ -251,7 +251,10 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
 .view.is-active { display: block; animation: fadeUp 0.26s ease both; }
 
 #view-reader.is-active {
-  padding-bottom: calc(168px + var(--tabbar-h) + var(--safe-b) + 34px);
+  padding-bottom: calc(88px + var(--tabbar-h) + var(--safe-b) + 24px);
+}
+#view-reader.is-active.player-open {
+  padding-bottom: calc(320px + var(--tabbar-h) + var(--safe-b) + 24px);
 }
 
 @keyframes fadeUp {
@@ -553,6 +556,13 @@ textarea:focus, input:focus, select:focus {
   box-shadow: 0 4px 12px rgba(217, 147, 68, 0.22);
 }
 .seg.small .seg-btn { font-size: 12px; padding: 7px 10px; }
+/* 생성 회차 수(1화·3화·5화·10화·완결) — 엄지 탭용 16px 이상, 한 줄 유지 */
+#count-seg .seg-btn, #webtoon-count-seg .seg-btn {
+  font-size: 16px;
+  padding: 10px 2px;
+  letter-spacing: -0.03em;
+}
+#count-seg .seg-btn.is-on { box-shadow: 0 4px 12px rgba(217, 147, 68, 0.28); }
 .seg-block + .seg-block { margin-top: 12px; }
 
 .seg-label-row {
@@ -840,6 +850,28 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   letter-spacing: 0.06em;
 }
 .chapter-end-row { display: flex; gap: 8px; margin-top: 9px; }
+.cta.finish {
+  margin-top: 9px;
+  background: linear-gradient(135deg, #4fc3a1, #2f9e7c);
+  color: #06231a;
+  box-shadow: 0 8px 20px rgba(47, 158, 124, 0.28);
+}
+html[data-theme="paper"] .cta.finish { color: #06231a; }
+.final-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #06231a;
+  background: linear-gradient(135deg, #7be3bc, #3fc39a);
+  letter-spacing: -0.02em;
+}
+.lib-final { margin-top: 2px; }
 .chapter-end-row .ghost-btn { flex: 1; }
 .end-note { margin: 12px 4px 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
 
@@ -872,6 +904,49 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   transition: width 0.35s ease;
 }
 .player-main { padding: 8px 11px 9px; }
+.player-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px 5px 8px;
+  min-height: 44px;
+}
+.player-mini .pc-btn.play {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+  box-shadow: 0 4px 10px rgba(217, 147, 68, 0.28);
+}
+.player-mini .tts-para { flex: 0 0 auto; }
+.player-mini .tts-status { flex: 1 1 auto; min-width: 0; }
+.player-toggle {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.player-toggle[aria-expanded="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  border-color: var(--accent);
+}
+.player-panel {
+  padding: 4px 11px 10px;
+  border-top: 1px dashed var(--border);
+  animation: panelSlide 0.18s ease both;
+}
+@keyframes panelSlide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.sound-test-btn { flex: 0 0 auto; }
+.sound-test-result { font-size: 11px; line-height: 1.4; }
 .player-controls { display: flex; align-items: center; gap: 6px; }
 .pc-btn {
   width: 38px;
@@ -982,7 +1057,7 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   max-width: var(--maxw);
   z-index: 50;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tabbar-h) + var(--safe-b));
   padding-bottom: var(--safe-b);
   background: var(--bg-blur);
@@ -1431,12 +1506,135 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
+
+/* ---------- TTS engine (settings) ---------- */
+.tts-engine-block { margin-top: 14px; }
+.tts-engine-block .seg-btn { font-size: 13px; padding: 10px 6px; }
+
+/* ---------- Webtoon tab ---------- */
+.webtoon-idea-wrap { margin-top: 10px; }
+.webtoon-from-novel { margin-top: 10px; }
+.webtoon-lib-head { margin-top: 26px; }
+.webtoon-sub-title { font-size: 20px; }
+.webtoon-library-list { display: flex; flex-direction: column; gap: 10px; }
+.wt-card {
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.wt-card-top { display: flex; align-items: flex-start; gap: 8px; }
+.wt-card-title { flex: 1; margin: 0; font-family: var(--font-read); font-size: 16.5px; line-height: 1.35; word-break: keep-all; }
+.wt-card-meta { margin: 5px 0 9px; font-size: 11.5px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+.wt-card-actions { display: flex; gap: 8px; }
+.wt-card-actions .ghost-btn { flex: 1; }
+
+.webtoon-viewer { padding-bottom: 20px; }
+.webtoon-viewer-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.webtoon-title { margin: 8px 0 4px; font-family: var(--font-read); font-size: 22px; line-height: 1.3; word-break: keep-all; }
+.webtoon-meta { margin: 0 0 14px; font-size: 12px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+.webtoon-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #07060c;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+.wt-cut { position: relative; border-bottom: 3px solid #07060c; }
+.wt-cut:last-child { border-bottom: none; }
+.wt-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 360 / 220;
+  overflow: hidden;
+  background: #0b0a18;
+}
+.wt-svg { display: block; width: 100%; height: 100%; }
+.wt-num {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.wt-narration {
+  position: absolute;
+  top: 8px; left: 8px; right: 38px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(6, 5, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f4efe6;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: keep-all;
+  font-family: var(--font-read);
+}
+.wt-bubble {
+  position: absolute;
+  max-width: 58%;
+  padding: 7px 10px 8px;
+  border-radius: 16px;
+  background: #fffdf7;
+  color: #17130f;
+  font-size: 12.5px;
+  line-height: 1.42;
+  word-break: keep-all;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  border: 1.5px solid #17130f;
+}
+.wt-bubble b { display: block; font-size: 10.5px; color: #8a5a1f; margin-bottom: 1px; }
+.wt-bubble p { margin: 0; font-weight: 600; }
+.wt-bubble.right { right: 10px; bottom: 12px; border-bottom-right-radius: 4px; }
+.wt-bubble.left { left: 10px; bottom: 12px; border-bottom-left-radius: 4px; }
+.wt-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  width: 0; height: 0;
+  border: 7px solid transparent;
+  border-top-color: #17130f;
+}
+.wt-bubble.right::after { right: 16px; }
+.wt-bubble.left::after { left: 16px; }
+.wt-sfx {
+  position: absolute;
+  top: 44px; left: 50%;
+  transform: translateX(-50%) rotate(-7deg);
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-shadow: 2px 2px 0 #12081d, -2px -2px 0 #12081d, 2px -2px 0 #12081d, -2px 2px 0 #12081d;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.wt-sfx.is-big { font-size: 34px; top: 38px; }
+@media (min-width: 520px) {
+  .wt-bubble { font-size: 15px; max-width: 52%; padding: 9px 13px 10px; }
+  .wt-bubble b { font-size: 12px; }
+  .wt-narration { font-size: 14px; top: 10px; left: 10px; }
+  .wt-sfx { font-size: 32px; }
+  .wt-sfx.is-big { font-size: 46px; }
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 380px) {
   .hero-title { font-size: 24px; }
   .brand-sub { display: none; }
   .install-btn { padding: 6px 7px; font-size: 11px; }
   .seg-btn { font-size: 12px; }
+  .nav-btn { font-size: 9.5px; }
+  .nav-btn svg { width: 20px; height: 20px; }
+  #count-seg .seg-btn, #webtoon-count-seg .seg-btn { font-size: 16px; }
   .chapter-end-row { flex-direction: column; }
   .lib-actions .ghost-btn { font-size: 12px; }
 }

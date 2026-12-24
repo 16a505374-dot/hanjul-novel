@@ -45,7 +45,7 @@
         <div class="hero-card">
           <p class="eyebrow">✨ 한 줄만 던져 보세요</p>
           <h1 class="hero-title">테마 한 줄이면,<br><em>소설이 시작됩니다.</em></h1>
-          <p class="hero-desc">장르·종족·직업을 고르고 떠오르는 한 줄을 적으면 1~5화를 써 줍니다. 마음에 들면 다음 화를 이어 쓰고, 오디오북처럼 귀로도 이어서 들을 수 있어요.</p>
+          <p class="hero-desc">장르·종족·직업을 고르고 떠오르는 한 줄을 적으면 1화부터 완결(12화)까지 써 줍니다. 다음 화를 이어 쓰거나 완결까지 한 번에 쓰고, 오디오북처럼 귀로도 이어서 들을 수 있어요.</p>
         </div>
 
         <form id="create-form" novalidate autocomplete="off">
@@ -127,6 +127,7 @@
           <div class="reader-bar">
             <button id="reader-back" class="ghost-btn small" type="button">← 서재</button>
             <span id="chapter-pill" class="pill">제 1화 · 1 / 1</span>
+            <span id="reader-final-badge" class="final-badge" hidden>🏁 완결</span>
             <div class="reader-tools">
               <button id="font-dec" class="tool-btn" type="button" aria-label="글자 작게" title="글자 작게">A−</button>
               <button id="font-inc" class="tool-btn" type="button" aria-label="글자 크게" title="글자 크게">A+</button>
@@ -158,13 +159,84 @@
 
           <div class="chapter-end">
             <p id="end-label" class="end-label">— 제 1화 끝 —</p>
-            <button id="btn-next-chapter" class="cta secondary" type="button">➡️ 다음 화 쓰기</button>
+            <button id="btn-next-chapter" class="cta secondary" type="button">➕ 다음 화 쓰기</button>
+            <button id="btn-finish-story" class="cta finish" type="button" hidden>🏁 완결까지 쓰기</button>
             <div class="chapter-end-row">
               <button id="btn-export-txt" class="ghost-btn" type="button">💾 TXT로 저장</button>
               <button id="btn-go-library" class="ghost-btn" type="button">📚 내 서재</button>
             </div>
             <p id="end-note" class="end-note">다음 화는 앞 화의 줄거리와 인물 설정을 이어서 씁니다.</p>
           </div>
+        </article>
+      </section>
+
+      <!-- ============ VIEW: WEBTOON ============ -->
+      <section id="view-webtoon" class="view" aria-label="웹툰">
+        <div id="webtoon-home">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">🎨 웹툰 만들기</p>
+              <h2 class="view-title">한 줄 아이디어로 세로 웹툰</h2>
+            </div>
+          </div>
+
+          <form id="webtoon-form" novalidate autocomplete="off">
+            <div class="panel">
+              <div class="panel-head">
+                <span class="step-num">1</span>
+                <h2>아이디어 · 장르</h2>
+                <span class="panel-hint">여러 개 선택 가능</span>
+              </div>
+              <div id="webtoon-chips" class="chip-grid" role="group" aria-label="웹툰 장르·테마 선택"></div>
+              <div class="textarea-wrap webtoon-idea-wrap">
+                <textarea id="webtoon-idea" rows="2" maxlength="140" aria-label="웹툰 아이디어 입력" placeholder="예) 드워프 대장장이와 엘프 마법사가 함께 마탑을 접수한다"></textarea>
+                <div class="textarea-foot"><span id="webtoon-idea-count">0 / 140</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <span class="step-num">2</span>
+                <h2>컷 수와 주인공</h2>
+              </div>
+              <div class="seg-block">
+                <div class="seg-label-row">
+                  <span class="seg-label">컷 수</span>
+                  <span id="webtoon-count-hint" class="seg-hint">6컷 · 한 편의 짧은 웹툰</span>
+                </div>
+                <div id="webtoon-count-seg" class="seg" role="group" aria-label="컷 수 선택"></div>
+              </div>
+              <input id="webtoon-hero-input" type="text" maxlength="16" autocomplete="off" aria-label="웹툰 주인공 이름" placeholder="주인공 이름 — 비워 두셔도 돼요">
+              <button type="button" id="btn-webtoon-from-novel" class="ghost-btn wide webtoon-from-novel">📖 이 소설로 웹툰 컷 만들기</button>
+              <p id="btn-webtoon-from-novel-note" class="field-help">리더에서 읽던 소설이 있으면 그 설정·문단으로 바로 웹툰을 만들어요.</p>
+            </div>
+            <button type="submit" id="btn-webtoon-generate" class="cta">🎨 웹툰 만들기</button>
+            <p class="mode-note" id="webtoon-mode-note">데모 모드 — 무료로 바로 그려요. 테마별 장면·대사 말풍선·나레이션·효과음이 들어간 세로 스크롤 웹툰이 만들어져요.</p>
+          </form>
+
+          <div class="view-head webtoon-lib-head">
+            <div>
+              <p class="eyebrow">🗂️ 보관함</p>
+              <h3 class="view-title webtoon-sub-title">내 웹툰 보관함</h3>
+            </div>
+            <span id="webtoon-library-count" class="count-pill">0편</span>
+          </div>
+          <div id="webtoon-library-list" class="webtoon-library-list"></div>
+          <div id="webtoon-library-empty" class="empty" hidden>
+            <span class="empty-emoji">🎨</span>
+            <p class="empty-title">아직 만든 웹툰이 없어요</p>
+            <p class="empty-desc">아이디어 한 줄을 적고 “🎨 웹툰 만들기”를 누르면 여기에 차곡차곡 쌓여요.</p>
+          </div>
+        </div>
+
+        <article id="webtoon-viewer" class="webtoon-viewer" hidden>
+          <div class="webtoon-viewer-bar">
+            <button id="btn-webtoon-back" class="ghost-btn small" type="button">← 웹툰 만들기</button>
+            <button id="btn-webtoon-save" class="ghost-btn small" type="button">💾 보관함에 저장</button>
+            <button id="btn-webtoon-read-book" class="ghost-btn small" type="button" hidden>📖 이 소설 읽기</button>
+          </div>
+          <h2 id="webtoon-viewer-title" class="webtoon-title"></h2>
+          <p id="webtoon-viewer-meta" class="webtoon-meta"></p>
+          <div id="webtoon-diagram" class="webtoon-diagram"></div>
         </article>
       </section>
 
@@ -281,6 +353,18 @@
             </div>
           </div>
           <p id="tts-tip" class="field-help tts-tip">🎧 아이폰: 설정 → 손쉬운 사용 → 콘텐츠 말하기 → 음성 → 한국어에서 '향상된(Enhanced)/프리미엄' 음성을 받으면 훨씬 자연스러워져요</p>
+          <div class="seg-block tts-engine-block">
+            <div class="seg-label-row">
+              <span class="seg-label">오디오북 음성 엔진</span>
+              <span id="tts-engine-hint" class="seg-hint">무료 · 기기 내장 음성</span>
+            </div>
+            <div id="tts-engine-seg" class="seg" role="group" aria-label="오디오북 음성 엔진 선택"></div>
+            <p id="tts-engine-note" class="field-help">기기 무료 음성 — 인터넷 없이 바로 재생돼요.</p>
+          </div>
+          <div class="test-row">
+            <button type="button" id="btn-sound-test-settings" class="ghost-btn">🔊 소리 테스트</button>
+            <span id="sound-test-result-settings" class="test-result" role="status" aria-live="polite"></span>
+          </div>
         </div>
 
         <div class="panel">
@@ -298,26 +382,29 @@
         </div>
 
         <p class="foot-credit">
-          한줄소설 v1.0 · 무료 정적 웹앱 · GitHub Pages<br>
+          한줄소설 v1.3 · 무료 정적 웹앱 · GitHub Pages<br>
           소설 생성: 내장 데모 엔진 / Google Gemini / Cloudflare Workers 프록시 · 음성 읽기: 기기 기본 TTS
         </p>
       </section>
     </main>
 
     <!-- ============ PLAYER (fixed above tabbar) ============ -->
-    <div id="player" class="player" hidden>
+    <div id="player" class="player is-collapsed" hidden>
       <div class="player-inner">
         <div class="player-progress"><i id="pp-fill"></i></div>
-        <div class="player-main">
+        <div class="player-mini">
+          <button id="tts-play" class="pc-btn play" type="button" aria-label="재생" title="재생">▶</button>
+          <span id="tts-para" class="tts-para">문단 0 / 0</span>
+          <span id="tts-status" class="tts-status">재생을 누르면 소리로 읽어 줘요</span>
+          <button id="btn-player-toggle" class="player-toggle" type="button" aria-expanded="false" aria-controls="player-panel">🎛 조절 ▾</button>
+        </div>
+        <div id="player-panel" class="player-panel" hidden>
           <div class="player-controls">
             <button id="tts-prev" class="pc-btn" type="button" aria-label="이전 문단" title="이전 문단">⏮</button>
-            <button id="tts-play" class="pc-btn play" type="button" aria-label="재생" title="재생">▶</button>
             <button id="tts-next" class="pc-btn" type="button" aria-label="다음 문단" title="다음 문단">⏭</button>
             <button id="tts-stop" class="pc-btn" type="button" aria-label="정지" title="정지">⏹</button>
-            <div class="player-info">
-              <span id="tts-para" class="tts-para">문단 0 / 0</span>
-              <span id="tts-status" class="tts-status">재생을 누르면 소리로 읽어 줘요</span>
-            </div>
+            <button id="btn-sound-test" class="ghost-btn small sound-test-btn" type="button">🔊 소리 테스트</button>
+            <span id="sound-test-result" class="test-result sound-test-result" role="status" aria-live="polite"></span>
           </div>
           <div class="player-options">
             <div id="speed-row" class="speed-row" role="group" aria-label="재생 속도"></div>
@@ -341,6 +428,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <span>리더</span>
       </button>
+      <button type="button" class="nav-btn" data-tab="webtoon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        <span>웹툰</span>
+      </button>
       <button type="button" class="nav-btn" data-tab="library">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
         <span>내 서재</span>
@@ -360,6 +451,17 @@
       <p id="gen-step" class="gen-step">테마를 읽는 중…</p>
       <div class="gen-bar"><i></i></div>
       <p id="gen-tip" class="gen-tip">잠시만 기다려 주세요. 창을 닫지 마세요.</p>
+    </div>
+  </div>
+
+  <!-- ============ WEBTOON GENERATING OVERLAY ============ -->
+  <div id="webtoon-gen-overlay" class="overlay" hidden>
+    <div class="gen-box" role="status" aria-live="polite">
+      <span class="quill-spin" aria-hidden="true">🎨</span>
+      <p id="webtoon-gen-title" class="gen-title">웹툰을 그리고 있어요…</p>
+      <p id="webtoon-gen-step" class="gen-step">컷을 나누는 중…</p>
+      <div class="gen-bar"><i></i></div>
+      <p class="gen-tip">세로 스크롤 웹툰으로 완성돼요.</p>
     </div>
   </div>
 
