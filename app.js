@@ -2931,7 +2931,8 @@
       summary: cleanLine(data.summary, 400) || autoSummaryFromParas(paras),
       workTitle: cleanLine(data.title, 40),
       world: cleanLine(data.world, 120),
-      hero: cleanLine(data.hero, 120)
+      hero: cleanLine(data.hero, 120),
+      cast: cleanLine(data.cast, 700)   // v1.7: 인물·역할 누적 캐논(선택 필드 · 없으면 빈 문자열)
     };
   }
 
@@ -2948,6 +2949,33 @@
     const L = [];
     L.push('너는 한국 웹소설 플랫폼 상위권 작가다. 아래 조건에 맞춰 한국어 웹소설 원고를 쓴다.');
     L.push('');
+    // v1.7: 2화부터는 1화에서 확정된 설정을 최상단에 '절대 고정 설정'으로 못 박아
+    //       인물·직업·호칭(성기사↔성녀 등)이 화마다 왔다 갔다 하지 않게 한다.
+    const canonText = (typeof work.canon === 'string') ? work.canon.trim() : '';
+    const traitLabels = hjTraitsOf(work).map(function (t) {
+      const kindLabel = t.kind === 'race' ? '종족' : (t.kind === 'class' ? '직업' : '세계관');
+      return t.label + '(' + kindLabel + ')';
+    });
+    let kitRole = '';
+    try { kitRole = hjEffectiveKit(work).lowRole || ''; } catch (err) { kitRole = ''; }
+    const prevCh = (n >= 2 && work.chapters && work.chapters.length) ? work.chapters[work.chapters.length - 1] : null;
+    if (n >= 2) {
+      L.push('[절대 고정 설정 — 임의 변경 금지]');
+      L.push('- 작품 제목: ' + (work.title || '—'));
+      L.push('- 세계관: ' + (work.world || '—'));
+      L.push('- 주인공(고정): ' + (work.hero || work.heroName || '—') + (hero ? '  · 이름은 반드시 “' + hero + '”' : ''));
+      L.push('- 장르/테마: ' + tagText);
+      if (traitLabels.length) L.push('- 사용자가 고른 종족·직업·세계관: ' + traitLabels.join(', ') + (kitRole ? ' → 기본 신분: ' + kitRole : ''));
+      else if (kitRole) L.push('- 기본 신분: ' + kitRole);
+      if (canonText) L.push('- 지금까지의 인물·역할 누적 설정(canon): ' + canonText);
+      L.push('- 규칙 (반드시 지킨다):');
+      L.push('  1) 주인공의 이름·성별·직업·신분(예: 성기사 / 성녀)·종족·나이·외모는 1화에서 정해진 그대로 유지한다. 앞 화와 절대 다르게 바꾸지 않는다. 비슷한 호칭(성기사↔성녀, 기사↔사제 등) 사이를 오가지도 않는다.');
+      L.push('  2) 위에 적힌 인물의 이름·직업·역할·호칭·관계를 바꾸거나 다른 인물로 갈아 끼우지 않는다. 새 인물은 꼭 필요할 때만 이름과 역할을 분명히 밝혀 등장시킨다.');
+      L.push('  3) 성별·직업·호칭이 헷갈리면 임의로 바꾸지 말고, 이 고정 설정과 직전 화 마지막 장면의 표현을 그대로 따른다.');
+      L.push('  4) 세계관 용어, 마법·능력 체계, 장소·조직 이름을 갑자기 다른 것으로 바꾸지 않는다.');
+      L.push('  5) 사용자가 고른 종족·직업(예: 성기사)이 있으면 그것이 최우선이다. 1화의 묘사가 이와 다르더라도 이번 화부터 사용자가 고른 설정으로 일관되게 쓴다.');
+      L.push('');
+    }
     L.push('[작품 정보]');
     if (n === 1) L.push('- 제목: 아직 없음 — 네가 멋있게 지어라 (10자 내외)');
     else L.push('- 제목: ' + work.title);
@@ -2963,15 +2991,24 @@
       L.push('- 테마의 한 줄이 실제 상황이 되는 순간부터 시작한다. 주인공이 이 세계(또는 상황)를 깨닫고, 첫 위기와 도전을 거쳐, 각성(또는 반전)과 통쾌한 첫 승리를 보여 주고, 다음 화를 부르는 인물이나 복선으로 끝낸다.');
       L.push('- 세계관과 주인공 소개는 설명이 아니라 장면과 대사로 보여 준다.');
       L.push('- ' + (hero ? '주인공 이름은 반드시 “' + hero + '”로 쓴다.' : '주인공 이름은 한글로 지어 일관되게 쓴다.'));
+      L.push('- 주인공의 이름·성별·직업·신분(예: 성기사)·종족은 이 화에서 분명히 정하고 끝까지 바꾸지 않는다. cast 에도 같은 내용을 적는다.');
     } else {
       L.push('[지금까지의 이야기]');
       L.push('- 세계관: ' + (work.world || '—'));
       L.push('- 주인공: ' + (work.hero || work.heroName || '—'));
+      if (canonText) L.push('- 인물·역할 누적 설정(canon): ' + canonText);
       L.push('- 회차별 줄거리:');
       (work.chapters || []).forEach(function (ch) {
         L.push('  제' + ch.n + '화 「' + (ch.title || '') + '」: ' + (ch.summary || ''));
       });
       L.push('');
+      // v1.7: 직전 화의 마지막 2~3문단 — 장소·시점·말투·호칭을 자연스럽게 이어 쓴다
+      if (prevCh && Array.isArray(prevCh.paragraphs) && prevCh.paragraphs.length) {
+        L.push('[직전 화(제' + prevCh.n + '화 「' + (prevCh.title || '') + '」) 마지막 장면 — 그대로 이어서 쓴다]');
+        L.push('아래는 제' + prevCh.n + '화의 마지막 문단들이다. 장소·시점·인물의 말투·호칭·감정을 자연스럽게 이어받아 이번 화를 시작한다. 인물의 직업·신분·호칭은 이 장면과 고정 설정 그대로 유지한다.');
+        prevCh.paragraphs.slice(-3).forEach(function (p, idx) { L.push((idx + 1) + '. ' + p); });
+        L.push('');
+      }
       if (isSide) {
         L.push('[외전 지시]');
         L.push('- 완결 이후의 짧고 따뜻한 에필로그성 외전 1화를 쓴다. 큰 사건 없이 주인공과 동료들의 평범한 하루를 그린다.');
@@ -2989,6 +3026,7 @@
         L.push('- ' + (hero || '주인공') + '의 성장과 통쾌한 순간을 보여 주고, 더 큰 위협이나 반전으로 다음 화를 부르는 훅으로 끝낸다.');
         L.push('- 이번 화는 제' + n + '화이며, 앞 화와 분명히 다른 장소·상대·사건을 쓴다.');
         L.push('- 서사 단계(발단 → 전개 → 첫 시련 → 동료·비밀 → 중반 위기 → 반전 → 각성 → 전초전 → 최종 결전)에서 이번 화의 위치에 맞는 단계를 쓴다.');
+        L.push('- 직전 화 마지막 장면의 호칭·시점·말투를 그대로 이어받고, 위 [절대 고정 설정]의 주인공 직업·신분·이름을 다시 확인한다. 이번 화에서 직업·호칭을 바꾸지 않는다.');
       }
     }
     L.push('');
@@ -3011,11 +3049,13 @@
     L.push('');
     if (n === 1) {
       L.push('[출력 형식] 다른 말 없이 아래 키를 가진 JSON 객체 하나만 출력한다.');
-      L.push('{"title":"작품 제목(10자 내외)","world":"세계관 한 줄 요약(60자 내외)","hero":"주인공 한 줄 소개(60자 내외, 이름 — 설명)","chapterTitle":"1화 부제(12자 내외)","paragraphs":["문단1","문단2","..."],"summary":"1화 줄거리 2문장"}');
+      L.push('{"title":"작품 제목(10자 내외)","world":"세계관 한 줄 요약(60자 내외)","hero":"주인공 한 줄 소개(60자 내외, 이름 — 직업·신분·성별)","chapterTitle":"1화 부제(12자 내외)","paragraphs":["문단1","문단2","..."],"summary":"1화 줄거리 2문장","cast":"주요 인물과 역할 한 줄 (이름 — 직업·신분·관계; 예: 서하준 — 견습 성기사, 리아 — 사제. 앞으로 바뀌지 않는 고정 설정)"}');
+      L.push('- cast 에는 주인공을 포함해 이 화에 등장한 주요 인물의 이름과 직업·신분을 적는다. 다음 화부터 이 설정을 그대로 유지한다.');
     } else {
       L.push('[출력 형식] 다른 말 없이 아래 키를 가진 JSON 객체 하나만 출력한다.');
-      if (isFinal) L.push('{"chapterTitle":"최후의 결전 부제(12자 내외)","paragraphs":["문단1","문단2","...","... (완)"],"summary":"완결까지의 누적 줄거리 3문장 이내"}');
-      else L.push('{"chapterTitle":"' + (isSide ? '외전 부제' : '제' + n + '화 부제') + '(12자 내외)","paragraphs":["문단1","문단2","..."],"summary":"지금까지의 누적 줄거리 3문장 이내"}');
+      if (isFinal) L.push('{"chapterTitle":"최후의 결전 부제(12자 내외)","paragraphs":["문단1","문단2","...","... (완)"],"summary":"완결까지의 누적 줄거리 3문장 이내","cast":"주요 인물과 역할 정리 (기존 인물은 그대로, 새 인물만 추가; 300자 이내)"}');
+      else L.push('{"chapterTitle":"' + (isSide ? '외전 부제' : '제' + n + '화 부제') + '(12자 내외)","paragraphs":["문단1","문단2","..."],"summary":"지금까지의 누적 줄거리 3문장 이내","cast":"주요 인물과 역할 정리 (기존 인물은 그대로, 새 인물만 추가; 300자 이내)"}');
+      L.push('- cast 는 지금까지 등장한 주요 인물의 이름·직업·신분을 기존 그대로 적고 새 인물만 덧붙인다.');
     }
     return { prompt: L.join('\n'), maxTokens: lenMeta.maxTokens || MAX_OUTPUT_TOKENS_DEFAULT };
   }
@@ -3090,6 +3130,8 @@
       if (ch.workTitle) work.title = ch.workTitle;
       if (ch.world) work.world = ch.world;
       if (ch.hero) work.hero = ch.hero;
+      // v1.7: 1화 응답의 주인공 소개에 사용자가 정한 이름이 빠져 있으면 이름을 고정해 붙인다
+      if (work.heroName && work.hero && work.hero.indexOf(work.heroName) < 0) work.hero = work.heroName + ' — ' + work.hero;
     }
     const iso = new Date().toISOString();
     work.mode = mode;
@@ -3111,6 +3153,8 @@
     };
     if (isFinal) rec.final = true;
     if (isSide) rec.side = true;
+    // v1.7: 인물·역할 누적 캐논(cast) — 다음 화 프롬프트의 [절대 고정 설정]에 넘겨 직업·호칭 표류를 막는다
+    if (mode !== 'demo' && ch.cast) work.canon = String(ch.cast).slice(0, 700);
     work.chapters.push(rec);
     work.updatedAt = iso;
     if (isFinal) {
