@@ -9,11 +9,13 @@
  *  2. 이름을 정하고 Deploy → Edit code → 기존 코드를 모두 지우고 이 파일 내용을 그대로 붙여넣기 → Deploy
  *  3. Worker → Settings → Variables and Secrets 에서
  *       - GEMINI_API_KEY   : Gemini API 키 (Type: Secret) — 소설 생성(/generate) + Gemini TTS(/tts)에 사용
+ *                            AIza… 기존 키는 generateContent, AQ.… 새 키(Google AI Studio 신형)는
+ *                            자동으로 Interactions API(/v1beta/interactions, x-goog-api-key)로 호출합니다.
  *       - OPENAI_API_KEY   : (선택) OpenAI 키. 있으면 /tts 가 OpenAI gpt-4o-mini-tts / tts-1 (mp3)을 우선 사용
  *       - ACCESS_TOKEN     : (선택) 앱에서 이 토큰을 함께 보내야만 호출되게 하는 비밀번호 (Type: Secret)
  *       - ALLOWED_ORIGIN   : (선택) 허용할 웹 출처. 예) https://16a505374-dot.github.io  (기본값 *)
- *       - GEMINI_MODEL     : (선택) 소설 생성 모델. 기본값 gemini-2.5-flash
- *       - GEMINI_TTS_MODEL : (선택) Gemini TTS 모델. 기본값 gemini-2.5-flash-preview-tts
+ *       - GEMINI_MODEL     : (선택) 소설 생성 모델. 기본값 gemini-2.5-flash (AQ. 키는 gemini-4-hydrogen)
+ *       - GEMINI_TTS_MODEL : (선택) Gemini TTS 모델. 기본값 gemini-2.5-flash-preview-tts (AQ. 키는 gemini-3.8-flash-lite-tts)
  *       - GEMINI_TTS_VOICE : (선택) Gemini TTS 목소리. 기본값 Kore (Aoede, Puck, Charon, Sulafat, Achird 등)
  *       - OPENAI_TTS_MODEL : (선택) 기본값 gpt-4o-mini-tts (tts-1 도 가능)
  *       - OPENAI_TTS_VOICE : (선택) 기본값 nova (alloy, echo, fable, onyx, shimmer, coral 등)
@@ -34,10 +36,99 @@
  */
 
 const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_INTERACTIONS_MODEL = 'gemini-4-hydrogen';
 const DEFAULT_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+const DEFAULT_INTERACTIONS_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 const DEFAULT_TTS_VOICE = 'Kore';
 const DEFAULT_OPENAI_TTS_MODEL = 'gpt-4o-mini-tts';
 const DEFAULT_OPENAI_TTS_VOICE = 'nova';
+const INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+
+function isAuthKey(key) {
+  return String(key || '').trim().indexOf('AQ.') === 0;
+}
+
+function supportsInteractionsThinkingLevel(model) {
+  const m = String(model || '').trim().toLowerCase();
+  if (!m) return false;
+  if (/^gemini-2\./.test(m) || /^gemma-/.test(m)) return false;
+  return /^gemini-(?:4(?:$|[-.])|helium|carbon|neon|argon|3(?:\.\d+)?(?:$|[-.])|flash-latest$|flash-lite-latest$|pro-latest$)/.test(m);
+}
+
+function interactionErrorText(data) {
+  if (!data) return '';
+  if (data.error) {
+    if (typeof data.error === 'string') return data.error;
+    if (data.error.message) return String(data.error.message);
+  }
+  if (Array.isArray(data.errors) && data.errors[0]) {
+    return String(data.errors[0].message || data.errors[0].status || data.errors[0].code || '');
+  }
+  return '';
+}
+
+function collectTextFromContent(content, out) {
+  if (!content) return;
+  if (typeof content === 'string') { out.push(content); return; }
+  if (Array.isArray(content)) {
+    content.forEach(function (block) {
+      if (typeof block === 'string') { out.push(block); return; }
+      if (!block || typeof block !== 'object') return;
+      if (typeof block.text === 'string' && (!block.type || block.type === 'text')) out.push(block.text);
+    });
+    return;
+  }
+  if (typeof content === 'object' && typeof content.text === 'string' && (!content.type || content.type === 'text')) {
+    out.push(content.text);
+  }
+}
+
+// Interactions API 응답: steps(model_output.content[].text) 우선, 예전 outputs·최상위 text도 방어적으로 읽는다.
+function extractInteractionText(data) {
+  const status = String((data && data.status) || '').toLowerCase();
+  if (status === 'failed' || status === 'cancelled') {
+    const em = interactionErrorText(data);
+    return { error: 'AI 응답 생성에 실패했습니다' + (em ? ': ' + em : ''), code: 502 };
+  }
+  if (status === 'requires_action') {
+    return { error: 'AI가 추가 동작을 요구했습니다(도구 호출). 다시 시도해 주세요.', code: 502 };
+  }
+  const texts = [];
+  const steps = (data && Array.isArray(data.steps)) ? data.steps : [];
+  steps.forEach(function (step) {
+    if (!step || step.type !== 'model_output') return;
+    collectTextFromContent(step.content, texts);
+  });
+  if (!texts.length && data && Array.isArray(data.outputs)) {
+    data.outputs.forEach(function (o) {
+      if (typeof o === 'string') texts.push(o);
+      else if (o && typeof o.text === 'string' && (!o.type || o.type === 'text')) texts.push(o.text);
+      else if (o && o.content) collectTextFromContent(o.content, texts);
+    });
+  }
+  if (!texts.length && data && typeof data.text === 'string') texts.push(data.text);
+  if (!texts.length && data && typeof data.output_text === 'string') texts.push(data.output_text);
+  const text = texts.join('');
+  const finishReason = (status === 'incomplete' || status === 'requires_continuation') ? 'MAX_TOKENS' : 'STOP';
+  if (!text.trim()) {
+    const em = interactionErrorText(data);
+    return { error: em || 'Gemini가 빈 응답을 반환했습니다.', code: 502, finishReason: finishReason };
+  }
+  return { text: text, finishReason: finishReason };
+}
+
+function extractInteractionAudio(data) {
+  let audio = null;
+  const steps = (data && Array.isArray(data.steps)) ? data.steps : [];
+  steps.forEach(function (st) {
+    if (!st || st.type !== 'model_output' || !Array.isArray(st.content)) return;
+    st.content.forEach(function (b) { if (b && b.type === 'audio' && b.data) audio = b; });
+  });
+  if (!audio && data && Array.isArray(data.outputs)) {
+    data.outputs.forEach(function (b) { if (b && b.type === 'audio' && b.data) audio = b; });
+  }
+  return audio;
+}
 
 function corsHeaders(env, extra) {
   return Object.assign({
@@ -133,13 +224,61 @@ async function handleTts(body, env, request) {
     return audioResponse(buf, 200, env, body, 'audio/mpeg');
   }
 
-  // 2) Gemini TTS (PCM → WAV) — GEMINI_API_KEY 사용
+  // 2) Gemini TTS — GEMINI_API_KEY 사용
+  //    AQ.… 새 키는 Interactions API(/v1beta/interactions, x-goog-api-key)의 TTS 모델을 사용한다.
   if (!env.GEMINI_API_KEY) {
     return json({ error: { message: 'Worker 비밀값이 없습니다. Settings → Variables and Secrets 에 GEMINI_API_KEY(또는 OPENAI_API_KEY)를 추가하세요.', code: 501 } }, 501, env);
   }
-  const model = (typeof body.model === 'string' && body.model.trim()) ? body.model.trim() : (env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL);
+  const authKey = isAuthKey(env.GEMINI_API_KEY);
+  const model = (typeof body.model === 'string' && body.model.trim())
+    ? body.model.trim()
+    : (env.GEMINI_TTS_MODEL || (authKey ? DEFAULT_INTERACTIONS_TTS_MODEL : DEFAULT_TTS_MODEL));
   const voiceName = (typeof body.voice === 'string' && body.voice.trim()) ? body.voice.trim() : (env.GEMINI_TTS_VOICE || DEFAULT_TTS_VOICE);
-  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(env.GEMINI_API_KEY);
+
+  if (authKey) {
+    const interactionPayload = {
+      model: model,
+      input: [{
+        type: 'user_input',
+        content: [{
+          type: 'text',
+          text: text,
+          annotations: [{ type: 'speech_metadata', style: '자연스럽고 감정을 살린 한국어 성우 오디오북 낭독' }]
+        }]
+      }],
+      response_format: { type: 'audio' },
+      generation_config: { speech_config: [{ voice: voiceName }] },
+      store: false
+    };
+    let ires;
+    try {
+      ires = await fetch(INTERACTIONS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': String(env.GEMINI_API_KEY).trim() },
+        body: JSON.stringify(interactionPayload)
+      });
+    } catch (err) {
+      return json({ error: { message: 'Gemini TTS 호출에 실패했습니다: ' + String((err && err.message) || err), code: 502 } }, 502, env);
+    }
+    let idata = null;
+    try { idata = await ires.json(); } catch (err) { idata = null; }
+    if (!ires.ok) {
+      const e = (idata && idata.error && typeof idata.error === 'object') ? idata.error : {};
+      return json({ error: { message: e.message || interactionErrorText(idata) || ('Gemini TTS 오류 (HTTP ' + ires.status + ')'), status: e.status || '', code: ires.status } }, ires.status, env);
+    }
+    const audioBlock = extractInteractionAudio(idata);
+    if (!audioBlock) {
+      return json({ error: { message: 'Gemini TTS 가 오디오를 반환하지 않았습니다 (모델 이름·무료 한도 확인).', code: 502 } }, 502, env);
+    }
+    const mime = audioBlock.mime_type || audioBlock.mimeType || 'audio/wav';
+    const raw = base64ToBytes(audioBlock.data);
+    if (/pcm|l16/i.test(mime)) {
+      return audioResponse(pcmToWav(raw, mimeRate(mime)), 200, env, body, 'audio/wav');
+    }
+    return audioResponse(raw, 200, env, body, mime);
+  }
+
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
   const payload = {
     contents: [{ role: 'user', parts: [{ text: '한국어 성우처럼 자연스럽게, 장면에 맞는 감정을 살려 낭독하세요:\n' + text }] }],
     generationConfig: {
@@ -149,7 +288,7 @@ async function handleTts(body, env, request) {
   };
   let res;
   try {
-    res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': String(env.GEMINI_API_KEY).trim() }, body: JSON.stringify(payload) });
   } catch (err) {
     return json({ error: { message: 'Gemini TTS 호출에 실패했습니다: ' + String((err && err.message) || err), code: 502 } }, 502, env);
   }
@@ -170,22 +309,101 @@ async function handleTts(body, env, request) {
   return audioResponse(wav, 200, env, body, 'audio/wav');
 }
 
+async function handleGenerateInteractions(prompt, env, opts) {
+  const key = String(env.GEMINI_API_KEY || '').trim();
+  let model = opts.model || DEFAULT_INTERACTIONS_MODEL;
+  let useResponseFormat = !!opts.wantJson;
+  let useThinking = supportsInteractionsThinkingLevel(model);
+
+  async function request(m) {
+    const payload = { model: m, input: prompt, store: false };
+    const gc = { max_output_tokens: Math.max(64, Math.min(Math.round(opts.maxTokens), 65536)) };
+    if (useResponseFormat) payload.response_format = { type: 'text', mime_type: 'application/json' };
+    if (useThinking) gc.thinking_level = 'low';
+    if (Object.keys(gc).length) payload.generation_config = gc;
+    const res = await fetch(INTERACTIONS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(payload)
+    });
+    let data = null;
+    try { data = await res.json(); } catch (err) { data = null; }
+    return { res: res, data: data };
+  }
+
+  let out;
+  try {
+    out = await request(model);
+    let guard = 0;
+    while (!out.res.ok && guard < 4) {
+      guard++;
+      const status = out.res.status;
+      const msg = interactionErrorText(out.data);
+      const isModelErr = status === 404 || (status === 400 && /model|not found|not supported|unsupported/i.test(msg));
+      if (status === 400 && useResponseFormat && /response_format|response format|mime_type|mime type|unknown name|invalid json/i.test(msg)) {
+        useResponseFormat = false;
+        out = await request(model);
+        continue;
+      }
+      if (status === 400 && useThinking && /thinking|unknown name|invalid/i.test(msg)) {
+        useThinking = false;
+        out = await request(model);
+        continue;
+      }
+      if (isModelErr && model !== DEFAULT_INTERACTIONS_MODEL) {
+        model = DEFAULT_INTERACTIONS_MODEL;
+        useThinking = supportsInteractionsThinkingLevel(model);
+        out = await request(model);
+        continue;
+      }
+      break;
+    }
+  } catch (err) {
+    return json({ error: { message: 'Gemini API 호출에 실패했습니다: ' + String((err && err.message) || err), code: 502 } }, 502, env);
+  }
+
+  if (!out.res.ok) {
+    const e = (out.data && out.data.error) || {};
+    return json({
+      error: {
+        message: e.message || interactionErrorText(out.data) || ('Gemini API 오류 (HTTP ' + out.res.status + ')'),
+        status: e.status || '',
+        code: out.res.status
+      }
+    }, out.res.status, env);
+  }
+
+  const parsed = extractInteractionText(out.data);
+  if (parsed.error) {
+    return json({ error: { message: parsed.error, code: parsed.code || 502 } }, parsed.code || 502, env);
+  }
+  return json({ text: parsed.text, finishReason: parsed.finishReason || 'STOP' }, 200, env);
+}
+
 async function handleGenerate(body, env) {
   const prompt = (body && typeof body.prompt === 'string') ? body.prompt : '';
   if (!prompt.trim()) return json({ error: 'prompt 가 비어 있습니다.' }, 400, env);
   if (prompt.length > 40000) return json({ error: 'prompt 가 너무 깁니다(최대 40,000자).' }, 413, env);
 
+  const authKey = isAuthKey(env.GEMINI_API_KEY);
   const model = (body && typeof body.model === 'string' && body.model.trim())
     ? body.model.trim()
-    : (env.GEMINI_MODEL || DEFAULT_MODEL);
+    : (env.GEMINI_MODEL || (authKey ? DEFAULT_INTERACTIONS_MODEL : DEFAULT_MODEL));
 
   const wantJson = !(body && body.json === false);
+  const maxTokens = (body && typeof body.maxTokens === 'number')
+    ? Math.min(Math.max(Math.round(body.maxTokens), 64), 16384)
+    : 8192;
+
+  // AQ.… 새 키는 Interactions API(/v1beta/interactions, x-goog-api-key)를 사용한다.
+  if (authKey) {
+    return handleGenerateInteractions(prompt, env, { model: model, wantJson: wantJson, maxTokens: maxTokens });
+  }
+
   const generationConfig = {
     temperature: (body && typeof body.temperature === 'number') ? body.temperature : 0.95,
     topP: 0.95,
-    maxOutputTokens: (body && typeof body.maxTokens === 'number')
-      ? Math.min(Math.max(Math.round(body.maxTokens), 64), 16384)
-      : 8192
+    maxOutputTokens: maxTokens
   };
   if (wantJson) generationConfig.responseMimeType = 'application/json';
   // gemini-2.5-flash 계열은 thinking을 꺼서 응답을 빠르고 안정적으로 (지원 안 하면 아래에서 자동 재시도)

@@ -32,13 +32,16 @@
 - 인터넷이 없어도 동작합니다. **진짜 AI의 자유로운 맞춤 집필**은 아래 Gemini를 연결하면 됩니다.
 
 ### 2) ✨ Gemini API 직접 연결 — 무료 티어
-1. <https://aistudio.google.com/apikey> 접속 → Google 로그인 → **Create API key** → 키 복사(`AIza…`)
-2. 앱 **설정 → 소설 생성 방식 → Gemini API 직접 연결** 선택 → 키 붙여넣기 → 모델은 기본 `gemini-2.5-flash` 그대로
+1. <https://aistudio.google.com/apikey> 접속 → Google 로그인 → **Create API key** → 키 상세에서 **Copy key**로 전체 복사 (`AIza…` 또는 새 형식 `AQ.…`)
+2. 앱 **설정 → 소설 생성 방식 → Gemini API 직접 연결** 선택 → 키 붙여넣기
+   - **`AQ.…` 새 키**: 자동으로 **Interactions API**(`POST /v1beta/interactions`, `x-goog-api-key` 헤더)로 호출하고, 모델이 기본값이면 최신 `gemini-4-hydrogen`으로 자동 전환합니다.
+   - **`AIza…` 기존 키**: 지금처럼 `generateContent` 경로를 사용하며 기본 모델은 `gemini-2.5-flash`입니다.
 3. **🔌 연결 테스트** → “✅ 연결 성공!” 확인 후 만들기 시작
 
 - 키는 이 브라우저의 `localStorage`에만 저장되고 소설을 만들 때 Google 서버(`generativelanguage.googleapis.com`)로만 전송됩니다.
+- Interactions API 요청은 `store: false`(서버에 대화 저장 안 함)로 보내고, 응답은 최신 `steps[].content[].text`(구형 `outputs`도 방어적으로 호환)에서 읽습니다.
 - 무료 티어 한도(429)에 걸리면 잠시 뒤 다시 시도하거나, 오류 창에서 **“🎭 데모 모드로 대신 쓰기”**를 누르면 이어서 완성됩니다.
-- 모델 이름은 바꿀 수 있습니다(`gemini-2.5-flash-lite`, `gemini-2.0-flash` 등).
+- 모델 이름은 바꿀 수 있습니다(`gemini-4-hydrogen`, `gemini-4-carbon`, `gemini-3.8-flash`, `gemini-2.5-flash`, `gemini-2.5-flash-lite` 등). 모델을 찾지 못하면(400/404) Interactions 호출은 `gemini-4-hydrogen`으로 한 번 자동 재시도합니다.
 
 ### 3) 🛡️ 프록시 서버 URL — Cloudflare Workers(무료)
 API 키를 앱에 넣지 않고 Worker 비밀값에 숨기고 싶을 때 씁니다. `worker/gemini-proxy.js` 파일이 그대로 Worker 코드입니다.
@@ -46,14 +49,14 @@ API 키를 앱에 넣지 않고 Worker 비밀값에 숨기고 싶을 때 씁니�
 1. <https://dash.cloudflare.com/> 가입 → **Workers & Pages → Create → Worker** → 이름 입력 후 **Deploy**
 2. **Edit code**에서 기존 코드를 지우고 [`worker/gemini-proxy.js`](worker/gemini-proxy.js) 내용을 붙여넣기 → **Deploy**
 3. Worker **Settings → Variables and Secrets**에 비밀값 추가
-   - `GEMINI_API_KEY` = Gemini 키 (필수)
+   - `GEMINI_API_KEY` = Gemini 키 (필수 — `AIza…`와 `AQ.…` 새 형식 모두 지원. `AQ.…`는 Worker가 자동으로 `/v1beta/interactions` + `x-goog-api-key`로 호출)
    - `ACCESS_TOKEN` = 앱에서 함께 보낼 임의의 비밀번호 (선택 — 남의 호출을 막고 싶을 때)
    - `ALLOWED_ORIGIN` = `https://16a505374-dot.github.io` (선택 — CORS 허용 출처, 기본 `*`)
 4. Worker 주소(`https://이름.계정.workers.dev`)를 앱 **설정 → 프록시 서버 URL**에 붙여넣고 *(ACCESS_TOKEN을 넣었다면 접근 토큰에도 같은 값)* **연결 테스트**
 
 Worker는 `POST /`(또는 `/generate`) `{ prompt, maxTokens, temperature, json }` → `{ text, finishReason }` 형태로 응답하고,
 `POST /tts` `{ text, format: 'json' | 'binary' }` → `{ audio(base64), mimeType }` 또는 오디오 바이너리로 AI 오디오북(성우급 TTS)을 돌려줍니다.
-- `OPENAI_API_KEY`가 있으면 OpenAI `gpt-4o-mini-tts`(mp3)를 우선 사용, 없으면 `GEMINI_API_KEY`로 Gemini TTS(`gemini-2.5-flash-preview-tts`, WAV 변환)를 사용합니다.
+- `OPENAI_API_KEY`가 있으면 OpenAI `gpt-4o-mini-tts`(mp3)를 우선 사용, 없으면 `GEMINI_API_KEY`로 Gemini TTS(`gemini-2.5-flash-preview-tts`, WAV 변환)를 사용합니다. `AQ.…` 키는 Interactions API TTS(`gemini-3.8-flash-lite-tts`, WAV)를 사용합니다.
 - `POST /image`는 나중에 웹툰 컷 이미지 API를 붙일 스켈레톤(현재 501)입니다.
 
 ---
@@ -97,9 +100,10 @@ README.md               이 문서
 
 - 최소 문법 검증: `node --check app.js` (또는 브라우저에서 콘솔 에러 없음 확인)
 - JSON 검증: `python3 -m json.tool manifest.json`
-- 생성 응답은 JSON(`responseMimeType: application/json`)을 요청하고, 펜스·앞뒤 잡문이 섞여도 `{…}`를 추출해 파싱합니다.
-- `gemini-2.5-flash` 계열은 `thinkingConfig.thinkingBudget = 0`으로 빠르게 호출하고, 모델이 그 옵션을 거부(400)하면 자동으로 빼고 재시도합니다.
-- API 오류 메시지 매핑: 400(키/모델), 401·403(권한), 404(모델), 429(무료 한도), 5xx(서버) → 친절한 안내 + `다시 시도` / `데모 모드로 대신 쓰기`.
+- 생성 응답은 JSON(`responseMimeType: application/json`, Interactions API는 `response_format: { type: 'text', mime_type: 'application/json' }`)을 요청하고, 펜스·앞뒤 잡문이 섞여도 `{…}`를 추출해 파싱합니다.
+- `gemini-2.5-flash` 계열(AIza 키의 `generateContent`)은 `thinkingConfig.thinkingBudget = 0`으로 빠르게 호출하고, 모델이 그 옵션을 거부(400)하면 자동으로 빼고 재시도합니다.
+- Interactions API(`AQ.…` 키 또는 `gemini-4-*`/`gemini-3.*`/`-latest` 모델)는 `max_output_tokens`와 `thinking_level: 'low'`(지원 모델만)로 호출하고, `response_format`·`thinking_level`·모델 이름이 400/404로 거부되면 해당 옵션을 빼거나 `gemini-4-hydrogen`으로 자동 재시도합니다.
+- API 오류 메시지 매핑: 400(키/모델), 401·403(권한 · 새 AQ. 키는 활성화까지 1분), 404(모델), 429(무료 한도), 5xx(서버) → 친절한 안내 + `다시 시도` / `데모 모드로 대신 쓰기`.
 
 ---
 

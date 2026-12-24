@@ -1,5 +1,5 @@
 /* ==========================================================================
-   한줄소설 · app.js (v1.3)
+   한줄소설 · app.js (v1.4)
    - 빌드 도구 없는 순수 HTML/CSS/JS (GitHub Pages)
    - 데모 엔진(무료·키 불필요) / Gemini API 직접 연결 / Cloudflare Workers 프록시
    - 음성 읽기: Web Speech API (speechSynthesis, ko-KR)
@@ -1736,7 +1736,7 @@
   // 5. 저장소 · 공용 상태
   // ------------------------------------------------------------------
   const STORAGE_KEY = 'hanjul.novel.v1';
-  const APP_VERSION = '1.3';
+  const APP_VERSION = '1.4';
 
   const DEFAULT_SETTINGS = {
     mode: 'demo',            // demo | gemini | proxy
@@ -1774,10 +1774,12 @@
   };
 
   function loadState() {
+    let storageVersion = 1;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.version === 'number') storageVersion = parsed.version;
       if (parsed && Array.isArray(parsed.works)) {
         state.works = parsed.works.filter(function (w) { return w && typeof w === 'object' && w.id && Array.isArray(w.chapters); });
       }
@@ -1797,12 +1799,24 @@
     state.settings.autoScroll = state.settings.autoScroll !== false;
     state.settings.continuousPlay = state.settings.continuousPlay !== false;
     state.settings.ttsEngine = state.settings.ttsEngine === 'ai' ? 'ai' : 'device';
+
+    // v1 → v2: AQ. 키를 이미 저장해 둔 기기는 옛 기본 모델(gemini-2.5-flash)을
+    // 최신 Interactions 모델(gemini-4-hydrogen)로 한 번만 자동 전환한다.
+    let migratedModel = false;
+    if (storageVersion < 2 && isGeminiAuthKey(state.settings.geminiKey)) {
+      const m = String(state.settings.model || '').trim();
+      if (!m || GEMINI_LEGACY_DEFAULT_MODELS.indexOf(m) >= 0) {
+        state.settings.model = GEMINI_INTERACTIONS_MODEL;
+        migratedModel = true;
+      }
+    }
+    if (migratedModel) saveState();
   }
 
   let saveTimer = null;
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, works: state.works, settings: state.settings }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, works: state.works, settings: state.settings }));
       return true;
     } catch (err) {
       console.warn('[한줄소설] 저장 실패', err);
@@ -2260,6 +2274,38 @@
   // 9. AI 생성 (Gemini 직접 / 프록시) + 프롬프트
   // ------------------------------------------------------------------
   const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+  const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+  const GEMINI_INTERACTIONS_MODEL = 'gemini-4-hydrogen';
+  const GEMINI_LEGACY_DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+
+  // Google AI Studio의 새 형식 키(AQ.…)는 Interactions API(/v1beta/interactions,
+  // x-goog-api-key 헤더)를 사용한다. AIza… 키는 기존 generateContent 경로를 유지한다.
+  function isGeminiAuthKey(key) {
+    return String(key || '').trim().indexOf('AQ.') === 0;
+  }
+
+  function isGeminiInteractionsModel(model) {
+    const m = String(model || '').trim().toLowerCase();
+    if (!m) return false;
+    if (/^gemini-4(?:$|[-.])/.test(m)) return true;
+    if (/^gemini-(?:helium|carbon|neon|argon)(?:$|[-.])/.test(m)) return true;
+    if (/^gemini-3(?:\.\d+)?(?:$|[-.])/.test(m)) return true;
+    if (/^gemini-(?:flash|flash-lite|pro)-latest$/.test(m)) return true;
+    return false;
+  }
+
+  function shouldUseInteractionsApi(key, model) {
+    return isGeminiAuthKey(key) || isGeminiInteractionsModel(model);
+  }
+
+  // Gemini 4 / Gemini 3.5+ 계열은 Interactions API에서 thinking_level을 지원한다.
+  // (Gemini 2.5 이하·gemma에는 넣지 않고, 400이 나면 빼고 재시도한다.)
+  function supportsInteractionsThinkingLevel(model) {
+    const m = String(model || '').trim().toLowerCase();
+    if (!m) return false;
+    if (/^gemini-2\./.test(m) || /^gemma-/.test(m)) return false;
+    return /^gemini-(?:4(?:$|[-.])|helium|carbon|neon|argon|3(?:\.\d+)?(?:$|[-.])|flash-latest$|flash-lite-latest$|pro-latest$)/.test(m);
+  }
 
   function hjApiError(message, detail) {
     const err = new Error(message);
@@ -2296,17 +2342,28 @@
   }
 
   function mapHttpError(status, data, who) {
-    const apiMsg = (data && data.error && typeof data.error === 'object' && data.error.message) ? data.error.message : '';
-    const apiStatus = (data && data.error && typeof data.error === 'object' && data.error.status) ? data.error.status : '';
+    let apiMsg = '';
+    let apiStatus = '';
+    if (data && data.error) {
+      if (typeof data.error === 'string') apiMsg = data.error;
+      else {
+        apiMsg = data.error.message || '';
+        apiStatus = data.error.status || '';
+      }
+    }
+    if (!apiMsg && data && Array.isArray(data.errors) && data.errors[0]) {
+      apiMsg = data.errors[0].message || '';
+      apiStatus = data.errors[0].status || data.errors[0].code || '';
+    }
     let msg;
     if (status === 400) {
-      if (/api key|api_key|key not valid|invalid api/i.test(apiMsg)) msg = 'API 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요.';
-      else if (/model/i.test(apiMsg)) msg = '모델 이름을 찾을 수 없어요. 설정에서 모델을 gemini-2.5-flash 로 바꿔 보세요.';
+      if (/api key|api_key|key not valid|invalid api|unauthenticated/i.test(apiMsg)) msg = 'API 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요. (AI Studio에서 키 상세 → Copy key로 전체 복사)';
+      else if (/model/i.test(apiMsg)) msg = '모델 이름을 찾을 수 없어요. 설정에서 모델을 gemini-4-hydrogen 으로 바꿔 보세요.';
       else msg = '요청이 거부됐어요(400). 키와 모델 이름을 확인해 주세요.';
     } else if (status === 401 || status === 403) {
-      msg = '이 키로는 호출할 수 없어요(권한 오류). 키를 새로 발급받았는지 확인해 주세요.';
+      msg = '이 키로는 호출할 수 없어요(권한 오류). 새 AQ. 키는 활성화까지 1분쯤 걸릴 수 있으니 잠시 뒤 다시 시도해 보세요.';
     } else if (status === 404) {
-      msg = '모델을 찾을 수 없어요. 설정에서 모델 이름을 gemini-2.5-flash 로 바꿔 보세요.';
+      msg = '모델을 찾을 수 없어요. 설정에서 모델 이름을 gemini-4-hydrogen 으로 바꿔 보세요.';
     } else if (status === 429) {
       msg = '무료 사용 한도를 넘었어요. 1~2분 뒤 다시 시도하거나, “데모 모드로 대신 쓰기”를 눌러 이어 보세요.';
     } else if (status >= 500) {
@@ -2341,11 +2398,164 @@
     return { text: text, finishReason: fr };
   }
 
+  // Interactions API 요청 본문 — snake_case(model, input, generation_config, response_format)
+  function buildInteractionsBody(model, prompt, opts) {
+    const body = {
+      model: model,
+      input: prompt,
+      store: false
+    };
+    const gc = {};
+    const mt = (opts && opts.maxTokens) ? Number(opts.maxTokens) : 8192;
+    if (mt && isFinite(mt)) gc.max_output_tokens = Math.max(64, Math.min(Math.round(mt), 65536));
+    if (!opts || opts.json !== false) {
+      body.response_format = { type: 'text', mime_type: 'application/json' };
+    }
+    if (supportsInteractionsThinkingLevel(model) && !(opts && opts.thinking === false)) {
+      gc.thinking_level = (opts && opts.thinkingLevel) || 'low';
+    }
+    if (Object.keys(gc).length) body.generation_config = gc;
+    return body;
+  }
+
+  function interactionErrorText(data) {
+    if (!data) return '';
+    if (data.error) {
+      if (typeof data.error === 'string') return data.error;
+      if (data.error.message) return String(data.error.message);
+    }
+    if (Array.isArray(data.errors) && data.errors[0]) {
+      return String(data.errors[0].message || data.errors[0].status || data.errors[0].code || '');
+    }
+    return '';
+  }
+
+  function collectTextFromContent(content, out) {
+    if (!content) return;
+    if (typeof content === 'string') { out.push(content); return; }
+    if (Array.isArray(content)) {
+      content.forEach(function (block) {
+        if (typeof block === 'string') { out.push(block); return; }
+        if (!block || typeof block !== 'object') return;
+        if (typeof block.text === 'string' && (!block.type || block.type === 'text')) out.push(block.text);
+      });
+      return;
+    }
+    if (typeof content === 'object' && typeof content.text === 'string' && (!content.type || content.type === 'text')) {
+      out.push(content.text);
+    }
+  }
+
+  // Interactions API 응답 파서 — 최신 steps(model_output.content[].text) 우선,
+  // 예전 outputs 스키마와 최상위 text/output_text도 방어적으로 읽는다.
+  function extractInteractionText(data) {
+    const status = String((data && data.status) || '').toLowerCase();
+    if (data && data.error && typeof data.error === 'object' && data.error.message) {
+      throw hjApiError('AI 서버가 오류를 돌려줬어요: ' + data.error.message, 'interaction status: ' + (status || 'error'));
+    }
+    if (status === 'failed' || status === 'cancelled') {
+      const em = interactionErrorText(data);
+      throw hjApiError('AI가 응답을 만들지 못했어요. 다시 시도해 주세요.', 'interaction status: ' + status + (em ? ' · ' + em : ''));
+    }
+    if (status === 'requires_action') {
+      throw hjApiError('AI가 추가 동작을 요구했어요. 다시 시도해 주세요.', 'interaction status: requires_action');
+    }
+    const texts = [];
+    const steps = (data && Array.isArray(data.steps)) ? data.steps : [];
+    steps.forEach(function (step) {
+      if (!step || step.type !== 'model_output') return;
+      collectTextFromContent(step.content, texts);
+    });
+    // 예전 Interactions 스키마(outputs) 호환
+    if (!texts.length && data && Array.isArray(data.outputs)) {
+      data.outputs.forEach(function (o) {
+        if (typeof o === 'string') texts.push(o);
+        else if (o && typeof o.text === 'string' && (!o.type || o.type === 'text')) texts.push(o.text);
+        else if (o && o.content) collectTextFromContent(o.content, texts);
+      });
+    }
+    if (!texts.length && data && typeof data.text === 'string') texts.push(data.text);
+    if (!texts.length && data && typeof data.output_text === 'string') texts.push(data.output_text);
+
+    const text = texts.join('');
+    const finishReason = (status === 'incomplete' || status === 'requires_continuation') ? 'MAX_TOKENS' : 'STOP';
+    if (!text.trim()) {
+      if (finishReason === 'MAX_TOKENS') {
+        throw hjApiError('본문이 길어 응답이 중간에 잘렸어요. 분량을 “짧게”로 바꾸거나 다시 시도해 주세요.', 'interaction status: ' + status);
+      }
+      const em = interactionErrorText(data);
+      throw hjApiError('AI가 빈 응답을 보냈어요. 다시 시도해 주세요.', 'interaction status: ' + (status || 'unknown') + (em ? ' · ' + em : ''));
+    }
+    return { text: text, finishReason: finishReason };
+  }
+
+  async function postGeminiInteractions(key, body) {
+    let res;
+    try {
+      res = await fetch(GEMINI_INTERACTIONS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body)
+      });
+    } catch (err) {
+      throw hjApiError('네트워크에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', String((err && err.message) || err));
+    }
+    const data = await safeJson(res);
+    return { res: res, data: data };
+  }
+
+  async function callGeminiInteractions(prompt, opts, key, model) {
+    let curModel = model || GEMINI_INTERACTIONS_MODEL;
+    let body = buildInteractionsBody(curModel, prompt, opts);
+    let out = await postGeminiInteractions(key, body);
+    let retriedFormat = false;
+    let retriedThinking = false;
+    let retriedModel = false;
+    for (let attempt = 0; attempt < 4 && !out.res.ok; attempt++) {
+      const status = out.res.status;
+      const msg = interactionErrorText(out.data);
+      const isModelErr = status === 404 || (status === 400 && /model|not found|not supported|unsupported/i.test(msg));
+      if (!retriedFormat && status === 400 && body.response_format && /response_format|response format|mime_type|mime type|unknown name|invalid json/i.test(msg)) {
+        retriedFormat = true;
+        delete body.response_format;
+        out = await postGeminiInteractions(key, body);
+        continue;
+      }
+      if (!retriedThinking && status === 400 && body.generation_config && body.generation_config.thinking_level && /thinking|unknown name|invalid/i.test(msg)) {
+        retriedThinking = true;
+        delete body.generation_config.thinking_level;
+        if (!Object.keys(body.generation_config).length) delete body.generation_config;
+        out = await postGeminiInteractions(key, body);
+        continue;
+      }
+      if (!retriedModel && isModelErr && curModel !== GEMINI_INTERACTIONS_MODEL) {
+        retriedModel = true;
+        curModel = GEMINI_INTERACTIONS_MODEL;
+        body = buildInteractionsBody(curModel, prompt, opts);
+        out = await postGeminiInteractions(key, body);
+        continue;
+      }
+      break;
+    }
+    if (!out.res.ok) throw mapHttpError(out.res.status, out.data, 'gemini');
+    if (retriedModel) {
+      state.settings.model = GEMINI_INTERACTIONS_MODEL;
+      if (E.geminiModel) E.geminiModel.value = GEMINI_INTERACTIONS_MODEL;
+      try { saveState(); } catch (err) {}
+      toast('모델을 ' + GEMINI_INTERACTIONS_MODEL + '(으)로 자동 변경했어요 ✨');
+    }
+    return extractInteractionText(out.data);
+  }
+
   async function callGeminiDirect(prompt, opts) {
     const s = state.settings;
     const key = String(s.geminiKey || '').trim();
     if (!key) throw hjApiError('Gemini API 키가 비어 있어요. 설정에서 키를 입력하거나, 생성 방식을 “데모 모드”로 바꿔 주세요.', '');
     const model = String(s.model || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+    if (shouldUseInteractionsApi(key, model)) {
+      return await callGeminiInteractions(prompt, opts, key, model);
+    }
+    // AIza… 키 · 기존 모델은 기존 generateContent 경로 유지
     const url = GEMINI_BASE + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
     const body = buildGeminiBody(prompt, opts);
     if (modelSupportsThinkingOff(model) && !(opts && opts.thinking === false)) {
@@ -3070,6 +3280,7 @@
     warnedNoConfig: false
   };
   const AI_TTS_DIRECT_MODEL = 'gemini-2.5-flash-preview-tts';
+  const AI_TTS_INTERACTIONS_MODEL = 'gemini-3.8-flash-lite-tts';
   const AI_TTS_DIRECT_VOICE = 'Kore';
 
   function clearStartWatch() {
@@ -3108,7 +3319,22 @@
       if (/\/tts$/i.test(u)) return u;
       return u + '/tts';
     }
-    return GEMINI_BASE + encodeURIComponent(AI_TTS_DIRECT_MODEL) + ':generateContent?key=' + encodeURIComponent(cfg.key);
+    // AQ. 키는 Interactions API의 TTS 모델(v1beta)을 사용한다.
+    if (isGeminiAuthKey(cfg.key)) return GEMINI_INTERACTIONS_URL;
+    return GEMINI_BASE + encodeURIComponent(AI_TTS_DIRECT_MODEL) + ':generateContent';
+  }
+
+  function extractInteractionAudio(data) {
+    let audio = null;
+    const steps = (data && Array.isArray(data.steps)) ? data.steps : [];
+    steps.forEach(function (st) {
+      if (!st || st.type !== 'model_output' || !Array.isArray(st.content)) return;
+      st.content.forEach(function (b) { if (b && b.type === 'audio' && b.data) audio = b; });
+    });
+    if (!audio && data && Array.isArray(data.outputs)) {
+      data.outputs.forEach(function (b) { if (b && b.type === 'audio' && b.data) audio = b; });
+    }
+    return audio;
   }
 
   function pcmBase64ToWavUrl(b64, mimeType) {
@@ -3168,27 +3394,55 @@
         src = (window.URL && typeof window.URL.createObjectURL === 'function') ? window.URL.createObjectURL(blob) : '';
       }
     } else {
-      const body = {
-        contents: [{ role: 'user', parts: [{ text: '한국어 성우처럼 자연스럽게, 장면에 맞는 감정을 살려 낭독하세요:\n' + text }] }],
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: AI_TTS_DIRECT_VOICE } } }
-        }
-      };
-      const res = await fetch(aiTtsEndpoint(cfg), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const authKey = isGeminiAuthKey(cfg.key);
+      const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key };
+      let body;
+      if (authKey) {
+        body = {
+          model: AI_TTS_INTERACTIONS_MODEL,
+          input: [{
+            type: 'user_input',
+            content: [{
+              type: 'text',
+              text: text,
+              annotations: [{ type: 'speech_metadata', style: '자연스럽고 감정을 살린 한국어 성우 오디오북 낭독' }]
+            }]
+          }],
+          response_format: { type: 'audio' },
+          generation_config: { speech_config: [{ voice: AI_TTS_DIRECT_VOICE }] },
+          store: false
+        };
+      } else {
+        body = {
+          contents: [{ role: 'user', parts: [{ text: '한국어 성우처럼 자연스럽게, 장면에 맞는 감정을 살려 낭독하세요:\n' + text }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: AI_TTS_DIRECT_VOICE } } }
+          }
+        };
+      }
+      const res = await fetch(aiTtsEndpoint(cfg), { method: 'POST', headers: headers, body: JSON.stringify(body) });
       let data = null;
       try { data = await res.json(); } catch (err) { data = null; }
       if (!res.ok) {
-        const msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+        const msg = (data && ((data.error && (typeof data.error === 'string' ? data.error : data.error.message)) || interactionErrorText(data))) || ('HTTP ' + res.status);
         throw new Error(msg);
       }
-      const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-      let inline = null;
-      parts.forEach(function (p) { if (p && p.inlineData && p.inlineData.data) inline = p.inlineData; });
-      if (!inline) throw new Error('empty-audio');
-      const mime = inline.mimeType || 'audio/L16;codec=pcm;rate=24000';
-      if (/pcm|L16/i.test(mime)) src = pcmBase64ToWavUrl(inline.data, mime);
-      else src = 'data:' + mime + ';base64,' + inline.data;
+      if (authKey) {
+        const audio = extractInteractionAudio(data);
+        if (!audio) throw new Error('empty-audio');
+        const mime = audio.mime_type || audio.mimeType || 'audio/wav';
+        if (/pcm|l16/i.test(mime)) src = pcmBase64ToWavUrl(audio.data, mime);
+        else src = 'data:' + mime + ';base64,' + audio.data;
+      } else {
+        const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        let inline = null;
+        parts.forEach(function (p) { if (p && p.inlineData && p.inlineData.data) inline = p.inlineData; });
+        if (!inline) throw new Error('empty-audio');
+        const mime = inline.mimeType || 'audio/L16;codec=pcm;rate=24000';
+        if (/pcm|L16/i.test(mime)) src = pcmBase64ToWavUrl(inline.data, mime);
+        else src = 'data:' + mime + ';base64,' + inline.data;
+      }
     }
     if (!src) throw new Error('empty-audio');
     AI_TTS.cache[text] = src;
@@ -4384,6 +4638,14 @@
   function initSettingsView() {
     E.geminiKey.addEventListener('input', function () {
       state.settings.geminiKey = E.geminiKey.value.trim();
+      // AQ. 키를 넣었는데 모델이 예전 기본값이면 최신 Interactions 모델로 자동 전환
+      if (isGeminiAuthKey(state.settings.geminiKey)) {
+        const cur = String(state.settings.model || '').trim();
+        if (!cur || GEMINI_LEGACY_DEFAULT_MODELS.indexOf(cur) >= 0) {
+          state.settings.model = GEMINI_INTERACTIONS_MODEL;
+          E.geminiModel.value = GEMINI_INTERACTIONS_MODEL;
+        }
+      }
       saveSettingsSoon();
     });
     E.geminiModel.addEventListener('input', function () {
