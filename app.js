@@ -1,5 +1,5 @@
 /* ==========================================================================
-   한줄소설 · app.js (v1.4)
+   한줄소설 · app.js (v1.5)
    - 빌드 도구 없는 순수 HTML/CSS/JS (GitHub Pages)
    - 데모 엔진(무료·키 불필요) / Gemini API 직접 연결 / Cloudflare Workers 프록시
    - 음성 읽기: Web Speech API (speechSynthesis, ko-KR)
@@ -1736,13 +1736,15 @@
   // 5. 저장소 · 공용 상태
   // ------------------------------------------------------------------
   const STORAGE_KEY = 'hanjul.novel.v1';
-  const APP_VERSION = '1.4';
+  const APP_VERSION = '1.5';
+  // v1.5부터는 별도 입력 없이 이 프록시 서버에 바로 연결합니다. (API 키는 저장소에 넣지 않음)
+  const DEFAULT_PROXY_URL = 'https://hanjul-proxy.16a505374.workers.dev';
 
   const DEFAULT_SETTINGS = {
-    mode: 'demo',            // demo | gemini | proxy
+    mode: 'proxy',           // demo | gemini | proxy
     geminiKey: '',
     model: 'gemini-2.5-flash',
-    proxyUrl: '',
+    proxyUrl: DEFAULT_PROXY_URL,
     proxyToken: '',
     rate: 1.0,               // TTS 기본 배속
     autoScroll: true,        // 읽는 문단 자동 스크롤
@@ -1795,7 +1797,7 @@
     state.settings.voiceURI = typeof state.settings.voiceURI === 'string' ? state.settings.voiceURI : '';
     state.settings.voiceName = typeof state.settings.voiceName === 'string' ? state.settings.voiceName : '';
     if (state.settings.theme !== 'paper') state.settings.theme = 'dark';
-    if (['demo', 'gemini', 'proxy'].indexOf(state.settings.mode) < 0) state.settings.mode = 'demo';
+    if (['demo', 'gemini', 'proxy'].indexOf(state.settings.mode) < 0) state.settings.mode = DEFAULT_SETTINGS.mode;
     state.settings.autoScroll = state.settings.autoScroll !== false;
     state.settings.continuousPlay = state.settings.continuousPlay !== false;
     state.settings.ttsEngine = state.settings.ttsEngine === 'ai' ? 'ai' : 'device';
@@ -1810,13 +1812,27 @@
         migratedModel = true;
       }
     }
-    if (migratedModel) saveState();
+    // v2 → v3: 기본 생성 방식을 프록시로 전환.
+    // 프록시 URL이 비어 있고 직접 입력한 Gemini 키도 없는 기기는
+    // 기본 프록시 URL과 'proxy' 모드로 한 번만 자동 연결한다.
+    // (직접 다른 URL·키를 입력한 기기는 그대로 두고, 이후 설정 변경도 유지)
+    let migratedProxy = false;
+    if (storageVersion < 3) {
+      const hasProxyUrl = !!String(state.settings.proxyUrl || '').trim();
+      const hasGeminiKey = !!String(state.settings.geminiKey || '').trim();
+      if (!hasProxyUrl && !hasGeminiKey) {
+        state.settings.proxyUrl = DEFAULT_PROXY_URL;
+        state.settings.mode = 'proxy';
+        migratedProxy = true;
+      }
+    }
+    if (migratedModel || migratedProxy) saveState();
   }
 
   let saveTimer = null;
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, works: state.works, settings: state.settings }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, works: state.works, settings: state.settings }));
       return true;
     } catch (err) {
       console.warn('[한줄소설] 저장 실패', err);
@@ -2739,7 +2755,7 @@
   // 회차 생성 진입점 (데모/AI 공통 반환 형태: {n, title, paragraphs, summary, workTitle?, world?, hero?})
   async function generateChapterFor(work, n, mode, opts) {
     opts = opts || {};
-    const m = mode || state.settings.mode || 'demo';
+    const m = mode || state.settings.mode || DEFAULT_SETTINGS.mode;
     if (m === 'demo') {
       await sleep(520 + Math.random() * 340);
       return hjBuildChapter(work, n, opts);
@@ -2923,7 +2939,7 @@
     ui.generating = true;
     setGenerateBusy(true);
     stopTts(true);
-    const mode = state.settings.mode || 'demo';
+    const mode = state.settings.mode || DEFAULT_SETTINGS.mode;
     const firstTitle = count > 1
       ? ((willFinish ? '🏁 완결까지 ' : '') + '제 ' + startN + '화~' + total + '화를 쓰고 있어요…')
       : (isSide ? '✨ 외전을 쓰고 있어요…' : (isNewWork ? '1화를 쓰고 있어요…' : '제 ' + startN + '화를 쓰고 있어요…'));
@@ -4529,7 +4545,7 @@
   }
 
   function setMode(mode) {
-    if (['demo', 'gemini', 'proxy'].indexOf(mode) < 0) mode = 'demo';
+    if (['demo', 'gemini', 'proxy'].indexOf(mode) < 0) mode = DEFAULT_SETTINGS.mode;
     state.settings.mode = mode;
     saveState();
     updateModeBadge();
