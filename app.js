@@ -1,5 +1,5 @@
 /* ==========================================================================
-   한줄소설 · app.js (v1.9)
+   한줄소설 · app.js (v1.10)
    - 빌드 도구 없는 순수 HTML/CSS/JS (GitHub Pages)
    - 데모 엔진(무료·키 불필요) / Gemini API 직접 연결 / Cloudflare Workers 프록시
    - 음성 읽기: Web Speech API (speechSynthesis, ko-KR)
@@ -12,6 +12,8 @@
    - v1.9: 🎮 게임판타지 장르 추가 — 전용 세계관 키트 「이터널 크로니클」·상태창/시스템 메시지 데모 연출·
            AI 집필 프롬프트의 [시스템]/[스킬 획득]/[레벨 업]/[퀘스트]/[보상]/[상태창] 규칙(canon 상태 연동)·
            리더의 상태창 문단 스타일(다크 서재·종이책)·TTS가 상태창 태그를 자연스럽게 읽도록 정리
+   - v1.10: 🎲 랜덤 테마(주사위) 버튼을 눌러도 화면이 생성 버튼으로 내려가지 않고 현재 스크롤 위치를 유지 —
+           입력칸·태그·문체·분량은 그대로 바뀌고 주사위를 연달아 계속 돌릴 수 있음
    ========================================================================== */
 (function () {
   'use strict';
@@ -1868,7 +1870,7 @@
   // 5. 저장소 · 공용 상태
   // ------------------------------------------------------------------
   const STORAGE_KEY = 'hanjul.novel.v1';
-  const APP_VERSION = '1.9';
+  const APP_VERSION = '1.10';
   // v1.5부터는 별도 입력 없이 이 프록시 서버에 바로 연결합니다. (API 키는 저장소에 넣지 않음)
   const DEFAULT_PROXY_URL = 'https://hanjul-proxy.16a505374.workers.dev';
 
@@ -2361,12 +2363,14 @@
       tx.appendChild(ln);
       b.appendChild(em);
       b.appendChild(tx);
-      b.addEventListener('click', function () { applyPreset(ex, '예시를 채웠어요 — “' + generateBtnLabel() + '”를 누르면 바로 시작!'); });
+      b.addEventListener('click', function () { applyPreset(ex, '예시를 채웠어요 — “' + generateBtnLabel() + '”를 누르면 바로 시작!', { scrollToGenerate: true }); });
       E.exampleCards.appendChild(b);
     });
   }
 
-  function applyPreset(preset, message) {
+  // v1.10: opts.scrollToGenerate=true 일 때만 생성 버튼으로 내려간다.
+  //   예시 카드는 기존처럼 "✨ 만들기"로 안내하고, 🎲 랜덤 테마는 현재 스크롤 위치를 지켜 주사위를 연달아 누를 수 있게 한다.
+  function applyPreset(preset, message, opts) {
     ui.selectedTags = new Set(preset.tags || []);
     ui.style = preset.style || 'cider';
     if (preset.length) ui.length = preset.length;
@@ -2378,11 +2382,13 @@
     markSeg(E.styleSeg, ui.style);
     updateStyleHint();
     if (message) toast(message);
-    setTimeout(function () {
-      if (E.btnGenerate && E.btnGenerate.scrollIntoView) {
-        E.btnGenerate.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 180);
+    if (opts && opts.scrollToGenerate) {
+      setTimeout(function () {
+        if (E.btnGenerate && E.btnGenerate.scrollIntoView) {
+          E.btnGenerate.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 180);
+    }
   }
 
   function pickRandomTheme() {
@@ -2391,6 +2397,7 @@
     if (list.length > 1 && i === ui.lastRandomIdx) i = (i + 1) % list.length;
     ui.lastRandomIdx = i;
     const t = list[i];
+    // v1.10: scrollToGenerate 없이 호출 — 주사위를 돌려도 스크롤 위치가 그대로라 연달아 계속 돌릴 수 있다.
     applyPreset({ text: t.text, tags: t.tags, style: t.style, length: ui.length }, '🎲 랜덤 테마를 던졌어요!');
   }
 
