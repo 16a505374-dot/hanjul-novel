@@ -14,16 +14,38 @@
   // 0. 메타 데이터 (UI · 데모 엔진 · AI 프롬프트 공용)
   // ------------------------------------------------------------------
   const HJ_TAGS = [
-    { id: 'fantasy', label: '판타지', emoji: '🐉' },
-    { id: 'munchkin', label: '먼치킨', emoji: '👑' },
-    { id: 'academy', label: '학원', emoji: '🏫' },
-    { id: 'sword', label: '소드마스터', emoji: '⚔️' },
-    { id: 'regression', label: '회귀·빙의', emoji: '⏳' },
-    { id: 'hunter', label: '헌터', emoji: '🗡️' },
-    { id: 'murim', label: '무협', emoji: '🥋' },
-    { id: 'romance', label: '로판', emoji: '🌹' },
-    { id: 'sf', label: 'SF', emoji: '🚀' },
-    { id: 'mystery', label: '미스터리', emoji: '🔍' }
+    // 장르·세계
+    { id: 'fantasy', label: '판타지', emoji: '🐉', group: '장르' },
+    { id: 'munchkin', label: '먼치킨', emoji: '👑', group: '장르' },
+    { id: 'sword', label: '소드마스터', emoji: '⚔️', group: '장르' },
+    { id: 'regression', label: '회귀·빙의', emoji: '⏳', group: '장르' },
+    { id: 'hunter', label: '헌터', emoji: '🗡️', group: '장르' },
+    { id: 'murim', label: '무협', emoji: '🥋', group: '장르' },
+    { id: 'romance', label: '로판', emoji: '🌹', group: '장르' },
+    { id: 'sf', label: 'SF', emoji: '🚀', group: '장르' },
+    { id: 'mystery', label: '미스터리', emoji: '🔍', group: '장르' },
+    // 직업·클래스
+    { id: 'wizard', label: '마법사', emoji: '🪄', group: '직업·클래스' },
+    { id: 'paladin', label: '성기사', emoji: '🛡️', group: '직업·클래스' },
+    { id: 'necromancer', label: '네크로맨서', emoji: '💀', group: '직업·클래스' },
+    { id: 'alchemist', label: '연금술사', emoji: '⚗️', group: '직업·클래스' },
+    { id: 'summoner', label: '정령사', emoji: '🌿', group: '직업·클래스' },
+    { id: 'ranger', label: '궁수·레인저', emoji: '🏹', group: '직업·클래스' },
+    { id: 'assassin', label: '암살자', emoji: '🗡️', group: '직업·클래스' },
+    // 종족
+    { id: 'elf', label: '엘프', emoji: '🧝', group: '종족' },
+    { id: 'dwarf', label: '드워프', emoji: '🔨', group: '종족' },
+    { id: 'dragonkin', label: '드래곤', emoji: '🐲', group: '종족' },
+    { id: 'beastkin', label: '수인', emoji: '🐺', group: '종족' },
+    { id: 'vampire', label: '뱀파이어', emoji: '🦇', group: '종족' },
+    { id: 'demonkin', label: '마족', emoji: '😈', group: '종족' },
+    // 세계관·소재
+    { id: 'dungeonraid', label: '던전·레이드', emoji: '🏰', group: '세계관·소재' },
+    { id: 'magictower', label: '마탑', emoji: '🗼', group: '세계관·소재' },
+    { id: 'territory', label: '영지경영', emoji: '🏡', group: '세계관·소재' },
+    { id: 'demonking', label: '마왕', emoji: '👑', group: '세계관·소재' },
+    { id: 'kingdomwar', label: '왕국·전쟁', emoji: '🏯', group: '세계관·소재' },
+    { id: 'academy', label: '학원·아카데미', emoji: '🏫', group: '세계관·소재' }
   ];
 
   const HJ_STYLES = [
@@ -43,7 +65,10 @@
   const HJ_EXAMPLES = [
     { emoji: '⚔️', title: '아카데미 꼴찌 소드마스터', text: '소드마스터가 소설 속 아카데미 꼴찌로 빙의', tags: ['sword', 'academy'], style: 'cider', length: 'normal' },
     { emoji: '⏳', title: '회귀한 F급 헌터', text: '회귀한 F급 헌터가 S급 게이트를 혼자 클리어한다', tags: ['regression', 'hunter'], style: 'cider', length: 'normal' },
-    { emoji: '🌹', title: '계약 신부 로판', text: '망한 공작가의 계약 신부가 냉혈 황태자를 길들인다', tags: ['romance', 'munchkin'], style: 'comic', length: 'normal' }
+    { emoji: '🌹', title: '계약 신부 로판', text: '망한 공작가의 계약 신부가 냉혈 황태자를 길들인다', tags: ['romance', 'munchkin'], style: 'comic', length: 'normal' },
+    { emoji: '🧝', title: '엘프 대마법사', text: '엘프 대마법사가 인간 왕국의 마탑을 접수한다', tags: ['elf', 'wizard', 'magictower'], style: 'immersion', length: 'normal' },
+    { emoji: '🔨', title: '드워프 대장장이', text: '드워프 대장장이가 강철산맥의 화염 거인을 망치로 부순다', tags: ['dwarf'], style: 'cider', length: 'normal' },
+    { emoji: '🐉', title: '드래곤과 영지경영', text: '드래곤과 계약한 영주가 황무지를 왕국으로 키운다', tags: ['dragonkin', 'territory'], style: 'comic', length: 'normal' }
   ];
 
   const HJ_RANDOM_THEMES = [
@@ -56,7 +81,13 @@
     { text: '검을 버린 소드마스터가 마법 아카데미 교수가 된다', tags: ['sword', 'academy'], style: 'immersion' },
     { text: '황태자비 후보가 매일 밤 황궁의 비밀 문을 연다', tags: ['romance', 'mystery'], style: 'cider' },
     { text: '재능 0등급 불량생이 사실은 태초의 천재였다', tags: ['munchkin', 'academy'], style: 'cider' },
-    { text: '폐쇄된 던전에서 1000년 만에 깨어난 옛 소드마스터', tags: ['sword', 'hunter'], style: 'cider' }
+    { text: '폐쇄된 던전에서 1000년 만에 깨어난 옛 소드마스터', tags: ['sword', 'hunter'], style: 'cider' },
+    { text: '엘프 대마법사가 금서를 훔쳐 마탑을 접수한다', tags: ['elf', 'wizard', 'magictower'], style: 'immersion' },
+    { text: '드워프 대장장이가 룬 망치로 화염 거인을 박살 낸다', tags: ['dwarf'], style: 'cider' },
+    { text: '성기사가 타락한 신전에서 네크로맨서와 손을 잡는다', tags: ['paladin', 'necromancer'], style: 'immersion' },
+    { text: '뱀파이어 영주가 황무지 영지를 밤의 왕국으로 만든다', tags: ['vampire', 'territory'], style: 'comic' },
+    { text: '수인 궁수가 던전 최심부의 보스를 노린다', tags: ['beastkin', 'ranger', 'dungeonraid'], style: 'cider' },
+    { text: '마족 암살자가 왕국 전쟁을 끝내러 간다', tags: ['demonkin', 'assassin', 'kingdomwar'], style: 'cider' }
   ];
 
   const HJ_NAMES_M = ['서하준', '강도윤', '한시우', '윤지호', '백이안', '임도하', '진서율', '오태오', '류건우', '남궁현'];
@@ -308,6 +339,470 @@
     }
   };
 
+  // ------------------------------------------------------------------
+  // 1-b. 판타지 종족·직업·세계관 테마 18종 (기존 세계관에 덧입혀지는 요소)
+  //      - keywords: 태그·한 줄 테마에서 자동 인식
+  //      - overrides: 세계관 키트의 인물·말투·소품·장소·사건·마법을 교체
+  //      - lines: 회차마다 본문에 끼워 넣는 테마 전용 문장
+  // ------------------------------------------------------------------
+  const HJ_TRAITS = {
+    // ========== 직업·클래스 ==========
+    wizard: {
+      id: 'wizard', kind: 'class', label: '마법사', emoji: '🪄',
+      keywords: ['마법사', '대마법사', '마도사', '위저드', '주문', '지팡이', '스태프', '마도서'],
+      lowRole: '견습 마법사', subtitle: '마탑의 금기를 깨다', chTitle: '마탑의 첫 주문',
+      worldSnippet: '마탑의 금서와 별빛 주문이 세상의 법칙을 바꾼다.',
+      overrides: {
+        school: '왕립 마탑', place1: '마탑의 수련장', place2: '봉인된 마도서고', place3: '금지된 마법진', placeBig: '대마탑의 정상',
+        item: '금이 간 마도서', powerA: '비전 마나', skill1: '화염 화살',
+        skill2: '연쇄 번개 — 천 개의 마법진이 한꺼번에 타오른다', skill3: '운석 낙하 — 하늘에서 별 하나를 떨어뜨린다',
+        meas: '마나 측정 구슬', exam1: '마탑 승급 시험', exam2: '금서 봉인 시험', exam2Goal: '봉인된 금서를 건드리지 않고 제자리에 돌려놓아야 한다',
+        arena: '마탑의 결투장', threat1: '마도서고에서 풀려난 소환 마물',
+        rival: '마탑 수석 마법사 세리안', rivalName: '세리안', friend: '실험에 진심인 동기 리넨', friendName: '리넨',
+        mentor: '노마법사 아르빈', boss: '금서의 주인 아르카눔', bossName: '아르카눔', bossGroup: '금서 수호자들',
+        extraPlaces: ['떠도는 마탑', '별빛이 잠든 서고', '금지된 마법진'],
+        extraEnemies: ['금서 수호자 · 붉은 마도사', '마법을 먹는 괴물', '아르카눔의 분신'],
+        extraTests: ['마도서고 잠입', '별빛 결계 해제', '금서 봉인'],
+        extraSkills: ['별빛 폭풍', '마법진 역전', '금서 해방']
+      },
+      lines: [
+        '노마법사 아르빈이 {hero}에게 낡은 지팡이를 건넸다. “주문은 외우는 게 아니라, 세상의 결을 읽는 거란다. 자, 첫 문장을 읽어 보렴.” 지팡이 끝에서 푸른 불꽃이 조용히 피어올랐다.',
+        '“비전 마나가 이만큼이라고? 견습이 쓸 수 있는 양이 아닌데.” 수석 마법사 세리안이 마도서를 쥔 채 눈을 가늘게 떴다. {hero}는 대답 대신 손끝에 별빛을 모아 보였다.',
+        '마탑의 금서가 스스로 페이지를 넘겼다. “금기를 깨는 자가 오면, 탑이 길을 열어 줄 것이다.” 고서의 문장이 {hero}의 눈앞에 또렷하게 떠올랐다.',
+        '“주문 한 번에 마법진 열두 개를 겹쳤다고? 저건 우리가 아는 마법이 아니야.” 구경하던 마도사들이 숨을 멈췄다. {hero}는 지팡이를 가볍게 돌리며 대답했다. “그냥, 조금 다르게 읽었을 뿐이에요.”'
+      ]
+    },
+    paladin: {
+      id: 'paladin', kind: 'class', label: '성기사', emoji: '🛡️',
+      keywords: ['성기사', '팔라딘', '성광', '성검', '신전', '성스러운', '빛의 기사'],
+      lowRole: '견습 성기사', subtitle: '빛의 서약을 지킨다', chTitle: '서약의 아침',
+      worldSnippet: '신전의 성광과 어둠의 배교가 맞서는 성국.',
+      overrides: {
+        school: '빛의 성기사단', place1: '성광의 훈련장', place2: '폐쇄된 빛의 성소', place3: '타락한 대성당', placeBig: '황금 성좌',
+        item: '균열 간 성휘석', powerA: '성광', skill1: '심판의 빛',
+        skill2: '성역 선언 — 대지를 빛으로 덮어 어둠을 불태운다', skill3: '천상의 심판 — 하늘의 성검을 내려꽂는다',
+        meas: '신성력 측정 성반', exam1: '성기사 서약 시험', exam2: '타락 성소 정화', exam2Goal: '성소의 봉인을 되살려야 한다',
+        arena: '성광의 결투장', threat1: '성소를 오염시킨 타락 악령',
+        rival: '성기사단 수석 유안', rivalName: '유안', friend: '치유 기도가 서툰 사제 리아', friendName: '리아',
+        mentor: '고위 성기사 바렌', boss: '타락한 대신관 발데스', bossName: '발데스', bossGroup: '배교자들의 성좌',
+        extraPlaces: ['버려진 순례길', '빛바랜 대성소', '타락한 성좌'],
+        extraEnemies: ['배교자 성기사 · 회색 갑옷', '성광을 먹는 악령', '발데스의 그림자'],
+        extraTests: ['순례길 정화', '성소 봉인 복원', '성좌 탈환'],
+        extraSkills: ['성광 분쇄', '심판의 방패', '천상의 서약']
+      },
+      lines: [
+        '“성기사는 검보다 서약이 먼저다.” 고위 성기사 바렌이 {hero}의 어깨에 손을 엹었다. “빛은 힘을 원하는 자가 아니라, 지킬 것을 아는 자에게 내려온다.”',
+        '{hero}가 성검을 땅에 꽂자 성광이 사방으로 번졌다. “성역 선언!” 외침과 함께 발밑의 어둠이 재처럼 흘어졌다. 사제 리아가 울먹이며 외쳤다. “빛이… 정말 대답했어요!”',
+        '“또 한 명의 서약자가 나타났군.” 타락한 대신관 발데스가 검은 성법진을 띄우며 웃었다. “이 성당에서, 네 서약이 부서지는 걸 보여 주마.”',
+        '갑옷 안쪽에 숨긴 성휘석이 따뜻하게 빛났다. {hero}는 피 묻은 장갑을 고쳐 끼며 낮게 말했다. “약속은 지키려고 있는 거지, 빼앗기려고 있는 게 아니야.”'
+      ]
+    },
+    necromancer: {
+      id: 'necromancer', kind: 'class', label: '네크로맨서', emoji: '💀',
+      keywords: ['네크로맨서', '강령술', '강령', '언데드', '해골', '망령', '사령'],
+      lowRole: '견습 네크로맨서', subtitle: '망자의 군단을 부린다', chTitle: '해골이 깨어난 날',
+      worldSnippet: '금기된 강령술이 다시 망자를 일으키는 세계.',
+      overrides: {
+        school: '망자의 탑', place1: '해골 훈련장', place2: '잠든 묘지', place3: '봉인된 지하 납골당', placeBig: '망자의 왕좌',
+        item: '흑요석 해골등', powerA: '망령 마나', skill1: '뼈 창',
+        skill2: '망자의 행렬 — 잠든 해골들이 일제히 일어난다', skill3: '사령 군단 — 망자의 군대가 하늘을 덮는다',
+        meas: '혼령 측정등', exam1: '강령술 금기 시험', exam2: '납골당 봉인 해제', exam2Goal: '봉인된 납골당을 열고 다시 닫아야 한다',
+        arena: '망자의 탑 결투장', threat1: '납골당에서 깨어난 고대 망령',
+        rival: '정통 마법사 수석 세리스', rivalName: '세리스', friend: '말 안 듣는 해골 병사 판', friendName: '판',
+        mentor: '은퇴한 강령술사 모르간', boss: '대강령술사 말코르', bossName: '말코르', bossGroup: '망자의 군단',
+        extraPlaces: ['옛 전장의 무덤', '잊힌 납골당', '망자의 성'] ,
+        extraEnemies: ['망자를 부리는 사제', '거대 해골 기사', '말코르의 망령'],
+        extraTests: ['무덤 정리', '납골당 봉인', '망자의 성'],
+        extraSkills: ['뼈 폭풍', '사령 소환', '망자의 군단']
+      },
+      lines: [
+        '흑요석 해골등이 푸르게 번쩍였다. “일어나라, 잠든 자여.” {hero}의 낮은 말에 발밑의 해골들이 서걱거리며 일어섰다. 해골 병사 판이 고개를 갸웃했다. “주인님, 이번엔 좀 많이 일어났는데요?”',
+        '“강령술이라니, 금기를 건드린 거야.” 수석 마법사 세리스가 얼굴을 굳혔다. {hero}는 해골등을 들어 보이며 답했다. “금기를 건드린 게 아니라, 잊힌 것들에게 이름을 돌려주는 중이야.”',
+        '저주가 깃든 뼈 문장이 {hero}의 팔뚝을 타고 올라갔다. 아팠다. 그러나 아픈 만큼 망자의 목소리가 또렷해졌다. “주인님, 저 밑에… 아주 오래된 게 잠들어 있어요.”',
+        '대강령술사 말코르가 검은 웃음을 흘렸다. “내 군단을 훔쳐 가려는 견습이 나타났군.” {hero}는 뼈로 만든 지팡이를 내려쥐며 조용히 말했다. “훔치는 게 아니에요. 빌려 쓰는 거지요.”'
+      ]
+    },
+    alchemist: {
+      id: 'alchemist', kind: 'class', label: '연금술사', emoji: '⚗️',
+      keywords: ['연금술사', '연금술', '포션', '약초', '호문쿨루스', '변성'],
+      lowRole: '견습 연금술사', subtitle: '현자의 돌을 꿈꾸다', chTitle: '첫 번째 플라스크',
+      worldSnippet: '연금술 공방의 포션과 변성술이 왕국의 부를 좌우한다.',
+      overrides: {
+        school: '아스텔 연금술 공방', place1: '연금술 공방', place2: '버려진 약초원', place3: '금지된 변성실', placeBig: '황금 변성로',
+        item: '빛나는 현자의 파편', powerA: '연성 마나', skill1: '폭발 포션',
+        skill2: '합성 폭렬 — 수십 개의 플라스크가 연달아 터진다', skill3: '영원의 변성 — 흙 한 줌을 생명으로 바꾼다',
+        meas: '연성 반응 측정기', exam1: '공방 검정 시험', exam2: '변성실 봉인 시험', exam2Goal: '사고 없이 변성실을 봉인해야 한다',
+        arena: '공방 결투장', threat1: '변성실에서 새어 나온 독안개',
+        rival: '왕실 수석 연금술사 도린', rivalName: '도린', friend: '약초꾼 소년 티모', friendName: '티모',
+        mentor: '노련한 연금술사 그리몬드', boss: '광기의 연금술사 파라켈', bossName: '파라켈', bossGroup: '검은 플라스크 학파',
+        extraPlaces: ['버려진 약초 온실', '왕실 변성로', '검은 플라스크 공방'],
+        extraEnemies: ['호문쿨루스 병사', '독안개 괴물', '파라켈의 수제자'],
+        extraTests: ['약초원 채집', '변성로 가동', '검은 공방 잠입'],
+        extraSkills: ['연쇄 폭발', '현자의 촉매', '황금 변성']
+      },
+      lines: [
+        '에메랄드빛 포션이 시험관 안에서 소용돌이쳤다. “끓는점은 스물세 번째에 맞춰. 그래야 약초의 독이 살아 있지.” 그리몬드의 속삭임에 {hero}는 손을 떨지 않고 불꽃을 조절했다.',
+        '“이 변성 반응… 교과서에 없는데?” 수석 연금술사 도린이 시험관을 빼앗아 들었다. {hero}는 공방장을 빼앗기지 않겠다고 손을 뻗었다. “교과서요? 제가 새로 쓸 겁니다.”',
+        '호문쿨루스가 깜빡이며 눈을 떴다. “주… 인?” 약초꾼 티모가 뒤로 넘어졌다. “살았어… 살았어!” {hero}는 피곤한 얼굴로 플라스크를 흔들며 말했다. “일단 이름부터 짓자. 실패작이라고 부르면 안 되니까.”',
+        '변성실 깊은 곳에서 황금빛이 번뜩였다. “현자의 파편이 내 회로를 기억하느냐?” 광기의 연금술사 파라켈의 목소리가 울렸다. {hero}는 주머니 속 파편을 꽉 쥐었다. “기억하고 있어. 그래서, 이번엔 내가 이겨.”'
+      ]
+    },
+    summoner: {
+      id: 'summoner', kind: 'class', label: '정령사', emoji: '🌿',
+      keywords: ['정령사', '정령술', '정령', '정령 계약', '바람의 정령', '불의 정령'],
+      lowRole: '견습 정령사', subtitle: '정령의 이름을 부른다', chTitle: '첫 계약',
+      worldSnippet: '정령과 계약한 자만이 자연의 힘을 빌리는 세계.',
+      overrides: {
+        school: '정령 계약의 신전', place1: '정령의 제단', place2: '바람 부는 계곡', place3: '봉인된 정령왕의 성소', placeBig: '정령왕의 제단',
+        item: '정령의 눈물', powerA: '정령 마나', skill1: '바람 칼날',
+        skill2: '정령 강림 — 바람과 불의 정령이 몸을 감싼다', skill3: '정령왕 소환 — 세계의 모든 정령이 한 몸에 깃든다',
+        meas: '정령 공명 수정', exam1: '정령 계약 시험', exam2: '정령왕 성소 시험', exam2Goal: '정령왕의 성소에서 계약을 증명해야 한다',
+        arena: '정령의 제단', threat1: '계곡을 태우는 폭주 정령',
+        rival: '정령 계약 1순위 소녀 아린', rivalName: '아린', friend: '장난꾸러기 바람 정령 루', friendName: '루',
+        mentor: '정령 대사제 네리', boss: '계약 파괴자 카르마', bossName: '카르마', bossGroup: '계약을 끊은 자들',
+        extraPlaces: ['바람의 계곡', '불의 제단', '정령왕의 성소'],
+        extraEnemies: ['폭주한 바람 정령', '계약을 끊는 사술사', '카르마의 그림자'],
+        extraTests: ['정령 계약', '폭주 정령 진정', '정령왕 성소'],
+        extraSkills: ['바람 폭풍', '불의 정령 소환', '정령왕의 숨결']
+      },
+      lines: [
+        '“루, 장난치지 마.” {hero}가 조용히 말하자 바람 정령 루가 까르르 웃으며 글자 대신 나뭇잎을 흩날렸다. “계약자야, 바람이 오늘 기분이 좋대!”',
+        '정령의 제단에 불꽃과 바람이 한자리에 모였다. “계약을 증명하겠다고?” 대사제 네리의 물음에 {hero}는 두 손을 모았다. “네. 이름을 부를 수 있으면, 책임도 질 수 있어요.”',
+        '아린이 정령의 눈물을 빼앗아 가듯 움켜쥐었다. “이게 네 계약을 증명하는 열쇠야?” 하지만 물방울은 {hero}의 손으로 돌아왔다. 정령들이 이미 주인을 고른 것이다.',
+        '계약 파괴자 카르마가 정령들의 이름을 하나씩 불러 지워 나갔다. 폭주한 바람이 계곡을 찢었다. {hero}는 들개처럼 거센 바람 속으로 걸어 들어가며 외쳤다. “루! 내 이름도 불러 봐!”'
+      ]
+    },
+    ranger: {
+      id: 'ranger', kind: 'class', label: '궁수·레인저', emoji: '🏹',
+      keywords: ['궁수', '레인저', '사냥꾼', '화살', '단궁', '장궁', '엽사'],
+      lowRole: '견습 궁수', subtitle: '숲의 바람을 꿰뚫는다', chTitle: '첫 화살',
+      worldSnippet: '활과 바람이 숲의 질서를 지키는 세계.',
+      overrides: {
+        school: '은빛 숲 순찰대', place1: '은빛 숲 사격장', place2: '안개 계곡', place3: '봉인된 수호자의 숲', placeBig: '세계수의 가지 위',
+        item: '이름 없는 단궁', powerA: '바람의 기', skill1: '관통 화살',
+        skill2: '폭풍 연사 — 천 개의 화살이 비처럼 쏟아진다', skill3: '월광 꿰뚫기 — 달빛을 화살에 담아 하늘을 꿰뚫는다',
+        meas: '바람결 측정기', exam1: '순찰대 사격 시험', exam2: '안개 계곡 추적 시험', exam2Goal: '안개 속 표적의 흔적을 찾아내야 한다',
+        arena: '은빛 숲 사격장', threat1: '숲을 뒤덮은 검은 안개 짐승',
+        rival: '천재 궁수 라이엔', rivalName: '라이엔', friend: '말보다 화살이 빠른 소녀 페이', friendName: '페이',
+        mentor: '전설의 레인저 실븐', boss: '검은 사냥꾼', bossName: '검은 사냥꾼', bossGroup: '검은 사냥꾼들',
+        extraPlaces: ['안개 계곡', '검은 안개 숲', '세계수의 가지'],
+        extraEnemies: ['검은 안개 짐승', '숲을 태우는 사냥꾼', '검은 사냥꾼의 수제자'],
+        extraTests: ['사격 시험', '안개 추적', '숲 수호'],
+        extraSkills: ['연속 사격', '폭풍 화살', '월광 일시']
+      },
+      lines: [
+        '“화살은 시위를 놓기 전에 이미 바람을 읽는다.” 전설의 레인저 실븐의 말처럼, {hero}는 눈을 감고 단궁을 당겼다. 휙— 나뭇잎 하나가 정확히 두 동강 났다.',
+        '“한 발에 세 마리라니.” 천재 궁수 라이엔이 활을 내리며 인정하지 않을 수 없다는 얼굴로 말했다. {hero}는 화살통을 털며 웃었다. “바람이 세 명을 같은 줄에 세워 줬을 뿐이야.”',
+        '안개 계곡에서 페이가 발자국을 가리켰다. “저기, 괴물 발자국이야.” {hero}는 흙의 깊이를 살피듯 화살촉으로 눌러 보았다. “셋이야. 하나는 상처 입었고.”',
+        '검은 안개 짐승들이 숲을 에워쌌다. {hero}는 단궁에 화살을 걸며 숨을 길게 내쉬었다. 바람이 멈추고, 화살 끝에 달빛이 맺혔다. “다들, 고개만 숙여.”'
+      ]
+    },
+    assassin: {
+      id: 'assassin', kind: 'class', label: '암살자', emoji: '🗡️',
+      keywords: ['암살자', '암살', '은신', '맹독', '단검', '암습', '그림자 길드'],
+      lowRole: '말단 암살자', subtitle: '그림자 속에서 심장을 꿰뚫는다', chTitle: '그림자 속의 첫 임무',
+      worldSnippet: '그림자 길드와 왕실의 은밀한 의뢰가 오가는 세계.',
+      overrides: {
+        school: '그림자 길드', place1: '지하 훈련장', place2: '귀족 저택의 어둠', place3: '봉인된 그림자 회랑', placeBig: '그림자 왕의 회랑',
+        item: '독 묻은 단검', powerA: '그림자 기', skill1: '급소 찌르기',
+        skill2: '무음 연격 — 소리도 그림자도 남기지 않는다', skill3: '월하 암살 — 달이 가려진 찰나에 심장을 꿰뚫는다',
+        meas: '은신 측정등', exam1: '길드 승급 시험', exam2: '표적 추적 시험', exam2Goal: '표적의 경호를 뚫고 흔적도 남기지 않아야 한다',
+        arena: '지하 훈련장', threat1: '저택을 뒤흔든 피의 괴물',
+        rival: '길드 넘버원 리브', rivalName: '리브', friend: '정보꾼 소년 모스', friendName: '모스',
+        mentor: '전설의 암살자 녹스', boss: '그림자 왕 베리타스', bossName: '베리타스', bossGroup: '어둠의 의회',
+        extraPlaces: ['귀족 저택의 지하', '검은 시장', '그림자 회랑'],
+        extraEnemies: ['어둠의 의회 간부', '그림자 경호대장', '베리타스의 분신'],
+        extraTests: ['은신 침투', '표적 추적', '그림자 회랑'],
+        extraSkills: ['무음 연격', '그림자 분신', '월하 일섬']
+      },
+      lines: [
+        '“숨을 세어라. 하나, 둘, 셋에 경비가 왼쪽을 봐.” 정보꾼 모스의 속삭임이 촛불처럼 작게 흔들렸다. {hero}는 그림자 속에서 단검을 뽑아 들며 숨을 멈췄다.',
+        '“자네, 발소리가 너무 조용해서 좋은데.” 전설의 암살자 녹스가 어둠 속에서 웃었다. “문제는 눈빛이야. 사람을 죽이러 가는 눈은 더 조용해야 하지.” {hero}는 고개를 끄덕였다.',
+        '맹독이 단검 끝에서 검푸르게 번뜩였다. “리브, 그 정도 각도로는 심장에 안 닿아.” {hero}는 단검을 뒤집어 쥐며 말했다. 길드 넘버원 리브의 눈이 처음으로 흔들렸다.',
+        '그림자 회랑의 문이 천천히 열렸다. “어둠의 의회를 배신한 대가는, 아주 조용한 죽음이다.” 그림자 왕 베리타스의 목소리가 벽을 타고 흘렀다. {hero}는 단검을 거꾸로 쥐고 웃었다. “조용한 건 자신 있으니까.”'
+      ]
+    },
+
+    // ========== 종족 ==========
+    elf: {
+      id: 'elf', kind: 'race', label: '엘프', emoji: '🧝',
+      keywords: ['엘프', '요정', '장수종', '숲의 종족'],
+      lowRole: '숲을 떠난 엘프 궁수', subtitle: '숲의 노래를 이어받다', chTitle: '숲을 떠난 엘프',
+      worldSnippet: '장수하는 엘프와 세계수의 가호가 숨 쉬는 숲.',
+      overrides: {
+        school: '은빛 숲의 장막', place1: '은빛 숲의 제단', place2: '고목의 길', place3: '봉인된 세계수 뿌리', placeBig: '세계수의 심장',
+        item: '고목의 장궁', powerA: '숲의 가호', skill1: '관통하는 잎새',
+        skill2: '숲의 노래 — 만 그루의 나무가 한꺼번에 깨어난다', skill3: '세계수 강림 — 하늘을 덮은 가지가 대지를 감싼다',
+        meas: '숲의 공명 이끼', exam1: '엘프 장궁 시험', exam2: '세계수 뿌리 시험', exam2Goal: '뿌리에 깃든 오염을 씻어 내야 한다',
+        arena: '은빛 숲의 제단', threat1: '뿌리를 갉아먹는 검은 포자',
+        rival: '숲의 선택을 받은 엘프 전사 실비안', rivalName: '실비안', friend: '장난꾸러기 숲 요정 루미', friendName: '루미',
+        mentor: '숲의 장로 실바나', boss: '세계수를 마르게 하는 검은 사냥꾼', bossName: '검은 사냥꾼', bossGroup: '숲을 저주하는 자들',
+        extraPlaces: ['세계수의 뿌리', '달빛이 드는 숲', '버려진 엘프 신전'],
+        extraEnemies: ['검은 포자 괴물', '숲을 저주하는 사제', '실비안의 그림자'],
+        extraTests: ['장궁 시험', '세계수 뿌리 정화', '엘프 신전'],
+        extraSkills: ['숲의 화살', '고목 결계', '세계수 가호']
+      },
+      lines: [
+        '숲의 장로 실바나가 {hero}를 불러 말했다. “인간의 왕도는 너무 시끄럽지. 하지만 네 안의 피는 아직 우리의 노래를 기억하고 있단다.”',
+        '“엘프의 활은 시위를 놓기 전에 이미 바람을 읽는다.” {hero}는 고목의 장궁을 가볍게 들어 올렸다. 잎사귀 하나가 소리 없이 두 동강 났다.',
+        '실비안이 은빛 눈을 가늘게 떴다. “우리 숲을 버린 자가, 이제 와서 장궁을 들고 있군.” {hero}는 대꾸하지 않고 푸른 잎을 한 장 건넸다. “버린 게 아니라, 빌려 온 거야.”',
+        '세계수의 뿌리가 검게 타들어 가고 있었다. {hero}는 손바닥을 댄 채 눈을 감았다. 백 년의 나이테가 한 번에 흐느적이며, 나무들의 노래가 다시 시작됐다.'
+      ]
+    },
+    dwarf: {
+      id: 'dwarf', kind: 'race', label: '드워프', emoji: '🔨',
+      keywords: ['드워프', '대장장이', '단조', '광산', '망치', '맥주'],
+      lowRole: '드워프 대장장이', subtitle: '강철산맥의 대장장이', chTitle: '용광로의 아침',
+      worldSnippet: '강철산맥의 드워프 대장간과 룬 무기가 왕국의 운명을 벼린다.',
+      overrides: {
+        school: '강철산맥 대장간', place1: '용광로 대장간', place2: '버려진 룬 광산', place3: '봉인된 고대 단조실', placeBig: '룬 대장간의 심장',
+        item: '천년 망치', powerA: '룬 단조의 불꽃', skill1: '망치 일격',
+        skill2: '룬 폭발 — 망치가 땅을 치자 룬이 연쇄 폭발한다', skill3: '신화 단조 — 세계의 룬을 하나의 무기로 벼린다',
+        meas: '룬 단단도 측정기', exam1: '대장장이 시험', exam2: '룬 광산 시험', exam2Goal: '버려진 광산 속 룬 원석을 캐 와야 한다',
+        arena: '대장간 결투장', threat1: '광산 깊은 곳에서 깨어난 바위 괴물',
+        rival: '대장장이 대회 우승자 두린', rivalName: '두린', friend: '수다스러운 드워프 광부 보릭', friendName: '보릭',
+        mentor: '전설의 룬 대장장이 발린', boss: '광산을 삼킨 화염 거인', bossName: '화염 거인', bossGroup: '용광로의 괴물들',
+        extraPlaces: ['룬 광산', '강철산맥 봉우리', '고대 단조실'],
+        extraEnemies: ['룬을 삼킨 바위 괴물', '타락한 드워프 장인', '화염 거인의 자식들'],
+        extraTests: ['룬 광산 채굴', '단조 시험', '고대 단조실'],
+        extraSkills: ['룬 망치', '용광로 폭열', '신화 단조']
+      },
+      lines: [
+        '“쇠는 덮는다고 하지, 때려서 만드는 거야!” 전설의 룬 대장장이 발린이 망치를 내려놓으며 웃었다. {hero}는 벌겋게 달아오른 쇠를 집게로 들어 올렸다. 불티가 강철 같은 수염 위로 흩날렸다.',
+        '천년 망치가 룬을 깨우자 단조실 전체가 우르릉거렸다. “보릭, 도망쳐!” {hero}의 외침에 광부들은 맥주잔을 쥔 채 허둥지둥 뛰었다. 그러고도 맥주는 한 방울 흘리지 않았다.',
+        '두린이 벼려 낸 검을 내려다보며 코웃음쳤다. “예쁘기만 한 무기구먼.” {hero}는 룬이 새겨진 망치를 어깨에 올리며 답했다. “괜찮아. 예쁜 건 잘 부서지지 않으니까.”',
+        '용광로의 불꽃이 거세게 타올랐다. {hero}는 망치를 양손으로 쥐고 룬 하나하나에 이름을 불러 주었다. “이름을 가진 무기는, 주인을 기억하는 법이지.”'
+      ]
+    },
+    dragonkin: {
+      id: 'dragonkin', kind: 'race', label: '드래곤', emoji: '🐲',
+      keywords: ['드래곤', '용족', '용인', '용의 후예', '비늘', '용언'],
+      lowRole: '드래곤 후예', subtitle: '용의 비늘을 이어받다', chTitle: '용의 아침',
+      worldSnippet: '고룡의 후예와 드래곤 계약이 힘의 기준인 세계.',
+      overrides: {
+        school: '고룡의 둥지', place1: '용의 계곡', place2: '고대 용의 무덤', place3: '봉인된 용의 성소', placeBig: '고룡의 옥좌',
+        item: '빛나는 용린', powerA: '용의 숨결', skill1: '용언 화염',
+        skill2: '용의 비늘 — 비늘이 전신을 덮어 모든 공격을 튕겨낸다', skill3: '고룡 강림 — 하늘을 가른 용의 형상이 대지를 태운다',
+        meas: '용의 비늘 측정기', exam1: '용의 후예 시험', exam2: '용의 성소 시험', exam2Goal: '고룡의 인정을 받아야 한다',
+        arena: '용의 계곡', threat1: '무덤에서 깨어난 고대 드레이크',
+        rival: '용의 선택을 받은 라그나', rivalName: '라그나', friend: '아직 날지 못하는 아기 드래곤 아룬', friendName: '아룬',
+        mentor: '늙은 용 아르카드', boss: '고룡의 이름을 탐한 자', bossName: '용사냥꾼 왕', bossGroup: '용사냥꾼들',
+        extraPlaces: ['고대 용의 무덤', '하늘섬 둥지', '고룡의 성소'],
+        extraEnemies: ['드레이크 무리', '용사냥꾼 대장', '타락한 용의 후예'],
+        extraTests: ['용의 성소', '하늘섬 비행', '고룡의 인정'],
+        extraSkills: ['용언 폭염', '비늘 갑옷', '고룡 강림']
+      },
+      lines: [
+        '아기 드래곤 아룬이 {hero}의 어깨에 올라앉아 불꽃 대신 연기를 뿜었다. “컥, 커엌.” {hero}는 웃음을 참지 못했다. “아직은 날지 못해도, 넌 이미 제법 멋지다.”',
+        '라그나가 용의 비늘을 드러내며 말했다. “용의 피를 이어받았다고 해서 모두가 드래곤은 아냐.” {hero}는 손등의 비늘이 빛나는 걸 보여 주며 대답했다. “그럼 오늘, 증명해 볼까.”',
+        '늙은 용 아르카드가 긴 목을 낮춰 {hero}를 내려다봤다. “인간의 몸으로 용의 숨결을 버텨 냈군. 오랜만에 흥미로운 후예다.”',
+        '고대 용의 무덤에서 드레이크들이 깨어났다. {hero}는 용언을 읊조렸다. “잠에서 깨지 마라, 나의 형제들이여.” 불꽃이 입에서 흘러나와 무덤 앞을 밝혔다.'
+      ]
+    },
+    beastkin: {
+      id: 'beastkin', kind: 'race', label: '수인', emoji: '🐺',
+      keywords: ['수인', '늑대인간', '고양이귀', '짐승귀', '야수인', '꼬리'],
+      lowRole: '늑대 수인 전사', subtitle: '달빛 아래 진짜 모습을 드러낸다', chTitle: '꼬리가 깨어난 날',
+      worldSnippet: '수인 부족과 달빛의 가호가 얽힌 세계.',
+      overrides: {
+        school: '백야 수인 부족', place1: '백야 부족의 결투장', place2: '달빛 계곡', place3: '봉인된 야수 왕의 동굴', placeBig: '백야의 제단',
+        item: '달빛 발톱', powerA: '야성의 기', skill1: '발톱 할퀴기',
+        skill2: '월광 변신 — 달빛 아래 진짜 짐승의 모습으로 변한다', skill3: '백야의 포효 — 하늘의 달이 크게 울린다',
+        meas: '야성 측정기', exam1: '수인 부족 성인식', exam2: '달빛 계곡 사냥 시험', exam2Goal: '달빛이 가장 밝은 밤에 짐승을 잡아 와야 한다',
+        arena: '백야 부족의 결투장', threat1: '달빛 계곡을 헤매는 검은 늑대',
+        rival: '부족장의 아들 라칸', rivalName: '라칸', friend: '너구리 수인 소녀 포포', friendName: '포포',
+        mentor: '백야 부족장 그렌', boss: '달을 잡아먹으려는 검은 짐승', bossName: '검은 짐승', bossGroup: '달그림자 무리',
+        extraPlaces: ['달빛 계곡', '야수 왕의 동굴', '백야의 제단'],
+        extraEnemies: ['검은 늑대 무리', '타락한 수인 전사', '달그림자 우두머리'],
+        extraTests: ['성인식', '달빛 사냥', '야수 왕의 동굴'],
+        extraSkills: ['월광 변신', '백야 포효', '발톱 폭풍']
+      },
+      lines: [
+        '“꼬리, 숨기지 마라. 부끄러운 게 아니야.” 부족장 그렌이 늘어진 {hero}의 꼬리를 툭 쳤다. {hero}는 볼멋없이 웃으며 꼬리를 살랑 흔들었다.',
+        '포포가 나뭇가지에 올라앉아 다급하게 외쳤다. “라칸이 또 결투 신청했대!” {hero}는 손톱을 내려다보다가 고개를 끄덕였다. “좋아. 발톱 좀 풀어 둘 시간이 필요했지.”',
+        '달빛이 계곡을 가득 채우자 {hero}의 등이 묵직하게 부풀어 올랐다. “이 모습… 오랜만이네.” 라칸이 뒷걸음질 쳤다. “진짜 늑대는 아니라고 했잖아!”',
+        '백야의 제단 위에서 {hero}는 달을 향해 포효했다. 우우우웅— 산맥이 울리고, 검은 늑대 무리가 산 채로 엎드렸다. 수인들의 피가 이렇게 뜨겁다는 걸, 인간들은 몰랐다.'
+      ]
+    },
+    vampire: {
+      id: 'vampire', kind: 'race', label: '뱀파이어', emoji: '🦇',
+      keywords: ['뱀파이어', '흡혈', '흡혈귀', '박쥐', '불사', '밤의 귀족'],
+      lowRole: '뱀파이어 귀족', subtitle: '붉은 달 아래 불사로 깨어난다', chTitle: '붉은 달의 아침',
+      worldSnippet: '밤의 귀족 뱀파이어와 붉은 달의 가문이 지배하는 세계.',
+      overrides: {
+        school: '붉은 달의 성', place1: '붉은 달의 연회장', place2: '폐쇄된 지하 성당', place3: '봉인된 핏빛 지하실', placeBig: '붉은 달의 옥좌',
+        item: '붉은 성배', powerA: '핏빛 마나', skill1: '박쥐 떼 습격',
+        skill2: '붉은 밤 — 그림자가 박쥐 떼로 바뀌어 적을 덮친다', skill3: '불사의 피 — 죽음조차 피로 되돌린다',
+        meas: '피의 농도 측정기', exam1: '붉은 달의 야회', exam2: '지하 성당 시험', exam2Goal: '성당의 봉인을 견뎌 내야 한다',
+        arena: '붉은 달의 연회장', threat1: '성당에 잠든 타락 성직자',
+        rival: '순혈 후계자 카르멘', rivalName: '카르멘', friend: '겁 많은 인간 시종 리오', friendName: '리오',
+        mentor: '늙은 뱀파이어 백작 발레리', boss: '붉은 달을 삼키려는 자', bossName: '붉은 달의 사제', bossGroup: '핏빛 성직자들',
+        extraPlaces: ['폐쇄된 지하 성당', '붉은 달의 묘지', '핏빛 지하실'],
+        extraEnemies: ['피를 굶은 뱀파이어', '타락 성직자', '붉은 달의 사제'],
+        extraTests: ['붉은 달 야회', '지하 성당', '핏빛 성배'],
+        extraSkills: ['박쥐 폭풍', '붉은 밤', '불사의 피']
+      },
+      lines: [
+        '붉은 성배에 달빛이 출렁였다. “피는 마시는 것이 아니라, 기억하는 것이다.” 백작 발레리는 쓴웃음을 지었다. {hero}는 고개를 숙여 예를 갖췄다. “그렇다면 이번엔, 좋은 기억만 마시겠습니다.”',
+        '카르멘의 붉은 눈이 연회장을 쓸어 내리듯 훑었다. “인간을 시종으로 두느냐? 체면이 떨어지는군.” {hero}는 시종 리오의 어깨를 가볍게 두드렸다. “그 체면, 내가 알아서 접어 둘게.”',
+        '박쥐 떼가 창문으로 쏟아져 들어와 {hero}의 그림자가 되었다. “밤은 우리 편이지.” 하지만 {hero}는 고개를 저었다. “밤은 아무 편도 아니야. 내가 길을 정하는 거지.”',
+        '붉은 달이 검게 가려졌다. 지하 성당에서 성직자들이 검은 성수를 뿌렸다. {hero}는 타오르는 손등을 숨기지 않고 앞으로 걸어 나갔다. “불사에게도 끝은 있어. 다만, 아직은 아니야.”'
+      ]
+    },
+    demonkin: {
+      id: 'demonkin', kind: 'race', label: '마족', emoji: '😈',
+      keywords: ['마족', '악마', '마계', '뿔', '마안'],
+      lowRole: '마족 검사', subtitle: '뿔 끝까지 마기를 벼린다', chTitle: '뿔이 돋은 날',
+      worldSnippet: '마족과 타락 천사가 인간계를 노리는 세계.',
+      overrides: {
+        school: '마계 군단', place1: '마계 투기장', place2: '타락한 신전', place3: '봉인된 마왕의 문', placeBig: '마계의 옥좌',
+        item: '검은 뿔 조각', powerA: '마기', skill1: '마염',
+        skill2: '마안 개방 — 한눈에 적의 마력을 태운다', skill3: '마왕의 피 — 몸속 깊은 곳의 마왕 혈통이 깨어난다',
+        meas: '마기 측정기', exam1: '마계 투기 시험', exam2: '타락 신전 시험', exam2Goal: '신전의 봉인을 깨고 돌아와야 한다',
+        arena: '마계 투기장', threat1: '신전에서 깨어난 타락 천사',
+        rival: '마족 귀족 아스란', rivalName: '아스란', friend: '사고뭉치 임프 피코', friendName: '피코',
+        mentor: '타락 천사 세라핌', boss: '마왕의 이름을 노린 대천사', bossName: '대천사', bossGroup: '빛의 심판단',
+        extraPlaces: ['타락한 신전', '마계 투기장', '마왕의 문'],
+        extraEnemies: ['타락 천사', '마족 귀족의 호위', '빛의 심판관'],
+        extraTests: ['투기장', '타락 신전', '마왕의 문'],
+        extraSkills: ['마염 폭풍', '마안 개방', '마왕의 피']
+      },
+      lines: [
+        '임프 피코가 실수로 폭탄을 떨어뜨려 투기장 옆 훈련장이 날아갔다. “주인님, 이건 제가 일부러…” {hero}는 이마를 짚으며 말했다. “아니, 이번엔 진짜 다행이다. 저 폭탄, 쓸 만하네.”',
+        '아스란이 뾰족한 뿔을 치켜올리며 비웃었다. “잡혈이 마족이라 불리우는 것도 우습지.” {hero}는 검은 뿔 조각을 던져 돌려받으며 답했다. “혈통은 거울일 뿐이야. 내 힘은 내가 벼렸어.”',
+        '“마왕의 피가 이렇게 진하게 남아 있다고?” 타락 천사 세라핌이 날개를 접으며 눈을 가늘게 떴다. {hero}는 어깨의 뿔을 매만지며 웃었다. “스승님, 저도 이제 놀랄 만한 게 별로 없네요.”',
+        '타락한 신전의 종이 울렸다. 대천사가 빛의 창을 들고 내려왔다. “마족은 정화되어야 한다.” {hero}는 마염을 손끝에 모으며 대답했다. “정화는 사양할게. 나는 내 방식으로 살 거야.”'
+      ]
+    },
+
+    // ========== 세계관·소재 ==========
+    dungeonraid: {
+      id: 'dungeonraid', kind: 'world', label: '던전·레이드', emoji: '🏰',
+      keywords: ['던전', '레이드', '공략', '보스방', '심층'],
+      lowRole: '던전 공략 조장', subtitle: '최심부의 보스를 사냥한다', chTitle: '첫 던전 입장',
+      worldSnippet: '던전이 열리고 레이드 파티가 보스를 사냥하는 세계.',
+      overrides: {
+        school: '탐험가 길드', place1: '첫 번째 던전 입구', place2: '3층 보스방', place3: '지하 10층 심층 던전', placeBig: '던전 최심부',
+        item: '층 열쇠', powerA: '전략 지휘', skill1: '약점 간파',
+        skill2: '연쇄 지휘 — 파티 전원의 공격이 한 번에 꽂힌다', skill3: '보스 브레이커 — 보스의 코어를 곧장 꿰뚫는다',
+        meas: '던전 위험도 측정기', exam1: '던전 입문 시험', exam2: '3층 레이드', exam2Goal: '보스방의 코어를 파괴해야 한다',
+        arena: '탐험가 길드 결투장', threat1: '보스방에서 깨어난 던전 수호자',
+        rival: '레이드 1위 공략팀장 카이', rivalName: '카이', friend: '힐러 소녀 엘리', friendName: '엘리',
+        mentor: '베테랑 공략가 로크', boss: '최심부의 던전 군주', bossName: '던전 군주', bossGroup: '심층 던전의 수호자들',
+        extraPlaces: ['이중 던전', '버려진 지하 신전', '최심부 던전'],
+        extraEnemies: ['던전 수호자', '보스방의 쌍두 마물', '던전 군주의 그림자'],
+        extraTests: ['3층 레이드', '이중 던전 공략', '최심부 공략'],
+        extraSkills: ['연쇄 지휘', '코어 브레이커', '전략 지휘']
+      },
+      lines: [
+        '던전 입구에 붉은 경고문이 떠올랐다. “3층, 파티 생존율 42퍼센트.” 힐러 엘리가 마른침을 삼켰다. “조장님, 진짜 들어가는 거죠?” {hero}는 층 열쇠를 돌리며 웃었다. “들어가야 기록이 바뀌지.”',
+        '“카이 팀은 벌써 3층을 깼대.” 파티원들이 수군거렸다. {hero}는 지도를 펼쳐 보스방의 동선을 그으며 말했다. “그 팀은 빠르지. 우리는, 안전하게 끝장낼 거야.”',
+        '보스방의 문이 열리자 거대한 그림자가 바닥을 울렸다. “지휘는 내가 본다. 엘리는 뒤에서 회복, 나머지는 내 신호에 맞춰!” {hero}의 외침에 파티의 움직임이 한 덩어리로 묶였다.',
+        '보스의 코어가 검붉게 빛났다. “지금!” {hero}가 층 열쇠를 던져 보스의 시선을 꾈 때, 파티 전원의 공격이 한 점으로 꽂혔다. 던전이 조용해졌다. “해냈다… 해냈어!”'
+      ]
+    },
+    magictower: {
+      id: 'magictower', kind: 'world', label: '마탑', emoji: '🗼',
+      keywords: ['마탑', '마법탑', '마도서', '금서'],
+      lowRole: '마탑의 견습 연구생', subtitle: '금서가 잠든 마탑을 오른다', chTitle: '마탑 입문',
+      worldSnippet: '하늘을 떠다니는 마탑의 금서가 세계의 법칙을 흔든다.',
+      overrides: {
+        school: '대마탑 아르카니아', place1: '마탑 서고', place2: '떠도는 마탑의 3층', place3: '금서 보관실', placeBig: '대마탑의 정상',
+        item: '금서 한 권', powerA: '마탑의 지혜', skill1: '룬 해독',
+        skill2: '봉인 해제 — 금서의 문장이 한꺼번에 풀린다', skill3: '탑의 이름으로 — 대마탑의 모든 마법진이 한 번에 작동한다',
+        meas: '마나 측정 구슬', exam1: '마탑 입문 시험', exam2: '금서 보관실 시험', exam2Goal: '금서를 열지 않고 봉인을 확인해야 한다',
+        arena: '마탑 결투장', threat1: '마탑에 풀려난 봉인 마법',
+        rival: '탑 수석 연구생 유리아', rivalName: '유리아', friend: '서고지기 인형 모모', friendName: '모모',
+        mentor: '노마법사 아르빈', boss: '마탑의 배신자 대현자', bossName: '대현자', bossGroup: '금서의 손',
+        extraPlaces: ['떠도는 마탑', '금서 보관실', '탑의 정상'],
+        extraEnemies: ['금서의 수호자', '봉인 마법 괴물', '대현자의 분신'],
+        extraTests: ['탑 등반', '금서 보관실', '마탑 정상'],
+        extraSkills: ['룬 해독', '봉인 해제', '탑의 이름으로']
+      },
+      lines: [
+        '마탑 서고의 책들이 {hero}를 지나칠 때마다 페이지를 펄럭였다. 서고지기 모모가 기계 같은 목소리로 말했다. “대출 기한은 삼 일. 연체 시 벌점 오 점.”',
+        '“금서 보관실에 발을 들이다니, 담력은 좋군.” 탑 수석 연구생 유리아가 팔짱을 낀 채 문을 막아섰다. {hero}는 금서 한 권을 내밀며 담담히 말했다. “빌리러 왔어요. 읽고 돌려드릴게요.”',
+        '마탑 3층이 하늘을 떠돌기 시작했다. 창밖으로 구름이 흘렀다. “탑이 움직인다고? 무슨 짓을 한 거야!” 노마법사 아르빈이 놀라며 서고 문을 붙잡았다.',
+        '대현자가 금서의 손을 이끌고 탑 정상에 올라섰다. “탑의 이름으로 명한다.” {hero}가 금서를 펼치자, 대마탑의 모든 마법진이 한꺼번에 빛났다. “이 탑의 주인은, 아직 정해지지 않았어.”'
+      ]
+    },
+    territory: {
+      id: 'territory', kind: 'world', label: '영지경영', emoji: '🏡',
+      keywords: ['영지', '영주', '개간', '세금', '무역', '상단', '영지민'],
+      lowRole: '몰락한 변경의 영주', subtitle: '황무지에 왕국을 세우다', chTitle: '빈 영지의 첫 아침',
+      worldSnippet: '황무지로 버려진 영지를 일궈 왕국으로 키우는 세계.',
+      overrides: {
+        school: '황무지 영지', place1: '황무지 영지', place2: '폐광 마을', place3: '버려진 옛 영지성', placeBig: '영지의 성 앞 광장',
+        item: '낡은 영지 인장', powerA: '통솔력', skill1: '개간 명령',
+        skill2: '대풍년 — 황무지에 온통 곡식이 자란다', skill3: '번영의 선언 — 영지 전체가 살아 숨 쉰다',
+        meas: '영지 살림 장부', exam1: '영지민 신뢰 조사', exam2: '변경 개발 시험', exam2Goal: '황무지에 첫 마을을 세워야 한다',
+        arena: '영지 광장', threat1: '영지를 덮친 흉년과 도적 떼',
+        rival: '이웃 영지의 라이벌 영주 에반', rivalName: '에반', friend: '살림꾼 집사 토마스', friendName: '토마스',
+        mentor: '은퇴한 왕실 회계관 패트릭', boss: '영지를 삼키려는 변경백', bossName: '변경백', bossGroup: '황무지 노상강도단',
+        extraPlaces: ['폐광 마을', '황무지 개간지', '옛 영지성'],
+        extraEnemies: ['노상강도단', '이웃 영지의 세금 독촉꾼', '변경백의 기사'],
+        extraTests: ['첫 수확', '폐광 개발', '옛 영지성 복원'],
+        extraSkills: ['대풍년', '통솔의 깃발', '번영의 선언']
+      },
+      lines: [
+        '집사 토마스가 낡은 장부를 펼치며 한숨을 쉬었다. “영주님, 창고에 남은 곡식이 닷새 치입니다.” {hero}는 헛간 밖 황무지를 내려다봤다. “닷새면 충분해. 오늘부터 개간을 시작하지.”',
+        '“이런 메마른 땅에 씨앗을 뿌린다고?” 영지민들이 고개를 저었다. {hero}는 낡은 영지 인장을 땅에 찍으며 말했다. “땅이 메마른 게 아니라, 아무도 진짜로 일궈 보지 않은 거야.”',
+        '이웃 영주 에반이 사자를 보내 세금을 세 배로 올리겠다고 통보했다. 토마스가 얼굴을 붉혔다. “영주님, 이건 명백한 횡포입니다!” {hero}는 미소를 지으며 답장을 적었다. “그럼 우리도, 세금 대신 곡식을 팔아 볼까.”',
+        '첫 수확의 날, 황무지 한가운데 누런 벼가 물결쳤다. 영지민들의 함성이 울렸다. “영주님! 진짜로 자랐어요!” {hero}는 삭은 장부에 첫 흑자를 적으며 작게 웃었다. “이제 시작이야.”'
+      ]
+    },
+    demonking: {
+      id: 'demonking', kind: 'world', label: '마왕', emoji: '👑',
+      keywords: ['마왕', '마왕군', '마왕성', '마군'],
+      lowRole: '마왕의 뒤를 이을 후계자', subtitle: '마왕의 옥좌에 오른다', chTitle: '마왕성의 아침',
+      worldSnippet: '마왕과 마물 군단이 인간 왕국과 맞서는 세계.',
+      overrides: {
+        school: '마왕성', place1: '마왕성 알현실', place2: '마왕군 병영', place3: '봉인된 마왕의 성소', placeBig: '마왕성 옥좌',
+        item: '마왕의 인장', powerA: '마왕의 위엄', skill1: '마왕 명령',
+        skill2: '군림 — 만 마리의 마물이 한 번에 무릎을 꿇는다', skill3: '마왕 강림 — 어둠이 하늘을 덮는다',
+        meas: '마기 측정기', exam1: '마왕군 사열식', exam2: '반란군 토벌', exam2Goal: '마왕군의 반란을 진압해야 한다',
+        arena: '마왕성 결투장', threat1: '마왕의 옥좌를 노린 반란군',
+        rival: '마왕군 대장 가론', rivalName: '가론', friend: '충직한 마물 집사 미미크', friendName: '미미크',
+        mentor: '전대 마왕 아스모', boss: '마왕을 노린 용사 파티 대장', bossName: '용사 리안', bossGroup: '용사 파티',
+        extraPlaces: ['마왕군 병영', '반란군 요새', '마왕의 성소'],
+        extraEnemies: ['반란군 대장', '용사 파티의 마법사', '용사 리안의 동료들'],
+        extraTests: ['마왕군 사열', '반란 토벌', '옥좌 수호'],
+        extraSkills: ['마왕 명령', '군림', '마왕 강림']
+      },
+      lines: [
+        '집사 미미크가 긴 귀를 축 늘어뜨리며 알현실로 들어왔다. “마왕님, 아침 식사 준비가… 또 도망친 고블린들을 못 잡았습니다.” {hero}는 옥좌에서 일어서며 말했다. “괜찮아. 내가 직접 잡아 오지.”',
+        '마왕군 대장 가론이 창을 내려놓으며 무릎을 꿇었다. “옥좌를 노리는 자들이 있습니다. 용사 파티입니다.” {hero}는 마왕의 인장을 만지며 낮게 웃었다. “용사라… 오랜만에 손님이 오는군.”',
+        '전대 마왕 아스모의 목소리가 성소에 울렸다. “왕좌는 힘으로만 지켜지지 않는다. 마물들이 너를 따르게 해야 한다.” {hero}는 고개를 숙였다. “그래서 이번엔, 모두를 지킬 겁니다.”',
+        '마왕성 알현실에 용사 파티가 들이닥쳤다. 리안이 성검을 들고 외쳤다. “마왕! 네 시대는 끝났다!” {hero}는 옥좌에 앉은 채 턱을 괸 채 대답했다. “그래? 그런데 왜 다들, 내 군단 앞에서 떨고 있지?”'
+      ]
+    },
+    kingdomwar: {
+      id: 'kingdomwar', kind: 'world', label: '왕국·전쟁', emoji: '🏯',
+      keywords: ['왕국', '전쟁', '국경', '전선', '침공', '기사단', '왕좌'],
+      lowRole: '국경 수비대 말단 기사', subtitle: '국경을 지키는 검', chTitle: '국경의 아침',
+      worldSnippet: '왕국과 제국이 국경에서 피를 흘리는 전쟁의 시대.',
+      overrides: {
+        school: '왕국 국경 수비대', place1: '국경 요새', place2: '불타는 전선', place3: '봉인된 왕릉', placeBig: '왕성의 대전당',
+        item: '녹슨 왕국기', powerA: '기사도의 기상', skill1: '전열 돌파',
+        skill2: '결진 — 부대 전체의 방패가 하나로 겹친다', skill3: '왕국의 검 — 국경을 넘으려는 적군을 한 번에 쓸어낸다',
+        meas: '군 공 측정표', exam1: '국경 수비대 선발전', exam2: '국경 방어전', exam2Goal: '요새를 함락되지 않게 지켜야 한다',
+        arena: '국경 요새 훈련장', threat1: '국경을 넘은 적국 선발대',
+        rival: '왕국 최고의 기사단장 카일런', rivalName: '카일런', friend: '통신병 소년 한스', friendName: '한스',
+        mentor: '늙은 국경 수비대장 볼프', boss: '적국의 검은 장군', bossName: '검은 장군', bossGroup: '적국 침공군',
+        extraPlaces: ['불타는 전선', '적국 국경 요새', '봉인된 왕릉'],
+        extraEnemies: ['적국 선발대장', '검은 장군의 부관', '국경을 넘은 암살대'],
+        extraTests: ['국경 방어', '전선 돌파', '왕릉 수호'],
+        extraSkills: ['결진', '전열 돌파', '왕국의 검']
+      },
+      lines: [
+        '“적국 선발대가 북쪽 국경을 넘었다!” 통신병 한스가 숨을 헐떡이며 외쳤다. {hero}는 녹슨 왕국기를 들어 올리며 말했다. “요새 문을 닫아라. 여기서 한 발짝도 못 지나가게.”',
+        '국경 수비대장 볼프가 지도를 짚으며 낮게 말했다. “병사 수는 적의 절반도 안 된다. 하지만 우리에겐 지켜야 할 성벽이 있지.” {hero}는 활시위 대신 검자루를 고쳐 쥐었다.',
+        '카일런 기사단장이 말보다 먼저 검을 뽑아 들었다. “말단 기사가 전선에 나선다고?” {hero}는 성벽 위에서 내려다보며 대답했다. “말단이든 누구든, 성벽 위에 서 있으면 같은 기사입니다.”',
+        '검은 장군의 깃발이 전선을 덮었다. {hero}는 부대의 방패를 한 줄로 세우게 하고, 목청껏 외쳤다. “결진! 내 검을 따라와!” 녹슨 왕국기가 바람에 크게 펄럭였다.'
+      ]
+    }
+  };
+
   const HJ_KEYWORDS = {
     academy: ['학원', '아카데미', '학교', '학생', '교실', '입학', '반장', '꼴찌', '낙제', '학기', '동아리'],
     sword: ['소드마스터', '검술', '검사', '검객', '오러', '일섬', '단검', '검을', '검 한 자루', '검신'],
@@ -316,7 +811,7 @@
     romance: ['로판', '로맨스', '공작', '황제', '황태자', '무도회', '시녀', '영애', '계약', '사교계', '황후', '신부'],
     sf: ['sf', '우주', '사이버', '로봇', '안드로이드', 'ai', '궤도', '우주선', '뉴럴', '메카', '항법', '정거장'],
     mystery: ['미스터리', '추리', '사건', '탐정', '살인', '실종', '암호', '진실', '범인', '단서', '알리바이'],
-    fantasy: ['판타지', '마왕', '드래곤', '용사', '마법', '기사', '마탑', '엘프', '모험', '왕국', '용이'],
+    fantasy: ['판타지', '마왕', '드래곤', '용사', '마법', '기사', '마탑', '엘프', '모험', '왕국', '용이', '드워프', '성기사', '네크로맨서', '연금술', '정령', '뱀파이어', '마족', '영지', '종족', '전쟁'],
     regression: ['회귀', '전생', '빙의', '환생', '두 번째', '이번 생', '다시 태어', '미래를 알'],
     munchkin: ['먼치킨', '최강', '천재', '치트', '만렙', '무적', '압도', '재능', '최약체']
   };
@@ -427,6 +922,63 @@
   // ------------------------------------------------------------------
   const HJ_ORDER = ['academy', 'sword', 'hunter', 'murim', 'romance', 'sf', 'mystery', 'fantasy', 'regression', 'munchkin'];
 
+  // 태그 id로 표시 정보(라벨·이모지) 찾기 — 기존 장르(HJ_WORLDS) + 새 테마(HJ_TRAITS) 공용
+  function hjTagInfo(id) {
+    const w = HJ_WORLDS[id];
+    if (w) return { id: id, label: w.label, emoji: w.emoji };
+    const t = HJ_TRAITS[id];
+    if (t) return { id: id, label: t.label, emoji: t.emoji };
+    return null;
+  }
+
+  function hjTraitsOf(work) {
+    const ids = (work && work.traits) || [];
+    return ids.map(function (id) { return HJ_TRAITS[id]; }).filter(Boolean);
+  }
+
+  // 기본 세계관 키트에 선택한 종족·직업·세계관 테마를 덧입혀 반환
+  //   - 장소·학교·사건·적(설정)은 세계관 테마를 우선, 소품·힘·마법은 직업·종족을 우선
+  function hjEffectiveKit(work) {
+    const base = HJ_WORLDS[(work && work.primary)] || HJ_WORLDS.fantasy;
+    const kit = Object.assign({}, base);
+    const traits = hjTraitsOf(work);
+    const byKind = { world: [], race: [], class: [] };
+    traits.forEach(function (t) { if (byKind[t.kind]) byKind[t.kind].push(t); });
+    const SETTING = ['school', 'region', 'place1', 'place2', 'place3', 'placeBig', 'arena', 'exam1', 'exam2', 'exam2Goal',
+      'threat1', 'meas', 'rival', 'rivalName', 'friend', 'friendName', 'mentor', 'boss', 'bossName', 'bossGroup',
+      'extraPlaces', 'extraEnemies', 'extraTests'];
+    const POWER = ['item', 'powerA', 'skill1', 'skill2', 'skill3', 'extraSkills'];
+    function apply(tr, keys) {
+      if (!tr || !tr.overrides) return;
+      keys.forEach(function (k) {
+        if (tr.overrides[k] === undefined) return;
+        const v = tr.overrides[k];
+        kit[k] = Array.isArray(v) ? v.slice() : v;
+      });
+    }
+    byKind.race.forEach(function (t) { apply(t, SETTING); });
+    byKind.class.forEach(function (t) { apply(t, SETTING); });
+    byKind.world.forEach(function (t) { apply(t, SETTING); });
+    byKind.world.forEach(function (t) { apply(t, POWER); });
+    byKind.race.forEach(function (t) { apply(t, POWER); });
+    byKind.class.forEach(function (t) { apply(t, POWER); });
+    traits.forEach(function (t) {
+      if (!t.overrides) return;
+      Object.keys(t.overrides).forEach(function (k) {
+        if (SETTING.indexOf(k) >= 0 || POWER.indexOf(k) >= 0) return;
+        const v = t.overrides[k];
+        kit[k] = Array.isArray(v) ? v.slice() : v;
+      });
+    });
+    const race = byKind.race[0];
+    const cls = byKind.class[0];
+    const world = byKind.world[0];
+    if (cls) kit.lowRole = (race ? race.label + ' ' : '') + cls.lowRole;
+    else if (world && world.lowRole) kit.lowRole = world.lowRole;
+    else if (race) kit.lowRole = race.lowRole;
+    return kit;
+  }
+
   function hjDetect(tags, premise) {
     const scores = {};
     Object.keys(HJ_WORLDS).forEach(function (id) { scores[id] = 0; });
@@ -450,7 +1002,26 @@
     Object.keys(scores).forEach(function (id) {
       if (id !== primary && scores[id] >= 2 && HJ_MOD_LINES[id] && mods.indexOf(id) < 0) mods.push(id);
     });
-    return { primary: primary, mods: mods.slice(0, 2), scores: scores };
+
+    // 종족·직업·세계관 테마: 선택한 칩 + 한 줄 테마 키워드로 감지
+    const traitScores = {};
+    Object.keys(HJ_TRAITS).forEach(function (id) { traitScores[id] = 0; });
+    (tags || []).forEach(function (t) { if (traitScores[t] !== undefined) traitScores[t] += 4; });
+    Object.keys(HJ_TRAITS).forEach(function (id) {
+      HJ_TRAITS[id].keywords.forEach(function (kw) {
+        if (text.indexOf(String(kw).toLowerCase()) >= 0) traitScores[id] += 2;
+      });
+    });
+    const kindOrder = { world: 0, race: 1, class: 2 };
+    const traitIds = Object.keys(HJ_TRAITS).filter(function (id) { return traitScores[id] >= 2; });
+    traitIds.sort(function (a, b) {
+      const ka = kindOrder[HJ_TRAITS[a].kind];
+      const kb = kindOrder[HJ_TRAITS[b].kind];
+      if (ka !== kb) return ka - kb;
+      return traitScores[b] - traitScores[a];
+    });
+    const traits = traitIds.slice(0, 4);
+    return { primary: primary, mods: mods.slice(0, 2), traits: traits, scores: scores };
   }
 
   function hjHeroName(primary, rng) {
@@ -459,18 +1030,37 @@
   }
 
   function hjLabel(tagId) {
+    const info = hjTagInfo(tagId);
+    if (info) return info.label;
     const k = HJ_WORLDS[tagId];
     return k ? k.label : tagId;
   }
 
-  function hjDefaultPremise(primary, mods, hero) {
-    const kit = HJ_WORLDS[primary] || HJ_WORLDS.fantasy;
-    const modLabel = (mods || []).map(function (m) { return hjLabel(m); }).join(' × ');
-    const prefix = modLabel ? modLabel + ' — ' : '';
+  function hjDefaultPremise(primary, mods, hero, traits) {
+    const kit = hjEffectiveKit({ primary: primary, traits: traits || [] });
+    const labels = (mods || []).map(function (m) { return hjLabel(m); })
+      .concat((traits || []).map(function (t) { return hjLabel(t); }));
+    const prefix = labels.length ? labels.join(' × ') + ' — ' : '';
     return prefix + kit.school + '의 ' + kit.lowRole + ' ' + hero + ', 그가 눈을 뜬 곳은 ' + kit.label + ' 세계.';
   }
 
   function hjNowIso() { return new Date().toISOString(); }
+
+  // 테마(종족·직업·세계관)가 있을 때 제목 만들기
+  function hjBuildTitle(kit, traitIds, rng) {
+    const traits = (traitIds || []).map(function (id) { return HJ_TRAITS[id]; }).filter(Boolean);
+    if (!traits.length) return hjPick(kit.titles, rng);
+    const race = traits.find(function (t) { return t.kind === 'race'; });
+    const cls = traits.find(function (t) { return t.kind === 'class'; });
+    const world = traits.find(function (t) { return t.kind === 'world'; });
+    const who = [race ? race.label : '', cls ? cls.label : ''].filter(Boolean).join(' ');
+    const subs = [];
+    if (cls && cls.subtitle) subs.push(cls.subtitle);
+    if (race && race.subtitle) subs.push(race.subtitle);
+    if (world && world.subtitle) subs.push(world.subtitle);
+    const sub = subs.length ? hjPick(subs, rng) : hjPick(kit.titles, rng);
+    return who ? (who + ', ' + sub) : sub;
+  }
 
   function hjBuildDraft(input, now) {
     const ts = now || Date.now();
@@ -480,23 +1070,38 @@
     const det = hjDetect(input.tags, input.premise);
     const kit = HJ_WORLDS[det.primary] || HJ_WORLDS.fantasy;
     const hero = String(input.heroName || '').trim() || hjHeroName(det.primary, rng);
-    const tags = (input.tags || []).filter(function (t) { return !!HJ_WORLDS[t]; });
-    const premise = String(input.premise || '').trim() || hjDefaultPremise(det.primary, det.mods, hero);
+    const tagSet = [];
+    (input.tags || []).forEach(function (t) {
+      if (hjTagInfo(t) && tagSet.indexOf(t) < 0) tagSet.push(t);
+    });
+    // 태그를 고르지 않아도 한 줄 테마에서 감지된 종족·직업·세계관 테마를 태그로 보여 준다
+    det.traits.forEach(function (t) { if (tagSet.indexOf(t) < 0) tagSet.push(t); });
+    const premise = String(input.premise || '').trim() || hjDefaultPremise(det.primary, det.mods, hero, det.traits);
     const style = HJ_STYLES.some(function (s) { return s.id === input.style; }) ? input.style : 'cider';
     const length = HJ_LENGTHS.some(function (l) { return l.id === input.length; }) ? input.length : 'normal';
     const iso = new Date(ts).toISOString();
+    const traits = det.traits;
+    const effKit = hjEffectiveKit({ primary: det.primary, traits: traits });
+    const traitMetas = traits.map(function (id) { return HJ_TRAITS[id]; }).filter(Boolean);
+    const heroLine = traitMetas.length
+      ? (hero + ' — ' + effKit.lowRole + '. ' + traitMetas.map(function (t) { return t.label; }).join(' · ') + ' 테마의 주인공.')
+      : kit.heroLine.split('{hero}').join(hero);
+    const worldLine = traitMetas.length
+      ? (kit.worldLine + ' ' + traitMetas.map(function (t) { return t.worldSnippet || ''; }).filter(Boolean).join(' ')).trim()
+      : kit.worldLine;
     return {
       id: 'w' + ts.toString(36) + Math.floor(rng() * 46656).toString(36),
-      title: hjPick(kit.titles, rng),
+      title: hjBuildTitle(kit, traits, rng),
       premise: premise,
-      tags: tags,
+      tags: tagSet,
       primary: det.primary,
       mods: det.mods,
+      traits: traits,
       style: style,
       length: length,
       heroName: hero,
-      hero: kit.heroLine.split('{hero}').join(hero),
-      world: kit.worldLine,
+      hero: heroLine,
+      world: worldLine,
       seed: seed,
       mode: 'demo',
       createdAt: iso,
@@ -506,7 +1111,7 @@
   }
 
   function hjMakeContext(work, n) {
-    const kit = HJ_WORLDS[work.primary] || HJ_WORLDS.fantasy;
+    const kit = hjEffectiveKit(work);
     const hero = work.heroName || '주인공';
     const tagIds = (work.tags && work.tags.length) ? work.tags.slice() : [work.primary];
     if (tagIds.indexOf(work.primary) < 0) tagIds.unshift(work.primary);
@@ -700,16 +1305,42 @@
     return out;
   }
 
+  // 선택한 종족·직업·세계관 테마의 전용 문장을 회차 본문에 자연스럽게 끼워 넣는다.
+  function hjAddTraitLines(paras, ctx, work, n) {
+    const traits = hjTraitsOf(work);
+    if (!traits.length || !paras.length) return paras;
+    const out = paras.slice();
+    const picks = [];
+    // 테마가 하나면 두 군데, 여러 개면 테마마다 한 군데씩 (최대 4)
+    const queue = traits.slice(0, 4);
+    if (queue.length === 1) queue.push(queue[0]);
+    const fractions = [0.22, 0.58, 0.8, 0.93];
+    queue.forEach(function (tr, ti) {
+      if (!tr.lines || !tr.lines.length) return;
+      const offset = hjHash(String(work.seed || 0) + ':' + tr.id);
+      const idx = (offset + (n - 1) * 2 + ti) % tr.lines.length;
+      const line = hjFill(tr.lines[idx], ctx);
+      if (!line) return;
+      const at = Math.max(1, Math.min(out.length - 1, Math.round(out.length * fractions[ti])));
+      picks.push({ at: at, line: line });
+    });
+    // 뒤에서부터 끼워 넣어 인덱스가 밀리지 않게
+    picks.sort(function (a, b) { return b.at - a.at; });
+    picks.forEach(function (p) { out.splice(p.at, 0, p.line); });
+    return out;
+  }
+
   // 데모 모드 회차 생성 (순수 함수: DOM 접근 없음)
   function hjBuildChapter(work, n) {
-    const kit = HJ_WORLDS[work.primary] || HJ_WORLDS.fantasy;
+    const kit = hjEffectiveKit(work);
+    const traits = hjTraitsOf(work);
     const chCount = (work.chapters && work.chapters.length) || 0;
     const rng = hjRng(hjHash(String(work.seed || 0) + ':' + n + ':' + chCount));
     const ctx = hjMakeContext(work, n);
     let chTitle, blocks, summaryTpl;
 
     if (n === 1) {
-      chTitle = kit.chTitles[0];
+      chTitle = (traits[0] && traits[0].chTitle) ? traits[0].chTitle : kit.chTitles[0];
       blocks = HJ_CH1;
       summaryTpl = HJ_SUM[1];
     } else if (n === 2) {
@@ -736,7 +1367,8 @@
     }
 
     const limit = hjLengthLimit(work.length);
-    const paras = hjCompose(blocks, ctx, work, limit, rng);
+    const baseParas = hjCompose(blocks, ctx, work, limit, rng);
+    const paras = hjAddTraitLines(baseParas, ctx, work, n);
     return {
       n: n,
       title: chTitle,
@@ -760,9 +1392,11 @@
     proxyToken: '',
     rate: 1.0,               // TTS 기본 배속
     autoScroll: true,        // 읽는 문단 자동 스크롤
+    continuousPlay: true,    // 한 화가 끝나면 다음 화를 이어서 듣기
     theme: 'dark',           // dark | paper
     fontSize: 18,            // 리더 본문 글자 크기(px)
-    voiceURI: '',            // 선택한 한국어 음성
+    voiceURI: '',            // 선택한 한국어 음성(voiceURI 또는 name)
+    voiceName: '',           // 선택한 음성 이름(기기마다 URI가 달라질 때 대비)
     lastWorkId: ''
   };
 
@@ -776,6 +1410,7 @@
     selectedTags: new Set(),
     style: 'cider',
     length: 'normal',
+    chapterCount: 1,
     workId: null,
     chIdx: 0,
     paraIdx: 0,
@@ -800,9 +1435,12 @@
     state.settings.rate = Number(state.settings.rate) || 1.0;
     if (HJ_SPEEDS.indexOf(state.settings.rate) < 0) state.settings.rate = 1.0;
     state.settings.fontSize = Math.min(28, Math.max(14, Math.round(Number(state.settings.fontSize) || 18)));
+    state.settings.voiceURI = typeof state.settings.voiceURI === 'string' ? state.settings.voiceURI : '';
+    state.settings.voiceName = typeof state.settings.voiceName === 'string' ? state.settings.voiceName : '';
     if (state.settings.theme !== 'paper') state.settings.theme = 'dark';
     if (['demo', 'gemini', 'proxy'].indexOf(state.settings.mode) < 0) state.settings.mode = 'demo';
     state.settings.autoScroll = state.settings.autoScroll !== false;
+    state.settings.continuousPlay = state.settings.continuousPlay !== false;
   }
 
   let saveTimer = null;
@@ -837,8 +1475,8 @@
     'brand-btn', 'mode-badge', 'theme-toggle', 'main',
     'view-create', 'view-reader', 'view-library', 'view-settings',
     'create-form', 'tag-chips', 'btn-random-theme', 'premise-input', 'premise-count', 'example-cards',
-    'length-hint', 'length-seg', 'style-hint', 'style-seg', 'hero-input', 'btn-generate', 'create-mode-note',
-    'reader-empty', 'reader-article', 'reader-back', 'chapter-pill', 'font-dec', 'font-inc', 'reader-theme',
+    'length-hint', 'length-seg', 'style-hint', 'style-seg', 'count-hint', 'count-seg', 'hero-input', 'btn-generate', 'create-mode-note',
+    'reader-empty', 'reader-article', 'reader-back', 'btn-prev-chapter', 'chapter-select', 'btn-next-chapter-top', 'chapter-pill', 'font-dec', 'font-inc', 'reader-theme',
     'reader-tags', 'reader-title', 'reader-premise', 'reader-brief', 'brief-body',
     'ch-label', 'ch-title', 'story', 'end-label', 'btn-next-chapter', 'btn-export-txt', 'btn-go-library', 'end-note',
     'library-count', 'library-list', 'library-empty',
@@ -846,7 +1484,8 @@
     'proxy-fields', 'proxy-url', 'proxy-token', 'btn-test-connection', 'test-result',
     'setting-rate', 'setting-autoscroll', 'setting-theme-seg', 'data-info', 'btn-reset-all',
     'player', 'pp-fill', 'tts-prev', 'tts-play', 'tts-next', 'tts-stop', 'tts-para', 'tts-status',
-    'speed-row', 'voice-select', 'tabbar',
+    'speed-row', 'voice-select', 'tts-continuous', 'tabbar',
+    'btn-install',
     'gen-overlay', 'gen-title', 'gen-step', 'gen-tip',
     'modal', 'modal-title', 'modal-message', 'modal-detail', 'modal-actions',
     'toast'
@@ -1021,27 +1660,52 @@
 
   function renderTagChips() {
     E.tagChips.innerHTML = '';
+    // 카테고리(장르 · 직업 · 종족 · 세계관)별로 묶어 보기 쉽게
+    const groups = [];
+    const byName = {};
     HJ_TAGS.forEach(function (t) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tag-chip';
-      b.setAttribute('data-tag', t.id);
-      b.setAttribute('aria-pressed', ui.selectedTags.has(t.id) ? 'true' : 'false');
-      const em = document.createElement('span');
-      em.className = 'chip-emoji';
-      em.textContent = t.emoji;
-      em.setAttribute('aria-hidden', 'true');
-      const lb = document.createElement('span');
-      lb.textContent = t.label;
-      b.appendChild(em);
-      b.appendChild(lb);
-      b.addEventListener('click', function () {
-        if (ui.selectedTags.has(t.id)) ui.selectedTags.delete(t.id);
-        else ui.selectedTags.add(t.id);
-        b.setAttribute('aria-pressed', ui.selectedTags.has(t.id) ? 'true' : 'false');
-      });
-      E.tagChips.appendChild(b);
+      const g = t.group || '장르';
+      if (!byName[g]) { byName[g] = { name: g, items: [] }; groups.push(byName[g]); }
+      byName[g].items.push(t);
     });
+    const wrap = document.createElement('div');
+    wrap.className = 'tag-groups';
+    groups.forEach(function (g) {
+      const sec = document.createElement('div');
+      sec.className = 'tag-group';
+      const title = document.createElement('p');
+      title.className = 'tag-group-title';
+      title.textContent = g.name;
+      const grid = document.createElement('div');
+      grid.className = 'chip-grid';
+      grid.setAttribute('role', 'group');
+      grid.setAttribute('aria-label', g.name + ' 테마 선택');
+      g.items.forEach(function (t) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tag-chip';
+        b.setAttribute('data-tag', t.id);
+        b.setAttribute('aria-pressed', ui.selectedTags.has(t.id) ? 'true' : 'false');
+        const em = document.createElement('span');
+        em.className = 'chip-emoji';
+        em.textContent = t.emoji;
+        em.setAttribute('aria-hidden', 'true');
+        const lb = document.createElement('span');
+        lb.textContent = t.label;
+        b.appendChild(em);
+        b.appendChild(lb);
+        b.addEventListener('click', function () {
+          if (ui.selectedTags.has(t.id)) ui.selectedTags.delete(t.id);
+          else ui.selectedTags.add(t.id);
+          b.setAttribute('aria-pressed', ui.selectedTags.has(t.id) ? 'true' : 'false');
+        });
+        grid.appendChild(b);
+      });
+      sec.appendChild(title);
+      sec.appendChild(grid);
+      wrap.appendChild(sec);
+    });
+    E.tagChips.appendChild(wrap);
   }
 
   function syncTagChips() {
@@ -1083,6 +1747,21 @@
     const s = HJ_STYLES.find(function (x) { return x.id === ui.style; }) || HJ_STYLES[0];
     E.styleHint.textContent = s.hint;
   }
+  const HJ_CHAPTER_COUNTS = [1, 3, 5];
+  function updateCountHint() {
+    const n = ui.chapterCount || 1;
+    let hint = '1화만 빠르게';
+    if (n === 3) hint = '3화 연속 — 앞 화 요약을 이어서';
+    else if (n === 5) hint = '5화 연속 — 한 권으로 저장';
+    if (E.countHint) E.countHint.textContent = hint;
+  }
+  function generateBtnLabel() {
+    const n = ui.chapterCount || 1;
+    return '✨ ' + (n > 1 ? n + '화 ' : '1화 ') + '만들기';
+  }
+  function updateGenerateBtnLabel() {
+    if (E.btnGenerate && !ui.generating) E.btnGenerate.textContent = generateBtnLabel();
+  }
   function updatePremiseCount() {
     E.premiseCount.textContent = E.premiseInput.value.length + ' / 160';
   }
@@ -1109,7 +1788,7 @@
       tx.appendChild(ln);
       b.appendChild(em);
       b.appendChild(tx);
-      b.addEventListener('click', function () { applyPreset(ex, '예시를 채웠어요 — “✨ 1화 만들기”를 누르면 바로 시작!'); });
+      b.addEventListener('click', function () { applyPreset(ex, '예시를 채웠어요 — “' + generateBtnLabel() + '”를 누르면 바로 시작!'); });
       E.exampleCards.appendChild(b);
     });
   }
@@ -1154,8 +1833,16 @@
       markSeg(E.styleSeg, id);
       updateStyleHint();
     });
+    renderSeg(E.countSeg, HJ_CHAPTER_COUNTS.map(function (n) { return { id: String(n), label: n + '화' }; }), String(ui.chapterCount), function (id) {
+      ui.chapterCount = Number(id) || 1;
+      markSeg(E.countSeg, String(ui.chapterCount));
+      updateCountHint();
+      updateGenerateBtnLabel();
+    });
     updateLengthHint();
     updateStyleHint();
+    updateCountHint();
+    updateGenerateBtnLabel();
     renderExamples();
     E.premiseInput.addEventListener('input', updatePremiseCount);
     E.btnRandomTheme.addEventListener('click', pickRandomTheme);
@@ -1170,6 +1857,10 @@
   function afterNewWorkFormReset() {
     ui.selectedTags = new Set();
     syncTagChips();
+    ui.chapterCount = 1;
+    if (E.countSeg) markSeg(E.countSeg, '1');
+    updateCountHint();
+    updateGenerateBtnLabel();
     E.premiseInput.value = '';
     E.heroInput.value = '';
     updatePremiseCount();
@@ -1469,7 +2160,7 @@
     if (E.btnGenerate) {
       E.btnGenerate.disabled = !!busy;
       E.btnGenerate.classList.toggle('is-busy', !!busy);
-      E.btnGenerate.textContent = busy ? '🪶 쓰고 있어요…' : '✨ 1화 만들기';
+      E.btnGenerate.textContent = busy ? '🪶 쓰고 있어요…' : generateBtnLabel();
     }
     if (E.btnNextChapter) {
       E.btnNextChapter.disabled = !!busy;
@@ -1509,94 +2200,136 @@
     }
     const draft = hjBuildDraft({ tags: tags, premise: premise, style: ui.style, length: ui.length, heroName: heroName }, Date.now());
     draft.mode = state.settings.mode;
-    await runGeneration({ work: draft, n: 1, isNewWork: true });
+    await runGeneration({ work: draft, n: 1, isNewWork: true, count: ui.chapterCount || 1 });
+  }
+
+  // 생성 완료 후 화면 전환 (만들기/다음 화 공용)
+  function finishGenerationUi(work, isNewWork, lastN, mode, totalMade) {
+    hideGenOverlay();
+    ui.generating = false;
+    setGenerateBusy(false);
+    if (isNewWork) {
+      afterNewWorkFormReset();
+      openReader(work.id, 0);
+      switchTab('reader');
+      if (mode === 'demo') {
+        toast(totalMade > 1 ? totalMade + '화 완성! 내 서재에 한 권으로 저장했어요 ✨' : '1화 완성! 내 서재에 저장했어요 ✨');
+      } else {
+        toast(totalMade > 1 ? 'AI가 ' + totalMade + '화를 썼어요 ✨' : 'AI가 1화를 썼어요 ✨');
+      }
+    } else {
+      ui.chIdx = work.chapters.length - 1;
+      ui.paraIdx = 0;
+      renderReader(false);
+      stopTts(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      toast((mode === 'demo' ? '데모 모드로 제 ' : '제 ') + lastN + '화 완성! ✨');
+    }
+  }
+
+  // 데모 모드로 startN~total 화까지 채운다 (AI 실패 후 대체 쓸 때도 사용)
+  async function generateDemoChapters(work, startN, totalN, isNewWork, alreadyMade) {
+    let made = alreadyMade || 0;
+    let inLibrary = !isNewWork || made > 0;
+    const count = totalN - startN + 1;
+    for (let n = startN; n <= totalN; n++) {
+      showGenOverlay(
+        '데모 모드로 제 ' + n + '화를 쓰고 있어요…' + (count > 1 ? ' (' + (n - startN + 1) + ' / ' + count + ')' : ''),
+        stepsFor('demo', isNewWork && made === 0, n),
+        '데모 모드로 대신 쓰고 있어요.'
+      );
+      await sleep(520 + Math.random() * 240);
+      const ch = hjBuildChapter(work, n);
+      appendChapterToWork(work, n, ch, 'demo', isNewWork && made === 0);
+      made++;
+      if (!inLibrary) { state.works.unshift(work); inLibrary = true; }
+      state.settings.lastWorkId = work.id;
+      saveState();
+      await sleep(60);
+    }
+    return made;
   }
 
   async function runGeneration(params) {
     const work = params.work;
-    const n = params.n;
+    const startN = params.n;
     const isNewWork = !!params.isNewWork;
+    const count = Math.max(1, params.count || 1);
+    const total = startN + count - 1;
     if (ui.generating) return;
     ui.generating = true;
     setGenerateBusy(true);
     stopTts(true);
     const mode = state.settings.mode || 'demo';
-    showGenOverlay(isNewWork ? '1화를 쓰고 있어요…' : '제 ' + n + '화를 쓰고 있어요…', stepsFor(mode, isNewWork, n), isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]);
+    const firstTitle = count > 1
+      ? ('제 ' + startN + '화~' + total + '화를 쓰고 있어요…')
+      : (isNewWork ? '1화를 쓰고 있어요…' : '제 ' + startN + '화를 쓰고 있어요…');
+    showGenOverlay(firstTitle, stepsFor(mode, isNewWork, startN), isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]);
+    let generated = 0;
+    let inLibrary = !isNewWork;
     try {
-      const ch = await generateChapterFor(work, n, mode);
-      appendChapterToWork(work, n, ch, mode, isNewWork);
-      if (isNewWork) state.works.unshift(work);
-      state.settings.lastWorkId = work.id;
-      saveState();
-      hideGenOverlay();
-      ui.generating = false;
-      setGenerateBusy(false);
-      if (isNewWork) {
-        afterNewWorkFormReset();
-        openReader(work.id, 0);
-        switchTab('reader');
-        toast(mode === 'demo' ? '1화 완성! 내 서재에 저장했어요 ✨' : 'AI가 1화를 썼어요 ✨');
-      } else {
-        ui.chIdx = work.chapters.length - 1;
-        ui.paraIdx = 0;
-        renderReader(false);
-        stopTts(true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        toast('제 ' + n + '화 완성! ✨');
+      for (let n = startN; n <= total; n++) {
+        if (generated > 0) {
+          showGenOverlay(
+            '제 ' + n + '화를 쓰고 있어요…' + (count > 1 ? ' (' + (n - startN + 1) + ' / ' + count + ')' : ''),
+            stepsFor(mode, false, n),
+            isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]
+          );
+        }
+        const ch = await generateChapterFor(work, n, mode);
+        appendChapterToWork(work, n, ch, mode, isNewWork && n === startN);
+        generated++;
+        if (!inLibrary) { state.works.unshift(work); inLibrary = true; }
+        state.settings.lastWorkId = work.id;
+        saveState();
+        if (n < total) await sleep(60);
       }
+      finishGenerationUi(work, isNewWork, total, mode, generated);
     } catch (err) {
       hideGenOverlay();
       ui.generating = false;
       setGenerateBusy(false);
       console.warn('[한줄소설] 생성 실패', err);
-      await handleGenerationError(err, work, n, isNewWork, mode);
+      const failN = startN + generated;
+      await handleGenerationError(err, work, failN, isNewWork, mode, generated, count - generated);
     }
   }
 
-  async function handleGenerationError(err, work, n, isNewWork, mode) {
+  async function handleGenerationError(err, work, n, isNewWork, mode, generated, remaining) {
     const info = describeError(err);
+    const made = generated || 0;
+    const remain = Math.max(1, remaining || 1);
+    const hasPartial = made > 0;
     const choice = await showModal({
-      title: '소설을 쓰지 못했어요',
-      message: info.message,
+      title: hasPartial ? ('제 ' + n + '화에서 멈췄어요') : '소설을 쓰지 못했어요',
+      message: info.message + (hasPartial ? '\n이미 ' + made + '화까지는 내 서재에 저장했어요.' : ''),
       detail: info.detail,
       actions: [
         { label: '🔁 다시 시도', value: 'retry', kind: 'primary' },
         { label: '🎭 데모 모드로 대신 쓰기 (무료)', value: 'demo', kind: 'ghost' },
-        { label: isNewWork ? '✏️ 입력으로 돌아가기' : '닫기', value: 'cancel', kind: 'ghost' }
+        { label: hasPartial ? '📖 저장한 화 읽기' : (isNewWork ? '✏️ 입력으로 돌아가기' : '닫기'), value: 'cancel', kind: 'ghost' }
       ]
     });
     if (choice === 'retry') {
-      runGeneration({ work: work, n: n, isNewWork: isNewWork });
+      runGeneration({ work: work, n: n, isNewWork: isNewWork && !hasPartial, count: remain });
+      return;
+    }
+    if (choice === 'cancel') {
+      if (hasPartial) {
+        openReader(work.id, isNewWork ? 0 : (work.chapters.length - 1));
+        switchTab('reader');
+        window.scrollTo(0, 0);
+      }
       return;
     }
     if (choice !== 'demo') return;
     if (ui.generating) return;
     ui.generating = true;
     setGenerateBusy(true);
-    showGenOverlay(isNewWork ? '1화를 쓰고 있어요…' : '제 ' + n + '화를 쓰고 있어요…', stepsFor('demo', isNewWork, n), '데모 모드로 대신 쓰고 있어요.');
     try {
-      await sleep(700);
-      const ch = hjBuildChapter(work, n);
-      appendChapterToWork(work, n, ch, 'demo', isNewWork);
-      if (isNewWork) state.works.unshift(work);
-      state.settings.lastWorkId = work.id;
-      saveState();
-      hideGenOverlay();
-      ui.generating = false;
-      setGenerateBusy(false);
-      if (isNewWork) {
-        afterNewWorkFormReset();
-        openReader(work.id, 0);
-        switchTab('reader');
-        toast('데모 모드로 1화를 완성했어요 ✨');
-      } else {
-        ui.chIdx = work.chapters.length - 1;
-        ui.paraIdx = 0;
-        renderReader(false);
-        stopTts(true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        toast('데모 모드로 제 ' + n + '화를 완성했어요 ✨');
-      }
+      const total = n + remain - 1;
+      const madeAll = await generateDemoChapters(work, n, total, isNewWork, made);
+      finishGenerationUi(work, isNewWork, total, 'demo', madeAll);
     } catch (e2) {
       hideGenOverlay();
       ui.generating = false;
@@ -1702,11 +2435,23 @@
 
     E.chapterPill.textContent = '제 ' + ch.n + '화 · ' + (ui.chIdx + 1) + ' / ' + w.chapters.length;
 
+    // 회차 목록 드롭다운
+    if (E.chapterSelect) {
+      E.chapterSelect.innerHTML = '';
+      w.chapters.forEach(function (c, idx) {
+        const o = document.createElement('option');
+        o.value = String(idx);
+        o.textContent = '제' + c.n + '화 · ' + (c.title || '');
+        E.chapterSelect.appendChild(o);
+      });
+      E.chapterSelect.value = String(ui.chIdx);
+    }
+
     E.readerTags.innerHTML = '';
     const tagIds = (w.tags && w.tags.length) ? w.tags.slice() : [w.primary];
     if (w.primary && tagIds.indexOf(w.primary) < 0) tagIds.unshift(w.primary);
     tagIds.forEach(function (id) {
-      const k = HJ_WORLDS[id];
+      const k = hjTagInfo(id);
       if (!k) return;
       const s = document.createElement('span');
       s.className = 'mini-tag';
@@ -1750,6 +2495,11 @@
       ? '다음 화가 이미 있어요. 이어서 읽거나, 마지막 화에서 새 화를 쓸 수 있어요.'
       : '다음 화는 앞 화 ' + w.chapters.length + '편의 줄거리와 인물 설정을 이어서 씁니다.';
 
+    if (E.btnPrevChapter) E.btnPrevChapter.disabled = (ui.chIdx <= 0);
+    if (E.btnNextChapterTop) {
+      E.btnNextChapterTop.textContent = hasNext ? '다음 화 ⏭' : '➕ 다음 화 쓰기';
+    }
+
     E.readerBrief.open = false;
 
     ttsPrepare(ch);
@@ -1758,9 +2508,30 @@
     if (scrollTop) window.scrollTo(0, 0);
   }
 
+  // 리더에서 다른 회차로 이동 (재생 중이었으면 새 회차도 이어서 재생)
+  function switchReaderChapter(idx, keepPlaying) {
+    const w = currentWork();
+    if (!w || idx < 0 || idx >= w.chapters.length) return false;
+    const wasPlaying = (keepPlaying != null) ? !!keepPlaying : (tts.playing && !tts.paused);
+    stopTts();
+    openReader(w.id, idx);
+    window.scrollTo(0, 0);
+    if (wasPlaying) {
+      tts.playing = true;
+      tts.paused = false;
+      updatePlayer();
+      speakChunk(0, 0, 60);
+    }
+    return true;
+  }
+
   // ------------------------------------------------------------------
   // 12. 오디오북 (Web Speech API · speechSynthesis)
   // ------------------------------------------------------------------
+  // [확장 여지 — 향후 AI TTS] worker/gemini-proxy.js 에 TTS용 라우트(예: body.tts === true →
+  // Gemini TTS 모델 호출 후 오디오/URL 반환)를 추가하면, speakChunk() 대신 그 오디오를
+  // HTMLAudioElement로 재생하는 식으로 교체할 수 있습니다. 지금은 API 키 없이도 바로
+  // 체감할 수 있는 기기 내장 TTS의 음질(고품질 음성 자동 선택 + 문장 단위 호흡)을 개선합니다.
   const tts = {
     supported: (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'),
     paraChunks: [],
@@ -1770,37 +2541,69 @@
     chunkIdx: 0,
     playing: false,
     paused: false,
+    speaking: false,         // 현재 발화가 실제로 재생 중인지
+    pendingPos: null,        // 쉼 타이머 대기 중인 다음 [문단, 조각]
+    timer: null,             // 발화 예약 setTimeout id (항상 하나만 유지)
     token: 0,
     voices: [],
     voice: null
   };
 
-  // 문단을 문장 단위로 잘라 110자 안팎의 조각으로 나눈다 (긴 발화 끊김 방지 + 문단 진행 추적)
+  // 발화 예약 타이머 정리 — 일시정지/정지/배속 변경/문단 이동 시 반드시 호출
+  function clearTtsTimer() {
+    if (tts.timer) {
+      clearTimeout(tts.timer);
+      tts.timer = null;
+    }
+  }
+
+  // 문단을 '문장' 단위 조각으로 나눈다. 문장 사이에 짧은 쉼을 넣어 자연스럽게 읽기 위함.
+  // - 문장 끝(. ! ? …) 뒤에 닫는 따옴표/괄호가 붙은 경우도 그 문장에 포함
+  // - 대사(“…”) 뒤 서술이 이어져도 문장 경계로 나눠 호흡을 준다
+  // - 한 문장이 120자를 넘으면 쉼표·공백 위치에서 100자 안팎으로 나눈다
   function splitChunks(text) {
-    const str = String(text || '').trim();
+    const str = String(text || '').replace(/\s+/g, ' ').trim();
     if (!str) return [];
-    const sentences = str.match(/[^.!?…]+[.!?…]+[”’"'」』]*|[^.!?…]+$/g) || [str];
-    const chunks = [];
-    let cur = '';
-    sentences.forEach(function (s) {
-      s = s.trim();
-      if (!s) return;
-      if (cur && (cur.length + s.length + 1 > 110)) {
-        chunks.push(cur.trim());
-        cur = '';
-      }
-      cur += (cur ? ' ' : '') + s;
-    });
-    if (cur.trim()) chunks.push(cur.trim());
+    const raw = str.match(/[^.!?…]+[.!?…]+[”’"'」』)\]]*|[^.!?…]+$/g) || [str];
     const out = [];
-    chunks.forEach(function (c) {
-      if (c.length <= 140) { out.push(c); return; }
-      for (let i = 0; i < c.length; i += 120) out.push(c.slice(i, i + 120));
+    raw.forEach(function (part) {
+      const s = part.trim();
+      if (!s) return;
+      if (s.length <= 120) { out.push(s); return; }
+      let rest = s;
+      while (rest.length > 120) {
+        // 55~120자 구간에서 쉼표 → 세미콜론 → 공백 순으로 자연스러운 끊는 곳을 찾는다
+        const win = rest.slice(55, 121);
+        let cut = win.lastIndexOf(',');
+        if (cut < 0) cut = win.lastIndexOf(';');
+        if (cut < 0) cut = win.lastIndexOf(' ');
+        const idx = cut >= 0 ? (55 + cut + 1) : 100;
+        const piece = rest.slice(0, idx).trim();
+        if (piece) out.push(piece);
+        rest = rest.slice(idx).trim();
+      }
+      if (rest) out.push(rest);
     });
     return out;
   }
 
+  // 방금 읽은 조각 뒤의 자연스러운 쉼(ms) — 문장 부호에 따라 180~280ms
+  function pauseAfterChunk(text, isParaEnd) {
+    const s = String(text || '').trim();
+    if (!s) return 180;
+    if (isParaEnd) return 280;
+    if (/(…|\.\.\.)\s*[”’"'」』)\]]*$/.test(s)) return 280;
+    if (/[?!]\s*[”’"'」』)\]]*$/.test(s)) return 250;
+    if (/[”’"'」』)\]]$/.test(s) && /[.!?…]/.test(s)) return 260; // 대사(따옴표) 전환
+    if (/[.!?…]\s*[”’"'」』)\]]*$/.test(s)) return 210;
+    if (/[,;:]$/.test(s)) return 150; // 긴 문장을 쉼표에서 나눈 경우
+    return 120;                       // 긴 문장을 문장 중간에서 나눈 조각
+  }
+
   function ttsPrepare(ch) {
+    clearTtsTimer();
+    tts.pendingPos = null;
+    tts.speaking = false;
     if (tts.supported) {
       try { window.speechSynthesis.cancel(); } catch (err) {}
     }
@@ -1817,12 +2620,63 @@
     tts.paused = false;
   }
 
+  // 음성 품질 태그(UI 표시용)
+  function voiceQualityTag(v) {
+    if (!v) return '';
+    const hay = (String(v.name || '') + ' ' + String(v.voiceURI || '')).toLowerCase();
+    if (/premium/.test(hay)) return '프리미엄';
+    if (/enhanced/.test(hay)) return '향상됨';
+    if (/natural|neural|wavenet|studio/.test(hay)) return '고품질';
+    if (/google/.test(hay)) return '온라인';
+    if (/compact/.test(hay)) return '기본';
+    if (v.localService === false) return '온라인';
+    return '';
+  }
+
+  // 한국어 음성 품질 점수 — 고품질 키워드와 최신 iOS 음성일수록 높고,
+  // 구형 Yuna / Compact / 로컬 기본 음성은 낮게 잡는다.
+  function koreanVoiceScore(v) {
+    if (!v) return -9999;
+    const lang = String(v.lang || '').replace('_', '-').toLowerCase();
+    if (!/^ko($|-)/.test(lang)) return -9999;
+    const hay = (String(v.name || '') + ' ' + String(v.voiceURI || '')).toLowerCase();
+    let score = /^ko-kr$/.test(lang) ? 30 : 0;
+
+    // 고품질 키워드 최우선
+    if (/premium/.test(hay)) score += 160;
+    if (/enhanced/.test(hay)) score += 130;
+    if (/natural|neural/.test(hay)) score += 120;
+    if (/wavenet|studio/.test(hay)) score += 110;
+    if (/google/.test(hay) && /(한국|korean|ko-kr)/.test(hay)) score += 100; // Chrome "Google 한국의"
+    if (/online/.test(hay)) score += 25;
+
+    // Apple iOS의 상대적으로 자연스러운 한국어 음성 (Sora·Jian·Mina·Minji 등 신세대)
+    if (/\b(sora|jian|mina|minji)\b/.test(hay)) score += 75;
+    if (/yuna/.test(hay)) score += 15; // 구형 Yuna는 기본점, Enhanced/Premium이면 위 가산으로 올라감
+    if (/\b(suhyun|hyeri|seoyeon|jimin|gookmin|kyuri|jiyeon|seulgi)\b/.test(hay)) score += 35; // 삼성·기타 한국어 음성
+
+    // 저품질 음성 감점
+    if (/compact/.test(hay)) score -= 90;
+    if (/espeak|pico|mbrola|festival/.test(hay)) score -= 200;
+
+    // 온라인·고품질 다운로드 음성 가산, 로컬 기본 음성은 약한 감점
+    if (v.localService === false) score += 20;
+    else if (/premium|enhanced|natural|neural|wavenet|studio|sora|jian|mina|minji/.test(hay)) score += 15;
+    else score -= 15;
+
+    if (v['default']) score += 5;
+    return score;
+  }
+
+  function sortKoreanVoices(a, b) {
+    const diff = koreanVoiceScore(b) - koreanVoiceScore(a);
+    if (diff !== 0) return diff;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  }
+
   function pickAutoVoice() {
-    if (!tts.voices.length) return null;
-    const koKR = tts.voices.filter(function (v) { return /^ko[-_]KR$/i.test(String(v.lang || '')); });
-    const pool = koKR.length ? koKR : tts.voices;
-    const local = pool.find(function (v) { return v.localService; });
-    return local || pool[0];
+    // tts.voices는 점수 내림차순으로 정렬되어 있으므로 첫 번째가 최고 품질
+    return tts.voices.length ? tts.voices[0] : null;
   }
 
   function refreshVoices() {
@@ -1832,24 +2686,34 @@
     }
     let all = [];
     try { all = window.speechSynthesis.getVoices() || []; } catch (err) { all = []; }
-    tts.voices = all.filter(function (v) { return /^ko([-_]|$)/i.test(String(v.lang || '')); });
+    tts.voices = all.filter(function (v) { return /^ko([-_]|$)/i.test(String(v.lang || '')); }).sort(sortKoreanVoices);
     if (!E.voiceSelect) return;
     E.voiceSelect.innerHTML = '';
+    const top = tts.voices[0] || null;
+    const topTag = voiceQualityTag(top);
     const autoOpt = document.createElement('option');
     autoOpt.value = '';
-    autoOpt.textContent = '자동 (한국어 음성)';
+    autoOpt.textContent = top
+      ? ('자동 추천 · ' + top.name + (topTag ? ' (' + topTag + ')' : ''))
+      : '자동 (한국어 음성)';
     E.voiceSelect.appendChild(autoOpt);
-    tts.voices.forEach(function (v) {
+    tts.voices.forEach(function (v, idx) {
       const o = document.createElement('option');
       o.value = v.voiceURI || v.name;
-      o.textContent = v.name + ' (' + v.lang + ')';
+      const tag = voiceQualityTag(v);
+      o.textContent = (idx === 0 ? '⭐ ' : '') + v.name + ' (' + v.lang + ')' + (tag ? ' · ' + tag : '');
       E.voiceSelect.appendChild(o);
     });
     const saved = state.settings.voiceURI || '';
-    const savedVoice = saved ? tts.voices.find(function (v) { return (v.voiceURI || v.name) === saved; }) : null;
-    E.voiceSelect.value = savedVoice ? saved : '';
-    tts.voice = savedVoice || pickAutoVoice();
-    E.voiceSelect.hidden = tts.voices.length < 2;
+    const savedName = state.settings.voiceName || '';
+    const savedVoice = (saved || savedName)
+      ? tts.voices.find(function (v) {
+          return (saved && (v.voiceURI || v.name) === saved) || (savedName && v.name === savedName);
+        })
+      : null;
+    E.voiceSelect.value = savedVoice ? (savedVoice.voiceURI || savedVoice.name) : '';
+    tts.voice = savedVoice || top;
+    E.voiceSelect.hidden = tts.voices.length < 1;
   }
 
   function ensureVoicesLoaded() {
@@ -1924,22 +2788,45 @@
     tts.playing = false;
     tts.paused = false;
     tts.chunkIdx = 0;
+    clearTtsTimer();
+    tts.pendingPos = null;
+    tts.speaking = false;
     if (tts.supported) { try { window.speechSynthesis.cancel(); } catch (err) {} }
     clearParaHighlight();
-    updatePlayer();
+
+    const w = currentWork();
     const ch = currentChapter();
+    // 다음 화 이어 듣기(기본 ON): 다음 화가 이미 있으면 자동으로 넘어가 계속 읽는다
+    if (state.settings.continuousPlay !== false && w && ui.chIdx < w.chapters.length - 1) {
+      ui.chIdx += 1;
+      ui.paraIdx = 0;
+      state.settings.lastWorkId = w.id;
+      saveState();
+      renderReader(true);
+      window.scrollTo(0, 0);
+      const nextCh = currentChapter();
+      tts.playing = true;
+      tts.paused = false;
+      updatePlayer();
+      speakChunk(0, 0, 100);
+      toast('제 ' + (nextCh ? nextCh.n : '') + '화로 이어서 읽어요 ▶');
+      return;
+    }
+    updatePlayer();
     E.ttsStatus.textContent = '제 ' + (ch ? ch.n : '') + '화를 다 읽었어요 🎉 다음 화를 이어 볼까요?';
     if (state.settings.autoScroll && E.btnNextChapter && E.btnNextChapter.scrollIntoView) {
       try { E.btnNextChapter.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
     }
   }
 
-  function speakChunk(pIdx, cIdx) {
+  // 문장(조각) 하나를 예약 발화한다. delay가 있으면 그만큼 쉰 뒤 읽는다(문장 사이 호흡).
+  function speakChunk(pIdx, cIdx, delay) {
     if (!tts.supported) return;
+    clearTtsTimer();
     if (pIdx >= tts.paraChunks.length) { finishReading(); return; }
     const chunks = tts.paraChunks[pIdx] || [];
-    if (!chunks.length) { speakChunk(pIdx + 1, 0); return; }
-    if (cIdx >= chunks.length) { speakChunk(pIdx + 1, 0); return; }
+    if (!chunks.length) { speakChunk(pIdx + 1, 0, 0); return; }
+    if (cIdx >= chunks.length) { speakChunk(pIdx + 1, 0, 0); return; }
 
     tts.paraIdx = pIdx;
     tts.chunkIdx = cIdx;
@@ -1947,41 +2834,70 @@
     updatePlayer();
 
     const myToken = ++tts.token;
+    tts.speaking = false;
     try { window.speechSynthesis.cancel(); } catch (err) {}
 
     const u = new SpeechSynthesisUtterance(chunks[cIdx]);
     u.lang = 'ko-KR';
-    u.rate = Number(state.settings.rate) || 1.0;
-    u.pitch = 1;
+    const baseRate = Number(state.settings.rate) || 1.0;
+    // 1.0x는 살짝 차분하게(0.97), 그 밖의 배속은 사용자가 고른 값 그대로
+    u.rate = Math.abs(baseRate - 1.0) < 0.001 ? 0.97 : Math.max(0.5, Math.min(2.0, baseRate));
+    u.pitch = 0.98;  // 살짝 낮춰 기계적인 날카로움을 줄임
     u.volume = 1;
     if (tts.voice) { try { u.voice = tts.voice; } catch (err) {} }
 
+    u.onstart = function () {
+      if (myToken !== tts.token) return;
+      tts.speaking = true;
+    };
     u.onend = function () {
-      if (myToken !== tts.token || !tts.playing || tts.paused) return;
+      if (myToken !== tts.token) return;
+      tts.speaking = false;
+      if (!tts.playing) return;
+      if (tts.paused) {
+        // 일시정지 중 발화가 끝나 버린 경우: 이어서 읽을 위치를 기억해 둔다
+        const n = nextChunkPos(pIdx, cIdx);
+        if (n) tts.pendingPos = n; else finishReading();
+        return;
+      }
       const nxt = nextChunkPos(pIdx, cIdx);
       if (!nxt) { finishReading(); return; }
-      speakChunk(nxt[0], nxt[1]);
+      const nextText = ((tts.paraChunks[nxt[0]] || [])[nxt[1]]) || '';
+      let gap = pauseAfterChunk(chunks[cIdx], nxt[0] !== pIdx);
+      // 대사(따옴표) 전환 느낌: 대사에서 나오거나 대사로 들어갈 때는 조금 더 쉰다
+      if (/^[“"'‘「『]/.test(nextText) || /[”"'’」』]$/.test(chunks[cIdx])) gap = Math.max(gap, 250);
+      speakChunk(nxt[0], nxt[1], gap);
     };
     u.onerror = function (ev) {
       if (myToken !== tts.token) return;
+      tts.speaking = false;
       const code = (ev && ev.error) ? ev.error : '';
       if (code === 'interrupted' || code === 'canceled') return;
       tts.playing = false;
       tts.paused = false;
+      clearTtsTimer();
+      tts.pendingPos = null;
       updatePlayer();
       toast('음성 재생에 문제가 생겼어요' + (code ? ' (' + code + ')' : ''));
     };
 
-    setTimeout(function () {
+    // 예약: 첫 발화는 40ms(취소 직후 안정화), 문장 사이는 gap만큼 쉼
+    const wait = (delay && delay > 0) ? delay : 40;
+    tts.pendingPos = [pIdx, cIdx];
+    tts.timer = setTimeout(function () {
+      tts.timer = null;
       if (myToken !== tts.token || !tts.playing || tts.paused) return;
+      tts.pendingPos = null;
       try {
+        tts.speaking = true;
         window.speechSynthesis.speak(u);
       } catch (err) {
+        tts.speaking = false;
         tts.playing = false;
         updatePlayer();
         toast('음성 재생을 시작하지 못했어요.');
       }
-    }, 40);
+    }, wait);
   }
 
   function startFromPara(i) {
@@ -1997,7 +2913,7 @@
     ensureVoicesLoaded();
     tts.playing = true;
     tts.paused = false;
-    speakChunk(idx, 0);
+    speakChunk(idx, 0, 0);
   }
 
   function togglePlay() {
@@ -2007,15 +2923,32 @@
     }
     ensureVoicesLoaded();
     if (tts.playing && !tts.paused) {
-      try { window.speechSynthesis.pause(); } catch (err) {}
+      // 일시정지: 발화 중이면 speechSynthesis.pause, 문장 사이 쉼 타이머 중이면 타이머만 멈춘다
       tts.paused = true;
+      if (tts.speaking) {
+        try { window.speechSynthesis.pause(); } catch (err) {}
+      } else if (tts.timer) {
+        clearTtsTimer();
+        tts.token++;
+      }
       updatePlayer();
       return;
     }
     if (tts.playing && tts.paused) {
-      try { window.speechSynthesis.resume(); } catch (err) {}
+      // 이어 읽기
       tts.paused = false;
-      updatePlayer();
+      if (tts.speaking) {
+        try { window.speechSynthesis.resume(); } catch (err) {}
+        updatePlayer();
+      } else if (tts.pendingPos) {
+        const pos = tts.pendingPos;
+        tts.pendingPos = null;
+        updatePlayer();
+        speakChunk(pos[0], pos[1], 0);
+      } else {
+        updatePlayer();
+        speakChunk(tts.paraIdx, tts.chunkIdx || 0, 0);
+      }
       return;
     }
     const total = tts.paraChunks.length;
@@ -2025,7 +2958,7 @@
     if (p >= total) p = 0;
     tts.playing = true;
     tts.paused = false;
-    speakChunk(p, tts.chunkIdx || 0);
+    speakChunk(p, tts.chunkIdx || 0, 0);
   }
 
   function stopTts() {
@@ -2033,6 +2966,9 @@
     tts.playing = false;
     tts.paused = false;
     tts.chunkIdx = 0;
+    clearTtsTimer();
+    tts.pendingPos = null;
+    tts.speaking = false;
     if (tts.supported) {
       try { window.speechSynthesis.cancel(); } catch (err) {}
     }
@@ -2046,13 +2982,16 @@
     const cur = Math.max(0, Math.min(tts.paraIdx, total - 1));
     const target = Math.max(0, Math.min(cur + delta, total - 1));
     if (tts.playing && !tts.paused) {
-      speakChunk(target, 0);
+      speakChunk(target, 0, 0);
       return;
     }
     if (tts.playing && tts.paused) {
       tts.token++;
       tts.playing = false;
       tts.paused = false;
+      clearTtsTimer();
+      tts.pendingPos = null;
+      tts.speaking = false;
       if (tts.supported) { try { window.speechSynthesis.cancel(); } catch (err) {} }
     }
     tts.paraIdx = target;
@@ -2066,10 +3005,11 @@
     state.settings.rate = (HJ_SPEEDS.indexOf(r) >= 0) ? r : 1.0;
     if (E.settingRate) E.settingRate.value = String(state.settings.rate);
     saveState();
-    const wasSpeaking = tts.playing && !tts.paused;
+    const wasActive = tts.playing && !tts.paused;
     updatePlayer();
-    if (wasSpeaking && tts.supported) {
-      speakChunk(tts.paraIdx, tts.chunkIdx);
+    if (wasActive && tts.supported) {
+      if (tts.speaking) speakChunk(tts.paraIdx, tts.chunkIdx, 0);
+      else if (tts.pendingPos) speakChunk(tts.pendingPos[0], tts.pendingPos[1], 0);
     }
   }
 
@@ -2100,6 +3040,32 @@
     E.ttsPrev.addEventListener('click', function () { movePara(-1); });
     E.ttsNext.addEventListener('click', function () { movePara(1); });
     E.btnNextChapter.addEventListener('click', handleNextChapter);
+    if (E.btnPrevChapter) {
+      E.btnPrevChapter.addEventListener('click', function () {
+        if (ui.chIdx > 0) switchReaderChapter(ui.chIdx - 1);
+      });
+    }
+    if (E.btnNextChapterTop) {
+      E.btnNextChapterTop.addEventListener('click', function () {
+        const w = currentWork();
+        if (!w) return;
+        if (ui.chIdx < w.chapters.length - 1) switchReaderChapter(ui.chIdx + 1);
+        else handleNextChapter();
+      });
+    }
+    if (E.chapterSelect) {
+      E.chapterSelect.addEventListener('change', function () {
+        switchReaderChapter(Number(E.chapterSelect.value) || 0);
+      });
+    }
+    if (E.ttsContinuous) {
+      E.ttsContinuous.checked = state.settings.continuousPlay !== false;
+      E.ttsContinuous.addEventListener('change', function () {
+        state.settings.continuousPlay = !!E.ttsContinuous.checked;
+        saveState();
+        toast(E.ttsContinuous.checked ? '한 화가 끝나면 다음 화를 이어서 읽어요 ▶' : '이 화까지만 읽어요');
+      });
+    }
     E.btnExportTxt.addEventListener('click', function () {
       const w = currentWork();
       if (w) exportWork(w);
@@ -2107,12 +3073,17 @@
     E.btnGoLibrary.addEventListener('click', function () { switchTab('library'); });
     E.voiceSelect.addEventListener('change', function () {
       const uri = E.voiceSelect.value;
+      const picked = uri
+        ? tts.voices.find(function (v) { return (v.voiceURI || v.name) === uri; }) || null
+        : null;
       state.settings.voiceURI = uri;
+      state.settings.voiceName = picked ? picked.name : '';
       saveState();
-      tts.voice = uri
-        ? (tts.voices.find(function (v) { return (v.voiceURI || v.name) === uri; }) || pickAutoVoice())
-        : pickAutoVoice();
-      if (tts.playing && !tts.paused) speakChunk(tts.paraIdx, tts.chunkIdx);
+      tts.voice = picked || pickAutoVoice();
+      if (tts.playing && !tts.paused) {
+        if (tts.speaking) speakChunk(tts.paraIdx, tts.chunkIdx, 0);
+        else if (tts.pendingPos) speakChunk(tts.pendingPos[0], tts.pendingPos[1], 0);
+      }
     });
 
     if (tts.supported) {
@@ -2127,6 +3098,7 @@
       setTimeout(refreshVoices, 600);
       setTimeout(refreshVoices, 1600);
       window.addEventListener('pagehide', function () {
+        clearTtsTimer();
         try { window.speechSynthesis.cancel(); } catch (err) {}
       });
     } else {
@@ -2199,7 +3171,7 @@
     const tagIds = (w.tags && w.tags.length) ? w.tags.slice() : [w.primary];
     if (w.primary && tagIds.indexOf(w.primary) < 0) tagIds.unshift(w.primary);
     tagIds.forEach(function (id) {
-      const k = HJ_WORLDS[id];
+      const k = hjTagInfo(id);
       if (!k) return;
       const t = document.createElement('span');
       t.className = 'mini-tag';
@@ -2405,6 +3377,7 @@
     E.proxyToken.value = state.settings.proxyToken || '';
     E.settingRate.value = String(Number(state.settings.rate));
     E.settingAutoscroll.checked = state.settings.autoScroll !== false;
+    if (E.ttsContinuous) E.ttsContinuous.checked = state.settings.continuousPlay !== false;
     applyTheme();
     let bytes = 0;
     try { bytes = new Blob([JSON.stringify({ works: state.works, settings: state.settings })]).size; }
@@ -2521,13 +3494,123 @@
   }
 
   // ------------------------------------------------------------------
-  // 15. 초기화
+  // 15. iOS Safari 확대·축소 차단 + 홈 화면 설치 + 초기화
   // ------------------------------------------------------------------
+  // viewport meta(user-scalable=no) + CSS(touch-action, 입력 16px)와 함께 이중으로 막는다.
+  // (iOS 사파리는 viewport만으로는 핀치/더블탭 확대를 무시하는 경우가 있음)
+  function initZoomGuards() {
+    // iOS Safari 전용 핀치 제스처 이벤트 차단
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evName) {
+      document.addEventListener(evName, function (ev) {
+        if (ev.cancelable) ev.preventDefault();
+      }, { passive: false });
+    });
+
+    // 두 손가락 터치 이동(핀치 줌) 차단
+    document.addEventListener('touchmove', function (ev) {
+      if (ev.touches && ev.touches.length > 1 && ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+
+    // 더블탭 확대 방지: 같은 자리를 300ms 안에 두 번 탭했을 때만 막고,
+    // 버튼·링크·입력·문단(role=button) 등 정상 클릭은 그대로 통과시킨다.
+    var lastEnd = 0;
+    var lastX = 0;
+    var lastY = 0;
+    var INTERACTIVE_SEL = 'button, a, input, textarea, select, label, summary, [role="button"], [contenteditable="true"]';
+    document.addEventListener('touchend', function (ev) {
+      var now = Date.now();
+      var t = (ev.changedTouches && ev.changedTouches[0]) || null;
+      var x = t ? t.clientX : 0;
+      var y = t ? t.clientY : 0;
+      var interactive = ev.target && ev.target.closest ? ev.target.closest(INTERACTIVE_SEL) : null;
+      var isDoubleTap = (now - lastEnd <= 300) && Math.abs(x - lastX) < 30 && Math.abs(y - lastY) < 30;
+      if (isDoubleTap && !interactive && ev.cancelable) ev.preventDefault();
+      lastEnd = now;
+      lastX = x;
+      lastY = y;
+    }, { passive: false });
+  }
+
+  // ------------------------------------------------------------------
+  // 15-b. 홈 화면에 추가 — Android/Chrome 네이티브 프롬프트 · iOS 안내 모달
+  // ------------------------------------------------------------------
+  let deferredInstallPrompt = null;
+
+  function isStandaloneMode() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    } catch (err) { /* 무시 */ }
+    return window.navigator.standalone === true;
+  }
+
+  function isIOSDevice() {
+    const ua = String(window.navigator.userAgent || '');
+    if (/iphone|ipad|ipod/i.test(ua)) return true;
+    return /Mac/.test(String(window.navigator.platform || '')) && window.navigator.maxTouchPoints > 1;
+  }
+
+  function updateInstallButton() {
+    if (!E.btnInstall) return;
+    E.btnInstall.hidden = isStandaloneMode();
+  }
+
+  function showInstallGuide() {
+    const message = isIOSDevice()
+      ? '1. 하단 공유 버튼(⬆️) 탭\n2. “홈 화면에 추가” 선택\n3. 우측 상단 “추가” 탭'
+      : '브라우저 메뉴(⋮) → “홈 화면에 추가” 또는 “앱 설치”를 탭하세요.\n(크롬·엣지·삼성 인터넷에서 지원)';
+    return showModal({
+      title: '📲 홈 화면에 추가하기',
+      message: message,
+      detail: '한줄소설을 앱처럼 전체 화면으로 열 수 있어요.',
+      actions: [{ label: '알겠어요', value: 'ok', kind: 'primary' }]
+    });
+  }
+
+  function initInstallPrompt() {
+    updateInstallButton();
+    window.addEventListener('beforeinstallprompt', function (ev) {
+      // 기본 미니 배너 대신 헤더의 “📲 홈 화면” 버튼으로 바로 띄운다
+      ev.preventDefault();
+      deferredInstallPrompt = ev;
+      updateInstallButton();
+    });
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      updateInstallButton();
+      toast('홈 화면에 추가했어요 📲');
+    });
+    if (E.btnInstall) {
+      E.btnInstall.addEventListener('click', function () {
+        if (deferredInstallPrompt) {
+          const promptEvent = deferredInstallPrompt;
+          deferredInstallPrompt = null;
+          try {
+            promptEvent.prompt();
+            const choice = promptEvent.userChoice;
+            if (choice && typeof choice.then === 'function') {
+              choice.then(function (res) {
+                if (res && res.outcome === 'accepted') toast('홈 화면에 추가하는 중… 📲');
+                else toast('설치를 취소했어요. 언제든 다시 눌러 주세요.');
+                updateInstallButton();
+              }).catch(function () { updateInstallButton(); });
+            }
+          } catch (err) {
+            showInstallGuide();
+          }
+          return;
+        }
+        showInstallGuide();
+      });
+    }
+  }
+
   function init() {
+    initZoomGuards();
     grabEls(DOM_IDS);
     loadState();
     applyTheme();
     applyFontSize();
+    initInstallPrompt();
 
     initCreateView();
     initReaderView();

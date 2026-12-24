@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>한줄소설 — 한 줄이면, 이야기가 된다</title>
   <meta name="description" content="테마 한 줄만 던지면 소설을 자동으로 써 주고 읽어 주는 무료 앱. 데모 모드로 바로 시작하고, Gemini 무료 API를 연결하면 진짜 AI가 집필합니다.">
   <meta name="theme-color" content="#15130f">
@@ -34,6 +34,7 @@
       </button>
       <div class="header-actions">
         <span id="mode-badge" class="mode-badge" title="현재 소설 생성 방식">🎭 데모</span>
+        <button id="btn-install" class="install-btn" type="button" aria-label="홈 화면에 추가" title="홈 화면에 추가" hidden>📲 홈 화면</button>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="다크 서재 / 종이책 모드 전환" title="다크 서재 / 종이책 모드 전환">🌙</button>
       </div>
     </header>
@@ -44,7 +45,7 @@
         <div class="hero-card">
           <p class="eyebrow">✨ 한 줄만 던져 보세요</p>
           <h1 class="hero-title">테마 한 줄이면,<br><em>소설이 시작됩니다.</em></h1>
-          <p class="hero-desc">장르를 고르고 떠오르는 한 줄을 적으면 1화를 써 줍니다. 마음에 들면 다음 화를 이어 쓰고, 오디오북처럼 귀로도 들을 수 있어요.</p>
+          <p class="hero-desc">장르·종족·직업을 고르고 떠오르는 한 줄을 적으면 1~5화를 써 줍니다. 마음에 들면 다음 화를 이어 쓰고, 오디오북처럼 귀로도 이어서 들을 수 있어요.</p>
         </div>
 
         <form id="create-form" novalidate autocomplete="off">
@@ -90,6 +91,13 @@
               </div>
               <div id="style-seg" class="seg" role="group" aria-label="문체 선택"></div>
             </div>
+            <div class="seg-block">
+              <div class="seg-label-row">
+                <span class="seg-label">생성 회차 수</span>
+                <span id="count-hint" class="seg-hint">1화만 빠르게</span>
+              </div>
+              <div id="count-seg" class="seg" role="group" aria-label="생성 회차 수 선택"></div>
+            </div>
           </div>
 
           <div class="panel">
@@ -124,6 +132,11 @@
               <button id="font-inc" class="tool-btn" type="button" aria-label="글자 크게" title="글자 크게">A+</button>
               <button id="reader-theme" class="tool-btn" type="button" aria-label="다크 서재 / 종이책 전환" title="다크 서재 / 종이책 전환">🌙</button>
             </div>
+          </div>
+          <div class="chapter-nav">
+            <button id="btn-prev-chapter" class="ghost-btn small chapter-nav-btn" type="button">⏮ 이전 화</button>
+            <select id="chapter-select" class="select chapter-select" aria-label="회차 선택"></select>
+            <button id="btn-next-chapter-top" class="ghost-btn small chapter-nav-btn" type="button">다음 화 ⏭</button>
           </div>
 
           <header class="book-head">
@@ -267,6 +280,7 @@
               <button type="button" class="seg-btn" data-theme-opt="paper">📖 종이</button>
             </div>
           </div>
+          <p id="tts-tip" class="field-help tts-tip">🎧 아이폰: 설정 → 손쉬운 사용 → 콘텐츠 말하기 → 음성 → 한국어에서 '향상된(Enhanced)/프리미엄' 음성을 받으면 훨씬 자연스러워져요</p>
         </div>
 
         <div class="panel">
@@ -307,7 +321,11 @@
           </div>
           <div class="player-options">
             <div id="speed-row" class="speed-row" role="group" aria-label="재생 속도"></div>
-            <select id="voice-select" class="voice-select" aria-label="한국어 목소리" hidden></select>
+            <select id="voice-select" class="voice-select" aria-label="한국어 목소리 선택" title="한국어 목소리 선택" hidden></select>
+            <label class="cont-toggle" title="이 화가 끝나면 다음 화를 자동으로 이어서 읽어요">
+              <input id="tts-continuous" type="checkbox" checked aria-label="다음 화 이어 듣기">
+              <span>다음 화 이어 듣기</span>
+            </label>
           </div>
         </div>
       </div>

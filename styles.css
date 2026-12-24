@@ -80,6 +80,9 @@ html, body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -93,6 +96,15 @@ button, input, textarea, select {
   font-family: inherit;
   font-size: inherit;
   color: inherit;
+}
+
+/* iOS 사파리: 탭·더블탭 확대 방지 + 입력 요소 글자 크기 16px 미만 시 자동 확대 방지 */
+button, a, input, textarea, select, label, summary, [role="button"] {
+  touch-action: manipulation;
+}
+
+input, textarea, select {
+  font-size: 16px;
 }
 
 button { cursor: pointer; }
@@ -190,6 +202,19 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
 
 .header-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 
+.install-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.install-btn:active { transform: scale(0.95); }
+
 .mode-badge {
   font-size: 11px;
   font-weight: 700;
@@ -226,7 +251,7 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
 .view.is-active { display: block; animation: fadeUp 0.26s ease both; }
 
 #view-reader.is-active {
-  padding-bottom: calc(126px + var(--tabbar-h) + var(--safe-b) + 34px);
+  padding-bottom: calc(168px + var(--tabbar-h) + var(--safe-b) + 34px);
 }
 
 @keyframes fadeUp {
@@ -379,6 +404,25 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
   gap: 7px;
 }
 
+.tag-groups { display: flex; flex-direction: column; gap: 12px; }
+.tag-group + .tag-group { padding-top: 10px; border-top: 1px dashed var(--border); }
+.tag-group-title {
+  margin: 0 0 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tag-group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
 .tag-chip {
   display: inline-flex;
   align-items: center;
@@ -415,7 +459,7 @@ textarea {
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   resize: vertical;
   outline: none;
@@ -529,7 +573,7 @@ input[type="text"], input[type="password"], input[type="url"], select.select {
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  font-size: 14.5px;
+  font-size: 16px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -627,6 +671,29 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   white-space: nowrap;
 }
 .reader-tools { margin-left: auto; display: flex; gap: 5px; }
+.chapter-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.chapter-nav-btn {
+  flex: 0 0 auto;
+  padding: 8px 9px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.chapter-nav-btn:disabled { opacity: 0.4; }
+.chapter-select {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 38px;
+  padding: 0 26px 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
 .tool-btn {
   min-width: 34px;
   height: 34px;
@@ -874,15 +941,35 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   color: var(--accent-ink);
 }
 .voice-select {
+  appearance: auto;
+  -webkit-appearance: menulist;
   flex: 1 1 100%;
   width: 100%;
-  height: 30px;
-  padding: 0 8px;
+  height: 36px;
+  padding: 0 10px;
   border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-2);
+  font-size: 16px;
+}
+.cont-toggle {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 0;
   font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.cont-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
 }
 
 /* ---------- Tab bar ---------- */
@@ -1184,6 +1271,17 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   color: var(--muted);
 }
 
+.tts-tip {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 /* ---------- Overlays ---------- */
 .overlay {
   position: fixed;
@@ -1337,6 +1435,7 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
 @media (max-width: 380px) {
   .hero-title { font-size: 24px; }
   .brand-sub { display: none; }
+  .install-btn { padding: 6px 7px; font-size: 11px; }
   .seg-btn { font-size: 12px; }
   .chapter-end-row { flex-direction: column; }
   .lib-actions .ghost-btn { font-size: 12px; }
