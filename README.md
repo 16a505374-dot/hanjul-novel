@@ -54,7 +54,7 @@ API 키를 앱에 넣지 않고 Worker 비밀값에 숨기고 싶을 때 씁니�
    - `ALLOWED_ORIGIN` = `https://16a505374-dot.github.io` (선택 — CORS 허용 출처, 기본 `*`)
 4. Worker 주소(`https://이름.계정.workers.dev`)를 앱 **설정 → 프록시 서버 URL**에 붙여넣고 *(ACCESS_TOKEN을 넣었다면 접근 토큰에도 같은 값)* **연결 테스트**
 
-Worker는 `POST /`(또는 `/generate`) `{ prompt, maxTokens, temperature, json }` → `{ text, finishReason }` 형태로 응답하고(v1.6부터 `maxTokens` 상한 32768, 기본 16384 — 모델이 400으로 거부하면 16384→8192로 자동 폴백), `GET /health`로 배포 버전(`{ ok, version }`)을 확인할 수 있습니다.
+Worker는 `POST /`(또는 `/generate`) `{ prompt, maxTokens, temperature, json, jobId? }` → `{ text, finishReason }` 형태로 응답하고(v1.6부터 `maxTokens` 상한 32768, 기본 16384 — 모델이 400으로 거부하면 16384→8192로 자동 폴백), `GET /health`로 배포 버전(`{ ok, version }`)을 확인할 수 있습니다. v1.7부터 `jobId`(본문 또는 `X-Hanjul-Job` 헤더)를 보내면 완성본을 Cache API에 10분간 보관해, 같은 `jobId`로 다시 요청하면 Gemini를 재호출하지 않고 즉시 돌려줍니다(`X-Hanjul-Cache: HIT`, 본문 `cached: true`).
 `POST /tts` `{ text, format: 'json' | 'binary' }` → `{ audio(base64), mimeType }` 또는 오디오 바이너리로 AI 오디오북(성우급 TTS)을 돌려줍니다.
 - `OPENAI_API_KEY`가 있으면 OpenAI `gpt-4o-mini-tts`(mp3)를 우선 사용, 없으면 `GEMINI_API_KEY`로 Gemini TTS(`gemini-2.5-flash-preview-tts`, WAV 변환)를 사용합니다. `AQ.…` 키는 Interactions API TTS(`gemini-3.8-flash-lite-tts`, WAV)를 사용합니다.
 - `POST /image`는 나중에 웹툰 컷 이미지 API를 붙일 스켈레톤(현재 501)입니다.
@@ -104,6 +104,7 @@ README.md               이 문서
 - `gemini-2.5-flash` 계열(AIza 키의 `generateContent`)은 `thinkingConfig.thinkingBudget = 0`으로 빠르게 호출하고, 모델이 그 옵션을 거부(400)하면 자동으로 빼고 재시도합니다.
 - Interactions API(`AQ.…` 키 또는 `gemini-4-*`/`gemini-3.*`/`-latest` 모델)는 `max_output_tokens`와 `thinking_level: 'low'`(지원 모델만)로 호출하고, `response_format`·`thinking_level`·모델 이름이 400/404로 거부되면 해당 옵션을 빼거나 `gemini-4-hydrogen`으로 자동 재시도합니다. `max_output_tokens`/`maxOutputTokens`가 400으로 거부되면 16384 → 8192로 낮춰 재시도합니다.
 - v1.6: **📚 초장편**은 문단 28~36개·문단당 5~8문장·5,000~8,000자 이상을 요구하는 전용 프롬프트(묘사·대화·심리 생략 금지)와 `maxTokens: 24576`으로 호출합니다. 연속 집필은 화마다 `localStorage`에 즉시 저장하며, 화면의 `⏳ 2 / 5화 집필 중…` 진행 표시와 `⏹ 중단` 버튼을 제공합니다. 중간에 429·오류·중단이 나도 완성된 화는 서재에 남고 몇 화까지 저장됐는지 안내합니다.
+- v1.7: 집필 중에는 Screen Wake Lock으로 화면이 꺼지지 않게 잡고(다시 보이면 재요청, 완료·중단·오류 시 해제, 미지원 브라우저는 무시), 연속 생성 중에는 `localStorage`의 `hj_pending_run`(`{ workId, nextN, totalEnd, plannedEnd, lengthId, ts, jobId, jobN }`)에 진행 상태를 기록합니다. iOS 백그라운드 전환으로 요청이 끊겨도(AbortError·네트워크 오류) 실패 모달 대신 `visibilitychange`·앱 로드 시 `🔄 백그라운드에서 멈춘 제N화부터 이어 쓰고 있어요` 토스트와 함께 남은 화를 자동으로 이어 씁니다. `⏹ 중단`이나 정상 완료 시에만 상태를 비웁니다. 한 화씩 `jobId`를 함께 보내 Worker Cache API에 보관해 두므로, 돌아와 이어 쓸 때 같은 화를 두 번 생성하지 않습니다.
 - API 오류 메시지 매핑: 400(키/모델), 401·403(권한 · 새 AQ. 키는 활성화까지 1분), 404(모델), 429(무료 한도), 5xx(서버) → 친절한 안내 + `다시 시도` / `데모 모드로 대신 쓰기`.
 
 ---

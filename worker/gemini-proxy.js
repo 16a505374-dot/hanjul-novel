@@ -1,5 +1,8 @@
 /**
  * 한줄소설 — Cloudflare Workers 무료 프록시 (Gemini API 키 숨김용 + AI 오디오북 TTS)
+ * v1.7: 단건 응답 임시 보관(Cache API + ctx.waitUntil) — 요청에 jobId(또는 X-Hanjul-Job 헤더)가 있으면
+ *       완성본을 최대 10분간 캐시에 보관해, 앱이 백그라운드에서 끊겼다 같은 jobId로 다시 요청해도
+ *       Gemini를 재호출해 토큰/한도를 두 번 쓰지 않고 캐시된 완성본을 즉시 돌려줍니다.
  * v1.6: 📚 초장편(5,000~8,000자+) 대응 — maxTokens 상한 16384 → 32768,
  *       모델이 토큰 상한을 400으로 거부하면 16384 → 8192로 안전 폴백, GET /health 버전 확인.
  * ---------------------------------------------------------------------------
@@ -27,9 +30,11 @@
  *     설정 → 프록시 서버 URL 에 붙여넣고 [연결 테스트]를 누릅니다.
  *
  * [라우트]
- *  GET  /health                         Worker 버전 확인 (200 { ok, worker, version, maxTokensCap })
+ *  GET  /health                         Worker 버전 확인 (200 { ok, worker, version, maxTokensCap, jobCache, jobCacheTtl })
  *  POST /            (또는 /generate)  소설 생성
- *      요청 { "prompt": "...", "maxTokens": 16384, "temperature": 0.95, "json": true }
+ *      요청 { "prompt": "...", "maxTokens": 16384, "temperature": 0.95, "json": true, "jobId": "(선택) 화별 작업 ID" }
+ *           jobId는 본문 또는 X-Hanjul-Job 헤더로 전달. 같은 jobId로 10분 안에 다시 요청하면
+ *           Gemini를 다시 부르지 않고 캐시된 완성본을 반환(응답 헤더 X-Hanjul-Cache: HIT, 본문 cached: true).
  *      응답 200 { "text": "...", "finishReason": "STOP" }
  *  POST /tts                            AI 오디오북 (성우급 TTS)
  *      요청 { "text": "읽을 문장", "format": "json" | "binary", "voice": "(선택)" }
@@ -40,7 +45,11 @@
  * ---------------------------------------------------------------------------
  */
 
-const WORKER_VERSION = '1.6';
+const WORKER_VERSION = '1.7';
+// v1.7: jobId 단건 응답을 Cache API에 보관하는 시간(초) — 앱으로 돌아와 자동 이어쓰기할 때 재호출 없이 재사용
+const JOB_CACHE_TTL = 600;
+const JOB_CACHE_PREFIX = '/__hanjul_job_cache/';
+const jobInflight = new Map();   // 같은 jobId 요청이 이미 진행 중이면 결과를 함께 기다린다
 const MAX_OUTPUT_TOKENS_CAP = 32768;      // v1.6: 초장편(5,000~8,000자+) 대응 상한
 const MAX_OUTPUT_TOKENS_DEFAULT = 16384;  // 기본값도 16384 이상으로 상향
 const DEFAULT_MODEL = 'gemini-2.5-flash';
@@ -157,7 +166,8 @@ function corsHeaders(env, extra) {
   return Object.assign({
     'Access-Control-Allow-Origin': (env && env.ALLOWED_ORIGIN) ? env.ALLOWED_ORIGIN : '*',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Hanjul-Job',
+    'Access-Control-Expose-Headers': 'X-Hanjul-Cache',
     'Access-Control-Max-Age': '86400'
   }, extra || {});
 }
@@ -538,19 +548,126 @@ async function handleGenerate(body, env) {
   return json({ text: text, finishReason: (cand && cand.finishReason) || 'STOP' }, 200, env);
 }
 
+// ---------------------------------------------------------------------------
+// v1.7: jobId 단건 응답 임시 보관 (Cache API + ctx.waitUntil)
+// ---------------------------------------------------------------------------
+function sanitizeJobId(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  return s.slice(0, 160);
+}
+
+function jobCacheKey(request, jobId) {
+  let origin = 'https://hanjul-proxy.invalid';
+  try { origin = new URL(request.url).origin; } catch (err) { origin = 'https://hanjul-proxy.invalid'; }
+  return new Request(origin + JOB_CACHE_PREFIX + encodeURIComponent(jobId), { method: 'GET' });
+}
+
+function jobJson(text, status, env, cached) {
+  return new Response(text, {
+    status: status || 200,
+    headers: Object.assign({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Hanjul-Cache': cached ? 'HIT' : 'MISS'
+    }, corsHeaders(env))
+  });
+}
+
+// jobId가 있는 생성 요청:
+//  1) 캐시에 완성본이 있으면 Gemini를 다시 부르지 않고 즉시 반환
+//  2) 같은 jobId가 이미 진행 중이면 그 결과를 함께 기다림(중복 호출 방지)
+//  3) 처음 요청이면 생성 → 성공(200) 시 Cache API에 최대 10분 보관 (ctx.waitUntil로 수명 연장)
+// 캐시를 쓸 수 없거나 실패하면 일반 생성(handleGenerate)으로 그대로 진행한다.
+async function handleGenerateWithJob(request, body, env, ctx, jobId) {
+  let cache = null;
+  try {
+    if (typeof caches !== 'undefined' && caches && caches.default) cache = caches.default;
+  } catch (err) { cache = null; }
+  const cacheKey = jobCacheKey(request, jobId);
+
+  if (cache) {
+    try {
+      const hit = await cache.match(cacheKey);
+      if (hit) {
+        let text = await hit.text();
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed && typeof parsed === 'object') {
+            parsed.cached = true;
+            parsed.jobId = jobId;
+            text = JSON.stringify(parsed);
+          }
+        } catch (err) { /* 원문 그대로 반환 */ }
+        return jobJson(text, 200, env, true);
+      }
+    } catch (err) { /* 캐시 조회 실패 → 일반 생성으로 폴백 */ }
+  }
+
+  let pending = jobInflight.get(jobId);
+  if (!pending) {
+    pending = (async function () {
+      try {
+        const res = await handleGenerate(body, env);
+        const text = await res.text();
+        if (res.status === 200 && cache) {
+          try {
+            await cache.put(cacheKey, new Response(text, {
+              headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Cache-Control': 'public, max-age=' + JOB_CACHE_TTL
+              }
+            }));
+          } catch (err) { /* 보관 실패 — 다음 요청은 새로 생성 */ }
+        }
+        return { status: res.status, text: text };
+      } catch (err) {
+        return {
+          status: 502,
+          text: JSON.stringify({ error: { message: 'Gemini 호출 처리 중 오류: ' + String((err && err.message) || err), code: 502 } })
+        };
+      }
+    })().then(function (out) {
+      jobInflight.delete(jobId);
+      return out;
+    });
+    jobInflight.set(jobId, pending);
+    // 클라이언트(iPhone)가 앱 전환으로 요청을 끊어도 Worker가 끝까지 받아 캐시에 남기도록 수명을 연장한다
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      try { ctx.waitUntil(pending.then(function () {}, function () {})); } catch (err) { /* 무시 */ }
+    }
+  }
+
+  let out;
+  try { out = await pending; } catch (err) {
+    return json({ error: { message: 'Gemini 호출 처리 중 오류: ' + String((err && err.message) || err), code: 502 } }, 502, env);
+  }
+  let text = out.text;
+  if (out.status === 200) {
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === 'object') {
+        parsed.jobId = jobId;
+        text = JSON.stringify(parsed);
+      }
+    } catch (err) { /* 원문 그대로 반환 */ }
+  }
+  return jobJson(text, out.status, env, false);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     env = env || {};
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(env) });
     }
-    // v1.6: 배포 버전 확인용 (키·비밀값 없이 공개 정보만)
+    // v1.7: 배포 버전 확인용 (키·비밀값 없이 공개 정보만)
     if (request.method === 'GET') {
       let gp = '/';
       try { gp = new URL(request.url).pathname || '/'; } catch (err) { gp = '/'; }
       gp = gp.replace(/\/+$/, '') || '/';
       if (gp === '/health') {
-        return json({ ok: true, worker: 'hanjul-proxy', version: WORKER_VERSION, maxTokensCap: MAX_OUTPUT_TOKENS_CAP }, 200, env);
+        return json({ ok: true, worker: 'hanjul-proxy', version: WORKER_VERSION, maxTokensCap: MAX_OUTPUT_TOKENS_CAP, jobCache: true, jobCacheTtl: JOB_CACHE_TTL }, 200, env);
       }
       return json({ error: 'POST 요청만 지원합니다.' }, 405, env);
     }
@@ -598,6 +715,8 @@ export default {
     if (!env.GEMINI_API_KEY) {
       return json({ error: 'Worker 비밀값 GEMINI_API_KEY 가 설정되지 않았습니다. Settings → Variables and Secrets 에서 추가하세요.' }, 500, env);
     }
+    const jobId = sanitizeJobId((body && body.jobId) || request.headers.get('X-Hanjul-Job') || '');
+    if (jobId) return handleGenerateWithJob(request, body || {}, env, ctx, jobId);
     return handleGenerate(body || {}, env);
   }
 };

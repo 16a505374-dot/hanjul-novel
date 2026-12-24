@@ -1,9 +1,11 @@
 /* ==========================================================================
-   한줄소설 · app.js (v1.6)
+   한줄소설 · app.js (v1.7)
    - 빌드 도구 없는 순수 HTML/CSS/JS (GitHub Pages)
    - 데모 엔진(무료·키 불필요) / Gemini API 직접 연결 / Cloudflare Workers 프록시
    - 음성 읽기: Web Speech API (speechSynthesis, ko-KR)
    - 저장: localStorage (서버 없음)
+   - v1.7: 집필 중 화면 꺼짐 방지(Screen Wake Lock) · 앱 나갔다 와도 끊긴 화부터 자동 이어쓰기(Auto-Resume)
+           · Worker jobId 캐시(v1.7)로 나가기 직전 요청한 화를 재호출 없이 받아오기
    ========================================================================== */
 (function () {
   'use strict';
@@ -1783,7 +1785,7 @@
   // 5. 저장소 · 공용 상태
   // ------------------------------------------------------------------
   const STORAGE_KEY = 'hanjul.novel.v1';
-  const APP_VERSION = '1.6';
+  const APP_VERSION = '1.7';
   // v1.5부터는 별도 입력 없이 이 프록시 서버에 바로 연결합니다. (API 키는 저장소에 넣지 않음)
   const DEFAULT_PROXY_URL = 'https://hanjul-proxy.16a505374.workers.dev';
 
@@ -2060,7 +2062,7 @@
   let genSteps = [];
   let genStepIdx = 0;
   const GEN_TIPS = [
-    '잠시만 기다려 주세요. 창을 닫지 마세요.',
+    '집필하는 동안 화면이 꺼지지 않아요. 앱을 나갔다 와도 끊긴 화부터 자동으로 이어 써요.',
     '마음에 들면 리더 화면에서 다음 화를 이어 쓸 수 있어요.',
     '오디오북처럼 귀로도 들을 수 있어요 — 재생 버튼을 눌러 보세요.',
     '중요한 소설은 서재에서 TXT로 저장해 두세요.'
@@ -2366,6 +2368,139 @@
     return e;
   }
 
+  // ------------------------------------------------------------------
+  // v1.7: 백그라운드 자동 이어쓰기(Auto-Resume) · 화면 꺼짐 방지(Wake Lock) · jobId 캐시
+  // ------------------------------------------------------------------
+  const PENDING_RUN_KEY = 'hj_pending_run';
+  const PENDING_RUN_MAX_AGE = 30 * 60 * 1000;   // 앱을 다시 열었을 때 자동으로 이어 쓸 수 있는 최대 시간(30분)
+  const RESUME_HIDDEN_GRACE = 30 * 1000;        // 숨겨졌거나 막 돌아온 직후로 보는 시간(30초)
+  let hjWakeLock = null;
+  let hjWakeLockAsking = false;
+  let hjHiddenAt = 0;          // 페이지가 숨겨진 마지막 시각
+  let hjVisibleAt = 0;         // 다시 보이게 된 마지막 시각
+  let hjResuming = false;      // 자동 이어쓰기 예약 중 중복 진입 방지
+
+  // 집필 중에는 화면이 저절로 꺼지지 않도록 Wake Lock을 요청한다. (미지원 브라우저는 조용히 무시)
+  function hjRequestWakeLock() {
+    if (!ui.generating || document.hidden) return;
+    if (hjWakeLock || hjWakeLockAsking) return;
+    if (typeof navigator === 'undefined' || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+    hjWakeLockAsking = true;
+    let p;
+    try { p = navigator.wakeLock.request('screen'); } catch (err) { hjWakeLockAsking = false; return; }
+    Promise.resolve(p).then(function (lock) {
+      hjWakeLockAsking = false;
+      if (!lock) return;
+      if (!ui.generating) { try { lock.release(); } catch (err) {} return; }
+      hjWakeLock = lock;
+      if (typeof lock.addEventListener === 'function') {
+        lock.addEventListener('release', function () { if (hjWakeLock === lock) hjWakeLock = null; });
+      }
+    }).catch(function () { hjWakeLockAsking = false; /* 권한 거부·미지원 — 조용히 무시 */ });
+  }
+  function hjReleaseWakeLock() {
+    const lock = hjWakeLock;
+    hjWakeLock = null;
+    hjWakeLockAsking = false;
+    if (lock && typeof lock.release === 'function') {
+      try {
+        const r = lock.release();
+        if (r && typeof r.catch === 'function') r.catch(function () {});
+      } catch (err) { /* 무시 */ }
+    }
+  }
+
+  function hjReadPendingRun() {
+    try {
+      const raw = localStorage.getItem(PENDING_RUN_KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      if (!p || typeof p !== 'object' || !p.workId) return null;
+      return p;
+    } catch (err) { return null; }
+  }
+  function hjWritePendingRun(p) {
+    try { localStorage.setItem(PENDING_RUN_KEY, JSON.stringify(p)); return true; } catch (err) { return false; }
+  }
+  function hjClearPendingRun() {
+    try { localStorage.removeItem(PENDING_RUN_KEY); } catch (err) {}
+  }
+  function hjIsPendingFresh(p) {
+    return !!(p && p.ts && (Date.now() - Number(p.ts)) <= PENDING_RUN_MAX_AGE);
+  }
+  function hjNewJobId(workId, n) {
+    return 'hj-' + String(workId || 'w') + '-' + n + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  // 사용자가 ⏹ 중단을 누른 게 아니고 백그라운드 전환 때문에 끊긴 요청인지 판별
+  function hjAbortToError(err) {
+    if (!err || err.name !== 'AbortError') return null;
+    if (genRun && genRun.cancelled) return cancelledError();
+    if (hjWasBackgrounded()) {
+      const e = hjApiError('백그라운드 전환으로 요청이 끊겼어요.', 'AbortError');
+      e.background = true;
+      return e;
+    }
+    return cancelledError();
+  }
+  // AbortError · 네트워크 오류(끊김)인지
+  function hjIsInterruptedError(err) {
+    if (!err) return false;
+    if (err.background) return true;
+    const name = String(err.name || '');
+    if (name === 'AbortError') return true;
+    const msg = String(err.message || err) + ' ' + String(err.detail || '');
+    if (/Failed to fetch|Load failed|NetworkError|network error|aborted|interrupted/i.test(msg)) return true;
+    if (/네트워크에 연결하지 못했어요|프록시 서버에 연결하지 못했어요|백그라운드 전환으로 요청이 끊겼어요/.test(msg)) return true;
+    return false;
+  }
+  // 페이지가 숨겨져 있었거나, 직전에 숨겨졌다가 막 돌아온 상태인지
+  function hjWasBackgrounded() {
+    if (document.hidden) return true;
+    if (hjHiddenAt && (Date.now() - hjHiddenAt) <= RESUME_HIDDEN_GRACE) return true;
+    if (hjVisibleAt && (Date.now() - hjVisibleAt) <= RESUME_HIDDEN_GRACE) return true;
+    return false;
+  }
+
+  // 앱에 다시 들어왔거나 새로 열었을 때 — 끊긴 화가 있으면 토스트와 함께 자동으로 이어 쓴다
+  function hjTryAutoResume() {
+    if (ui.generating || hjResuming) return false;
+    if (E.modal && !E.modal.hidden) return false;   // 오류 모달이 떠 있으면 사용자의 선택을 기다린다
+    const p = hjReadPendingRun();
+    if (!p) return false;
+    if (!hjIsPendingFresh(p)) { hjClearPendingRun(); return false; }
+    let work = state.works.find(function (w) { return w && w.id === p.workId; }) || null;
+    let isNew = false;
+    if (!work) {
+      // 제1화를 쓰다가 백그라운드로 끊긴 새 작품 — 함께 보관해 둔 초안으로 이어 쓴다
+      if (p.draft && p.draft.id) { work = p.draft; isNew = true; }
+      else { hjClearPendingRun(); return false; }
+    }
+    const chapters = Array.isArray(work.chapters) ? work.chapters : (work.chapters = []);
+    let nextN = Math.max(1, Number(p.nextN) || 1);
+    const totalEnd = Math.max(0, Number(p.totalEnd) || 0);
+    if (!totalEnd || totalEnd < nextN) { hjClearPendingRun(); return false; }
+    // 이미 저장된 화가 있으면 그 다음 화부터
+    while (nextN <= totalEnd && chapters.some(function (c) { return c && c.n === nextN; })) nextN++;
+    if (nextN > totalEnd) { hjClearPendingRun(); return false; }
+    const resumeJobId = (p.jobId && Number(p.jobN) === nextN) ? String(p.jobId) : null;
+    hjResuming = true;
+    if (!isNew) {
+      openReader(work.id, Math.max(0, chapters.length - 1));
+      switchTab('reader');
+    }
+    toast('🔄 백그라운드에서 멈춘 제' + nextN + '화부터 이어 쓰고 있어요', 3600);
+    setTimeout(function () {
+      hjResuming = false;
+      runGeneration({
+        work: work, n: nextN, isNewWork: isNew, count: totalEnd - nextN + 1,
+        plannedEnd: Number(p.plannedEnd) || 0, side: !!p.side,
+        resumeJobId: resumeJobId, resumeJobN: nextN, resumed: true
+      });
+    }, 60);
+    return true;
+  }
+
   // Google AI Studio의 새 형식 키(AQ.…)는 Interactions API(/v1beta/interactions,
   // x-goog-api-key 헤더)를 사용한다. AIza… 키는 기존 generateContent 경로를 유지한다.
   function isGeminiAuthKey(key) {
@@ -2587,8 +2722,11 @@
         signal: activeFetchSignal()
       });
     } catch (err) {
-      if (err && err.name === 'AbortError') throw cancelledError();
-      throw hjApiError('네트워크에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', String((err && err.message) || err));
+      const hjAb = hjAbortToError(err);
+      if (hjAb) throw hjAb;
+      const hjNet = hjApiError('네트워크에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', String((err && err.message) || err));
+      if (hjWasBackgrounded()) hjNet.background = true;
+      throw hjNet;
     }
     const data = await safeJson(res);
     return { res: res, data: data };
@@ -2676,8 +2814,11 @@
       try {
         res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: activeFetchSignal() });
       } catch (err) {
-        if (err && err.name === 'AbortError') throw cancelledError();
-        throw hjApiError('네트워크에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', String((err && err.message) || err));
+        const hjAb = hjAbortToError(err);
+        if (hjAb) throw hjAb;
+        const hjNet = hjApiError('네트워크에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', String((err && err.message) || err));
+        if (hjWasBackgrounded()) hjNet.background = true;
+        throw hjNet;
       }
       const data = await safeJson(res);
       return { res: res, data: data };
@@ -2716,12 +2857,18 @@
       temperature: (opts && typeof opts.temperature === 'number') ? opts.temperature : 0.95,
       json: !(opts && opts.json === false)
     };
+    // v1.7: 이 화의 jobId — Worker가 완성본을 10분간 보관해,
+    // 백그라운드에서 끊겼다 같은 jobId로 다시 요청하면 Gemini를 재호출하지 않고 바로 돌려준다.
+    if (opts && opts.jobId) payload.jobId = String(opts.jobId);
     let res;
     try {
       res = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(payload), signal: activeFetchSignal() });
     } catch (err) {
-      if (err && err.name === 'AbortError') throw cancelledError();
-      throw hjApiError('프록시 서버에 연결하지 못했어요. 주소가 맞는지, 인터넷이 되는지 확인해 주세요.', String((err && err.message) || err));
+      const hjAb = hjAbortToError(err);
+      if (hjAb) throw hjAb;
+      const hjNet = hjApiError('프록시 서버에 연결하지 못했어요. 주소가 맞는지, 인터넷이 되는지 확인해 주세요.', String((err && err.message) || err));
+      if (hjWasBackgrounded()) hjNet.background = true;
+      throw hjNet;
     }
     const data = await safeJson(res);
     if (!res.ok) {
@@ -2735,7 +2882,12 @@
     if (!data || typeof data.text !== 'string' || !data.text.trim()) {
       throw hjApiError('프록시가 빈 응답을 돌려줬어요. Worker에 최신 gemini-proxy.js 코드가 들어갔는지 확인해 주세요.', '');
     }
-    return { text: data.text, finishReason: data.finishReason || 'STOP' };
+    if (data.cached) {
+      // Worker Cache API에 보관돼 있던 완성본을 재호출 없이 받아온 경우
+      console.info('[한줄소설] Worker jobId 캐시 히트 — Gemini 재호출 없이 받아왔어요.', payload.jobId || '');
+      toast('⚡ 백그라운드에서 미리 받아 둔 원고를 불러왔어요', 2000);
+    }
+    return { text: data.text, finishReason: data.finishReason || 'STOP', cached: !!data.cached };
   }
 
   function parseJsonLoose(text) {
@@ -2878,7 +3030,7 @@
       return hjBuildChapter(work, n, opts);
     }
     const built = buildNovelPrompt(work, n, opts);
-    const callOpts = { maxTokens: built.maxTokens, temperature: 0.95, json: true };
+    const callOpts = { maxTokens: built.maxTokens, temperature: 0.95, json: true, jobId: (opts && opts.jobId) ? opts.jobId : null };
     let out;
     if (m === 'proxy') out = await callProxy(built.prompt, callOpts);
     else out = await callGeminiDirect(built.prompt, callOpts);
@@ -2909,6 +3061,8 @@
   }
 
   function setGenerateBusy(busy) {
+    // v1.7: 집필 중에는 Wake Lock을 잡고, 끝나면(완료·중단·오류) 놓는다
+    if (busy) hjRequestWakeLock(); else hjReleaseWakeLock();
     if (E.btnGenerate) {
       E.btnGenerate.disabled = !!busy;
       E.btnGenerate.classList.toggle('is-busy', !!busy);
@@ -3020,6 +3174,7 @@
   function cancelActiveGeneration() {
     if (!genRun || genRun.cancelled) return;
     genRun.cancelled = true;
+    hjClearPendingRun(); // v1.7: 사용자가 직접 ⏹ 중단 — 자동 이어쓰기 상태를 비운다
     if (genRun.controller) { try { genRun.controller.abort(); } catch (err) {} }
     if (E.btnCancelGen) { E.btnCancelGen.disabled = true; E.btnCancelGen.textContent = '⏳ 멈추는 중…'; }
     if (E.genStep) E.genStep.textContent = '중단하는 중… 완성된 화는 서재에 저장돼요';
@@ -3072,17 +3227,37 @@
     genRun = run;
     let generated = 0;
     let inLibrary = !isNewWork;
+    // v1.7: 진행 상태를 localStorage(hj_pending_run)에 기록 — 앱이 백그라운드에서 끊겨도 끊긴 화부터 이어 쓴다
+    const pending = {
+      workId: work.id, nextN: startN, totalEnd: total, plannedEnd: pe, lengthId: work.length || 'normal',
+      ts: Date.now(), jobId: null, jobN: 0, isNewWork: isNewWork, side: isSide, mode: mode,
+      draft: (isNewWork && !inLibrary) ? work : null
+    };
+    hjWritePendingRun(pending);
     try {
       for (let n = startN; n <= total; n++) {
         if (run.cancelled) throw cancelledError();
         const k = n - startN + 1;
         const opts = { final: !isSide && hjIsFinalChapter(work, n), side: isSide };
+        // v1.7: 이번 화의 jobId — 백그라운드에서 끊겼다 돌아오면 같은 jobId로 Worker 캐시를 먼저 찾는다
+        let jobId = null;
+        if (mode === 'proxy') {
+          jobId = (params.resumeJobId && Number(params.resumeJobN) === n) ? String(params.resumeJobId) : hjNewJobId(work.id, n);
+          pending.nextN = n;
+          pending.jobId = jobId;
+          pending.jobN = n;
+          pending.ts = Date.now();
+          if (inLibrary) pending.draft = null;
+          hjWritePendingRun(pending);
+        }
+        opts.jobId = jobId;
         let title;
         if (count > 1) title = '⏳ ' + k + ' / ' + count + '화 집필 중…';
         else if (isSide) title = '✨ 외전을 쓰고 있어요…';
         else if (isNewWork) title = '1화를 쓰고 있어요…';
         else title = '제 ' + startN + '화를 쓰고 있어요…';
         showGenOverlay(title, stepsFor(mode, isNewWork && k === 1, n), isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]);
+        hjRequestWakeLock();
         const ch = await generateChapterFor(work, n, mode, opts);
         if (run.cancelled) throw cancelledError();
         appendChapterToWork(work, n, ch, mode, isNewWork && n === startN, opts);
@@ -3090,9 +3265,17 @@
         if (!inLibrary) { state.works.unshift(work); inLibrary = true; }
         state.settings.lastWorkId = work.id;
         saveState();
+        // v1.7: 한 화 저장될 때마다 다음 화 번호로 갱신
+        pending.nextN = n + 1;
+        pending.jobId = null;
+        pending.jobN = 0;
+        pending.ts = Date.now();
+        pending.draft = inLibrary ? null : work;
+        hjWritePendingRun(pending);
         if (n < total) await sleep(60);
       }
       genRun = null;
+      hjClearPendingRun(); // 정상 완료 — 자동 이어쓰기 상태를 비운다
       finishGenerationUi(work, isNewWork, total, mode, generated, { final: willFinish, side: isSide, endN: total });
     } catch (err) {
       const wasCancelled = run.cancelled || !!(err && err.cancelled);
@@ -3101,6 +3284,7 @@
       ui.generating = false;
       setGenerateBusy(false);
       if (wasCancelled) {
+        hjClearPendingRun(); // 사용자가 직접 ⏹ 중단 — 자동 이어쓰기 하지 않는다
         if (generated > 0) {
           const lastMadeN = startN + generated - 1;
           if (isNewWork) {
@@ -3116,6 +3300,18 @@
           toast('⏹ 중단 — 제 ' + lastMadeN + '화까지 ' + generated + '화를 서재에 저장했어요', 3600);
         } else {
           toast('⏹ 생성을 중단했어요', 2400);
+        }
+        return;
+      }
+      // v1.7: iOS 백그라운드 전환으로 fetch가 끊긴 AbortError·네트워크 오류라면 실패 모달을 띄우지 않고
+      //       진행 상태를 그대로 둔 뒤, 돌아왔을 때·다시 보일 때 끊긴 화부터 자동으로 이어 쓴다.
+      if (hjIsInterruptedError(err) && hjWasBackgrounded()) {
+        console.info('[한줄소설] 백그라운드에서 끊김 — 제' + (startN + generated) + '화부터 자동으로 이어 씁니다.', err);
+        pending.nextN = startN + generated;
+        pending.ts = Date.now();
+        hjWritePendingRun(pending);
+        if (!document.hidden) {
+          setTimeout(function () { hjTryAutoResume(); }, 180);
         }
         return;
       }
@@ -3147,6 +3343,7 @@
       return;
     }
     if (choice === 'cancel') {
+      hjClearPendingRun(); // v1.7: 오류 모달을 닫기로 했으면 자동 이어쓰기 상태를 비운다
       if (hasPartial) {
         openReader(work.id, isNewWork ? 0 : (work.chapters.length - 1));
         switchTab('reader');
@@ -3155,6 +3352,7 @@
       return;
     }
     if (choice !== 'demo') return;
+    hjClearPendingRun();
     if (ui.generating) return;
     ui.generating = true;
     setGenerateBusy(true);
@@ -5765,6 +5963,30 @@
     } else {
       switchTab('create');
     }
+
+    // v1.7: 앱에 다시 들어오면 Wake Lock 재요청 · 끊긴 화 자동 이어쓰기
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        hjHiddenAt = Date.now();
+        return;
+      }
+      hjVisibleAt = Date.now();
+      if (ui.generating) {
+        hjRequestWakeLock();   // 화면이 꺼지며 풀린 Wake Lock을 다시 잡는다
+        return;
+      }
+      if (hjReadPendingRun()) hjTryAutoResume();
+    });
+    // 앱을 새로 열었거나(로드) 다시 포커스했을 때에도 끊긴 화가 있으면 이어 쓴다
+    window.addEventListener('pageshow', function () {
+      if (!ui.generating && hjReadPendingRun()) hjTryAutoResume();
+    });
+    window.addEventListener('focus', function () {
+      if (!ui.generating && hjReadPendingRun()) hjTryAutoResume();
+    });
+    setTimeout(function () {
+      if (!ui.generating && hjReadPendingRun()) hjTryAutoResume();
+    }, 250);
   }
 
   if (document.readyState === 'loading') {
