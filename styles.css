@@ -41,6 +41,12 @@ html[data-theme="dark"] {
   --chip-bg: #2a251f;
   --glow-1: rgba(224, 164, 88, 0.14);
   --glow-2: rgba(126, 84, 168, 0.10);
+  /* v1.9: 🎮 게임판타지 상태창 문단 */
+  --sys-bg: rgba(74, 148, 255, 0.12);
+  --sys-bg-2: rgba(74, 148, 255, 0.04);
+  --sys-border: rgba(111, 199, 255, 0.42);
+  --sys-accent: #6fc7ff;
+  --sys-text: #d3ecff;
 }
 
 html[data-theme="paper"] {
@@ -70,6 +76,11 @@ html[data-theme="paper"] {
   --chip-bg: #f6eddc;
   --glow-1: rgba(180, 118, 42, 0.10);
   --glow-2: rgba(180, 118, 42, 0.05);
+  --sys-bg: rgba(38, 92, 170, 0.09);
+  --sys-bg-2: rgba(38, 92, 170, 0.03);
+  --sys-border: rgba(38, 92, 170, 0.32);
+  --sys-accent: #2a5fa8;
+  --sys-text: #1f3a5f;
 }
 
 * { box-sizing: border-box; }
@@ -871,6 +882,38 @@ select.chapter-select {
 .para.is-reading {
   background: var(--reading-bg);
   border-left-color: var(--accent);
+}
+
+/* v1.9: 🎮 게임판타지 — [시스템]·[스킬 획득]·[레벨 업]·상태창 문단을 게임 UI 창처럼 */
+.para.para-system {
+  margin: 1.05em -10px 1.05em -12px;
+  padding: 12px 14px 12px 15px;
+  border: 1px solid var(--sys-border);
+  border-left: 3px solid var(--sys-accent);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--sys-bg), var(--sys-bg-2));
+  font-family: var(--font-ui);
+  font-size: 0.82em;
+  line-height: 1.72;
+  letter-spacing: 0;
+  color: var(--sys-text);
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.para.para-system::first-line {
+  font-weight: 800;
+  color: var(--sys-accent);
+  letter-spacing: 0.01em;
+}
+.para.para-system:hover {
+  background: linear-gradient(180deg, var(--sys-bg), var(--sys-bg-2));
+  filter: brightness(1.08);
+}
+.para.para-system.is-reading {
+  background: linear-gradient(180deg, var(--sys-bg), var(--sys-bg-2)), var(--reading-bg);
+  border-left-color: var(--sys-accent);
 }
 
 .chapter-end {

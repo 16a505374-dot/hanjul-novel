@@ -1,5 +1,5 @@
 /* ==========================================================================
-   한줄소설 · app.js (v1.8)
+   한줄소설 · app.js (v1.9)
    - 빌드 도구 없는 순수 HTML/CSS/JS (GitHub Pages)
    - 데모 엔진(무료·키 불필요) / Gemini API 직접 연결 / Cloudflare Workers 프록시
    - 음성 읽기: Web Speech API (speechSynthesis, ko-KR)
@@ -9,6 +9,9 @@
    - v1.8: 리더 상단 바 sticky + 상단 🗑️ 삭제 버튼(스크롤 위치와 무관) · 내 서재 카드 상단 삭제 ·
            좁은 화면(360px) 회차 바·읽기 상단 바 넘침 수정 · 고정 탭바에 가려지던 화면 하단 여백 수정 ·
            iOS 홈 화면(PWA) 상단 안전영역 · 현재 작품 삭제 후 리더 탭에서 남은 작품 자동 열기
+   - v1.9: 🎮 게임판타지 장르 추가 — 전용 세계관 키트 「이터널 크로니클」·상태창/시스템 메시지 데모 연출·
+           AI 집필 프롬프트의 [시스템]/[스킬 획득]/[레벨 업]/[퀘스트]/[보상]/[상태창] 규칙(canon 상태 연동)·
+           리더의 상태창 문단 스타일(다크 서재·종이책)·TTS가 상태창 태그를 자연스럽게 읽도록 정리
    ========================================================================== */
 (function () {
   'use strict';
@@ -21,6 +24,7 @@
   const HJ_TAGS = [
     // 장르·세계
     { id: 'fantasy', label: '판타지', emoji: '🐉', group: '장르' },
+    { id: 'gamefantasy', label: '게임판타지', emoji: '🎮', group: '장르' },   // v1.9
     { id: 'munchkin', label: '먼치킨', emoji: '👑', group: '장르' },
     { id: 'sword', label: '소드마스터', emoji: '⚔️', group: '장르' },
     { id: 'regression', label: '회귀·빙의', emoji: '⏳', group: '장르' },
@@ -75,7 +79,9 @@
     { emoji: '🌹', title: '계약 신부 로판', text: '망한 공작가의 계약 신부가 냉혈 황태자를 길들인다', tags: ['romance', 'munchkin'], style: 'comic', length: 'normal' },
     { emoji: '🧝', title: '엘프 대마법사', text: '엘프 대마법사가 인간 왕국의 마탑을 접수한다', tags: ['elf', 'wizard', 'magictower'], style: 'immersion', length: 'normal' },
     { emoji: '🔨', title: '드워프 대장장이', text: '드워프 대장장이가 강철산맥의 화염 거인을 망치로 부순다', tags: ['dwarf'], style: 'cider', length: 'normal' },
-    { emoji: '🐉', title: '드래곤과 영지경영', text: '드래곤과 계약한 영주가 황무지를 왕국으로 키운다', tags: ['dragonkin', 'territory'], style: 'comic', length: 'normal' }
+    { emoji: '🐉', title: '드래곤과 영지경영', text: '드래곤과 계약한 영주가 황무지를 왕국으로 키운다', tags: ['dragonkin', 'territory'], style: 'comic', length: 'normal' },
+    { emoji: '🎮', title: '레벨 1의 숨은 퀘스트', text: '레벨 1 초보 유저가 고장 난 상태창을 타고 시스템을 해킹한다', tags: ['gamefantasy', 'munchkin'], style: 'cider', length: 'normal' },
+    { emoji: '🕹️', title: '로그아웃 불가', text: '게임 속에서 로그아웃이 막힌 랭커가 관리자 타워의 진실을 쫓는다', tags: ['gamefantasy', 'mystery'], style: 'immersion', length: 'normal' }
   ];
 
   const HJ_RANDOM_THEMES = [
@@ -94,7 +100,10 @@
     { text: '성기사가 타락한 신전에서 네크로맨서와 손을 잡는다', tags: ['paladin', 'necromancer'], style: 'immersion' },
     { text: '뱀파이어 영주가 황무지 영지를 밤의 왕국으로 만든다', tags: ['vampire', 'territory'], style: 'comic' },
     { text: '수인 궁수가 던전 최심부의 보스를 노린다', tags: ['beastkin', 'ranger', 'dungeonraid'], style: 'cider' },
-    { text: '마족 암살자가 왕국 전쟁을 끝내러 간다', tags: ['demonkin', 'assassin', 'kingdomwar'], style: 'cider' }
+    { text: '마족 암살자가 왕국 전쟁을 끝내러 간다', tags: ['demonkin', 'assassin', 'kingdomwar'], style: 'cider' },
+    { text: '레벨 1 초보 유저가 고장 난 상태창을 타고 시스템을 해킹한다', tags: ['gamefantasy', 'munchkin'], style: 'cider' },
+    { text: '게임 속에서 로그아웃이 막힌 랭커가 숨겨진 최종 퀘스트에 도전한다', tags: ['gamefantasy', 'regression'], style: 'immersion' },
+    { text: '게임의 버그를 발견한 유저가 관리자 타워에 숨어 든다', tags: ['gamefantasy'], style: 'comic' }
   ];
 
   const HJ_NAMES_M = ['서하준', '강도윤', '한시우', '윤지호', '백이안', '임도하', '진서율', '오태오', '류건우', '남궁현'];
@@ -343,6 +352,31 @@
       contTitles: ['부두 창고의 밀실', '폐쇄된 극장', '등대 지하실', '검은 사내의 대리인'],
       worldLine: '안개가 걷히지 않는 항구 도시 그레이브의 하이든 추리 학교. 반쪽짜리 열쇠 하나가 거대한 거짓을 깨뜨린다.',
       heroLine: '{hero} — 하이든 추리 학교의 눈에 띄지 않는 신입생. 모두가 놓친 단서를 혼자만 본다.'
+    },
+    // v1.9: 🎮 게임판타지 — 상태창·레벨·퀘스트·스킬이 곧 세계의 법칙인 가상현실 게임
+    gamefantasy: {
+      id: 'gamefantasy', label: '게임판타지', emoji: '🎮',
+      school: '아르카디아 서버', region: '가상현실 게임 이터널 크로니클',
+      lowRole: '레벨 1 초보 유저',
+      rival: '전서버 랭킹 1위 랭커 제이크', rivalName: '제이크',
+      friend: '힐러 겸 파티원 세라', friendName: '세라',
+      mentor: '은퇴한 전설의 랭커 검성 레이븐',
+      boss: '게임 마스터 아키텍트', bossName: '아키텍트', bossGroup: '시스템 관리국',
+      place1: '초보자 마을 광장', place2: '30층 보스 레이드 던전', place3: '봉인된 관리자 타워', placeBig: '시스템 코어의 마지막 층',
+      item: '기능이 잠긴 유니크 장비 여명의 파편', powerA: '경험치 폭주',
+      skill1: '연속 강타', skill2: '심판의 일격 — 시스템조차 막지 못한 치명타가 한 번에 꽂힌다', skill3: '월드 브레이커 — 서버의 법칙 자체를 한 줄로 베어 낸다',
+      meas: '전투력 측정 수정',
+      exam1: '전직 시험', exam2: '30층 보스 레이드', exam2Goal: '제한 시간 안에 보스를 처치하고 파티 전원이 살아 돌아와야 한다',
+      arena: '초보자 마을 결투장', threat1: '레이드 도중 각성한 폭주 보스', threatMid: '시스템이 통제를 잃은 관리자 타워',
+      extraPlaces: ['폐쇄된 테스트 서버', '잊힌 업데이트 던전', '하늘에 떠 있는 GM 성채'],
+      extraEnemies: ['관리국 간부 · 오류 코드의 사냥꾼', '플레이어를 버린 전직 랭커', '아키텍트의 분신'],
+      extraTests: ['테스트 서버 공략', '업데이트 던전 클리어', 'GM 성채 침입'],
+      extraSkills: ['트리플 크리티컬', '무한 콤보', '로그아웃'],
+      titles: ['레벨 1 초보, 시스템을 베다', '고장 난 상태창의 주인', '월드 브레이커의 탄생'],
+      chTitles: ['레벨 1의 아침', '30층 보스 레이드', '봉인된 관리자 타워', '시스템 코어 최심부'],
+      contTitles: ['폐쇄된 테스트 서버', '오류 코드의 사냥꾼', '전직 랭커의 덫', '로그아웃'],
+      worldLine: '접속하면 레벨과 스킬이 현실이 되는 가상현실 게임 이터널 크로니클. 레벨 1 초보 유저의 상태창에, 누구도 본 적 없는 메시지가 떠오른다.',
+      heroLine: '{hero} — 레벨 1 초보 유저. 접속한 순간, 시스템이 감춰 둔 숨은 퀘스트가 그를 주인으로 택했다.'
     }
   };
 
@@ -820,7 +854,8 @@
     mystery: ['미스터리', '추리', '사건', '탐정', '살인', '실종', '암호', '진실', '범인', '단서', '알리바이'],
     fantasy: ['판타지', '마왕', '드래곤', '용사', '마법', '기사', '마탑', '엘프', '모험', '왕국', '용이', '드워프', '성기사', '네크로맨서', '연금술', '정령', '뱀파이어', '마족', '영지', '종족', '전쟁'],
     regression: ['회귀', '전생', '빙의', '환생', '두 번째', '이번 생', '다시 태어', '미래를 알'],
-    munchkin: ['먼치킨', '최강', '천재', '치트', '만렙', '무적', '압도', '재능', '최약체']
+    munchkin: ['먼치킨', '최강', '천재', '치트', '만렙', '무적', '압도', '재능', '최약체'],
+    gamefantasy: ['게임판타지', '게임 판타지', '겜판', '상태창', '시스템', '레벨', '스킬', '퀘스트', '경험치', '랭킹', '랭커', '접속', '로그아웃', '가상현실', '유저', '관리자', 'npc']
   };
 
   // 멀티 장르를 섞을 때 한 문단씩 끼워 넣는 장르별 문장
@@ -884,6 +919,13 @@
       '옛 노래에는 이렇게 적혀 있었다. — 용이 잠들면 왕국이 흔들리고, 잠든 용을 깨우는 건 언제나 이름 없는 자다.',
       '공기 중의 마나가 {hero}의 발길에 맞춰 물들었다. 오래 잠들어 있던 세계의 규칙이, 하나씩 그의 편으로 돌아서고 있었다.',
       '옛 예언은 이렇게 말했다. — 이름 없는 자가 문 앞에 서는 날, 잠든 세계가 다시 깨어나리라.'
+    ],
+    // v1.9: 🎮 게임판타지 — 상태창·시스템 메시지 문단
+    gamefantasy: [
+      '눈앞에 푸른빛 창이 떠올랐다.\n[시스템] 숨겨진 조건을 만족했습니다.\n전용 직업 「관리자 킬러」가 해금되었습니다.',
+      '시야 구석에서 알림이 깜빡였다.\n[퀘스트] 「서버의 균열을 막아라」\n목표: {place2}의 균열을 봉인한다\n보상: 경험치 +10,000 · 미지의 스킬북 1권',
+      '손등의 문양이 빛나더니 상태창이 펼쳐졌다.\n[상태창]\n이름: {hero}\n레벨: Lv. 1\nHP: 100 / 100 · MP: 50 / 50\n경험치: ??? (표시 오류)',
+      '“레벨이 오르는 소리가 이렇게 듣기 좋았나.”\n[레벨 업] Lv. 1 → Lv. 10\n힘 +5 · 민첩 +4 · 지능 +7\n새 스킬 슬롯 2개가 열렸습니다.'
     ]
   };
 
@@ -947,7 +989,7 @@
   // ------------------------------------------------------------------
   // 3. 장르 판별 · 초안 만들기
   // ------------------------------------------------------------------
-  const HJ_ORDER = ['academy', 'sword', 'hunter', 'murim', 'romance', 'sf', 'mystery', 'fantasy', 'regression', 'munchkin'];
+  const HJ_ORDER = ['gamefantasy', 'academy', 'sword', 'hunter', 'murim', 'romance', 'sf', 'mystery', 'fantasy', 'regression', 'munchkin'];
 
   // 태그 id로 표시 정보(라벨·이모지) 찾기 — 기존 장르(HJ_WORLDS) + 새 테마(HJ_TRAITS) 공용
   function hjTagInfo(id) {
@@ -1708,6 +1750,43 @@
     return out;
   }
 
+  // v1.9: 🎮 게임판타지 데모 전용 — 회차마다 상태창·시스템 메시지 문단을 끼워 넣는다.
+  const HJ_GAME_SYS_LINES = [
+    '[시스템] 전투력이 측정 범위를 초과했습니다.\n이름: {hero}\n레벨: Lv. 1 (측정 불가)\n직업: 관리자 킬러\nHP: 100 / 100 · MP: 50 / 50\n보유 스킬: {skill1}\n상태: 숨겨진 퀘스트 진행 중',
+    '[시스템] 퀘스트가 갱신되었습니다.\n「{exam2}」 — {exam2Goal}\n보상: 경험치 +10,000 · 스킬북 1권\n실패 조건: 파티 전멸',
+    '[스킬 획득] 새로운 스킬을 습득했습니다. — {skill1}\n위력: 측정 불가 · 쿨타임: 0.1초 · 소모 MP: 없음\n“{hero}님의 숨겨진 재능이 시스템의 예측을 벗어났습니다.”',
+    '[레벨 업] Lv. 10 → Lv. 11\n힘 +5 · 민첩 +4 · 지능 +7\n새로운 스킬 슬롯이 열렸습니다.\n[보상] {item}의 봉인이 한 겹 풀렸습니다.',
+    '[시스템] 경고 — 이 구역의 랭킹이 뒤집히고 있습니다.\n1위: {rivalName} (전투력 48,200)\n2위: {hero} (전투력 ???)\n시스템 관리국이 {hero}님을 관찰 대상으로 등록했습니다.',
+    '[알림] 숨겨진 칭호 「{powerA}의 주인」을 획득했습니다.\n효과: 모든 스킬 위력 2배 · 시스템 알림 끄기 불가\n“시스템이 당신의 이름을 기억하기 시작했습니다.”'
+  ];
+
+  function hjIsGameFantasy(work) {
+    if (!work) return false;
+    if (work.primary === 'gamefantasy') return true;
+    if ((work.tags || []).indexOf('gamefantasy') >= 0) return true;
+    if ((work.mods || []).indexOf('gamefantasy') >= 0) return true;
+    return false;
+  }
+
+  function hjAddGameLines(paras, ctx, work, n) {
+    if (!hjIsGameFantasy(work) || !paras.length) return paras;
+    const out = paras.slice();
+    const total = HJ_GAME_SYS_LINES.length;
+    const count = out.length >= 14 ? 2 : 1;
+    const fractions = count === 2 ? [0.42, 0.82] : [0.74];
+    const picks = [];
+    for (let i = 0; i < count; i++) {
+      const idx = (((hjHash(String(work.seed || 0) + ':sys') + (n - 1) * count + i) % total) + total) % total;
+      const line = hjFill(HJ_GAME_SYS_LINES[idx], ctx);
+      if (!line) continue;
+      const at = Math.max(1, Math.min(out.length - 1, Math.round(out.length * fractions[i])));
+      picks.push({ at: at, line: line });
+    }
+    picks.sort(function (a, b) { return b.at - a.at; });
+    picks.forEach(function (p) { out.splice(p.at, 0, p.line); });
+    return out;
+  }
+
   // 데모 모드 회차 생성 (순수 함수: DOM 접근 없음)
   // opts.final: 최종화 강제 / opts.side: 완결 후 외전
   function hjBuildChapter(work, n, opts) {
@@ -1770,6 +1849,7 @@
     ctx.modUse2 = hjModUseIndex(work, n, 2);
     const baseParas = hjCompose(blocks, ctx, work, limit, rng);
     let paras = hjAddTraitLines(baseParas, ctx, work, n);
+    if (hjIsGameFantasy(work)) paras = hjAddGameLines(paras, ctx, work, n);
     if (work.length === 'epic') paras = hjAddEpicLines(paras, ctx, work, n);
     const out = {
       n: n,
@@ -1788,7 +1868,7 @@
   // 5. 저장소 · 공용 상태
   // ------------------------------------------------------------------
   const STORAGE_KEY = 'hanjul.novel.v1';
-  const APP_VERSION = '1.8';
+  const APP_VERSION = '1.9';
   // v1.5부터는 별도 입력 없이 이 프록시 서버에 바로 연결합니다. (API 키는 저장소에 넣지 않음)
   const DEFAULT_PROXY_URL = 'https://hanjul-proxy.16a505374.workers.dev';
 
@@ -2965,6 +3045,7 @@
     if (work.primary && tagIds.indexOf(work.primary) < 0) tagIds.unshift(work.primary);
     const tagText = tagIds.map(hjLabel).join(', ');
     const hero = work.heroName || '';
+    const gameFantasy = hjIsGameFantasy(work) || /겜판|게임\s*판타지|상태창|\[시스템\]|레벨\s*업|퀘스트|랭커/.test(String(work.premise || ''));
     const L = [];
     L.push('너는 한국 웹소설 플랫폼 상위권 작가다. 아래 조건에 맞춰 한국어 웹소설 원고를 쓴다.');
     L.push('');
@@ -3055,6 +3136,23 @@
     L.push('3. 대사는 “ ” 로, 속마음은 「 」 로 표시한다.');
     L.push('4. 잔혹·선정적 묘사는 과하지 않게. 실제 인물 비방, 미성년자 성적 묘사 금지.');
     L.push('5. 분량을 지키고, 마지막 문단까지 완결된 문장으로 끝낸다.');
+    if (gameFantasy) {
+      L.push('');
+      L.push('[🎮 게임판타지 연출 규칙 — 반드시 지킨다]');
+      L.push('- 이 작품은 게임판타지다. 게임(가상현실·시스템·상태창)의 규칙이 현실처럼 살아 숨 쉬는 세계를 웹소설의 재미로 풀어낸다.');
+      L.push('- 게임 시스템 메시지와 상태창은 문단 하나를 통째로 써서, 아래처럼 대괄호 태그로 시작한다. (위 문체 규칙 2의 “제목·해설 금지”에서 시스템 문단만 예외다. 마크다운·이모지는 여전히 금지.)');
+      L.push('  [시스템] 알림 내용');
+      L.push('  [스킬 획득] 스킬 이름 — 효과');
+      L.push('  [레벨 업] Lv. 5 → Lv. 6');
+      L.push('  [퀘스트] 퀘스트 이름 — 목표 / 보상');
+      L.push('  [보상] 아이템·경험치');
+      L.push('  [알림] ...');
+      L.push('- 상태창은 한 문단 안에서 줄바꿈(\\n)으로 여러 줄을 적는다. 예: "[상태창]\\n이름: (주인공 이름)\\n레벨: Lv. 7\\n직업: ...\\nHP: 120 / 120 · MP: 60 / 60\\n보유 스킬: ..., ...\\n칭호: ..."');
+      L.push('- 상태창·시스템 메시지는 1화에는 2~4번, 2화부터는 1~3번만, 키 순간(각성·스킬 획득·레벨 업·퀘스트 수락과 완료·보상·강적 등장·랭킹 변동)에만 띄운다. 남발하지 말고 대사·묘사 사이에 자연스럽게 끼워 넣는다.');
+      L.push('- 시스템 문단 안의 수치(레벨·HP/MP·경험치·스킬·쿨타임·아이템·보상·랭킹)는 앞 화와 모순되지 않게 오르내린다. 레벨·보유 스킬·칭호는 갑자기 줄거나 바뀌지 않으며, 새 스킬은 [스킬 획득]·[보상]처럼 납득할 계기와 함께 얻는다.');
+      L.push('- 주변 유저·길드원·관리자·NPC들은 시스템 메시지에 놀라거나 의심하는 반응으로 게임 세계의 규칙과 서열을 드러내고, 주인공은 시스템의 허점·숨겨진 조건·버그를 영리하게 이용해 통쾌한 승리를 만든다.');
+      L.push('- 1화의 cast 와 이후 화의 canon 에는 인물 이름·역할과 함께 “주인공 상태: 레벨 OO, 보유 스킬 ..., 칭호 ...”처럼 주인공의 시스템 상태를 한 줄 덧붙여, 다음 화가 같은 레벨·스킬을 그대로 이어받게 한다.');
+    }
     if (isEpic) {
       L.push('');
       L.push('[📚 초장편 집필 규칙 — 5,000~8,000자+, 생략 없이 길고 묵직하게]');
@@ -3539,6 +3637,34 @@
     window.scrollTo(0, 0);
   }
 
+  // v1.9: 🎮 게임판타지 — [시스템]·[스킬 획득]·상태창 같은 게임 시스템 문단인지 판별 (리더 스타일링·TTS 공용)
+  const HJ_SYSTEM_HEAD_RE = /^\[(시스템|상태창|스킬\s*획득|스킬|레벨\s*업|레벨|퀘스트|보상|알림|경고|업적|칭호|아이템|튜토리얼|메시지|SYSTEM|QUEST|SKILL|LEVEL\s*UP|REWARD|NOTICE|WARNING)/i;
+  const HJ_SYSTEM_LINE_RE = /^(Lv\.?\s*\d+|레벨\s*[:：(]?\s*\d+|HP\s*[:：]|MP\s*[:：]|경험치\s*[:：]|직업\s*[:：]|칭호\s*[:：]|보유\s*스킬|상태\s*[:：]|이름\s*[:：]|전투력\s*[:：]|1위\s*[:：]|2위\s*[:：]|목표\s*[:：]|보상\s*[:：])/i;
+
+  function hjIsSystemPara(text) {
+    const s = String(text == null ? '' : text).trim();
+    if (!s) return false;
+    if (HJ_SYSTEM_HEAD_RE.test(s)) return true;
+    if (s.indexOf('\n') >= 0 && s.length <= 900) {
+      const lines = s.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (lines.length >= 2 && lines.length <= 14) {
+        let hits = 0;
+        lines.forEach(function (l) { if (HJ_SYSTEM_LINE_RE.test(l)) hits++; });
+        if (hits >= 2) return true;
+      }
+    }
+    return false;
+  }
+
+  // 시스템 문단을 소리로 읽을 때: [시스템] → “시스템.”, 줄바꿈 → 문장 구분
+  function hjSpeechText(text) {
+    const raw = String(text == null ? '' : text);
+    if (!hjIsSystemPara(raw)) return raw;
+    return raw
+      .replace(/^\s*\[([^\]]{1,20})\]\s*/gm, function (m, tag) { return tag.replace(/\s+/g, ' ') + '. '; })
+      .replace(/\s*\n+\s*/g, '. ');
+  }
+
   // v1.6: 전체 화를 한 권의 책처럼 이어 보기 (빼곡한 구분선 + 이어지는 문단 · 오디오북도 전체 화 연속 재생)
   function renderBookChapterView(w) {
     const chapters = w.chapters || [];
@@ -3557,7 +3683,7 @@
         const idx = flat.length;
         flat.push(text);
         const p = document.createElement('p');
-        p.className = 'para';
+        p.className = 'para' + (hjIsSystemPara(text) ? ' para-system' : '');
         p.tabIndex = 0;
         p.setAttribute('role', 'button');
         p.setAttribute('data-chapter', String(ci));
@@ -3717,7 +3843,7 @@
     ui.paraIdx = 0;
     (ch.paragraphs || []).forEach(function (text, i) {
       const p = document.createElement('p');
-      p.className = 'para';
+      p.className = 'para' + (hjIsSystemPara(text) ? ' para-system' : '');
       p.tabIndex = 0;
       p.setAttribute('role', 'button');
       p.setAttribute('aria-label', '문단 ' + (i + 1) + '부터 읽기');
@@ -4062,7 +4188,7 @@
     }
     tts.token++;
     const paras = (ch && ch.paragraphs) || [];
-    tts.paraChunks = paras.map(splitChunks);
+    tts.paraChunks = paras.map(function (p) { return splitChunks(hjSpeechText(p)); });
     tts.bases = [];
     let base = 0;
     tts.paraChunks.forEach(function (c) { tts.bases.push(base); base += c.length; });
@@ -5451,7 +5577,8 @@
   const WT_THEME_LABELS = {
     dragonkin: '드래곤', elf: '엘프', dwarf: '드워프', vampire: '뱀파이어', demonkin: '마족', beastkin: '수인',
     wizard: '마법사', paladin: '성기사', necromancer: '네크로맨서', alchemist: '연금술사', summoner: '정령사', ranger: '궁수', assassin: '암살자',
-    magictower: '마탑', dungeonraid: '던전', territory: '영지', demonking: '마왕', kingdomwar: '왕국·전쟁', academy: '아카데미'
+    magictower: '마탑', dungeonraid: '던전', territory: '영지', demonking: '마왕', kingdomwar: '왕국·전쟁', academy: '아카데미',
+    gamefantasy: '게임판타지'
   };
 
   const WT_PALETTES = {
@@ -5465,7 +5592,8 @@
     mist: { sky: ['#0f2428', '#2f5a60'], accent: '#d7f5ef', ground: '#0a171a' },
     rose: { sky: ['#3a1530', '#b4527a'], accent: '#ffd7e6', ground: '#1c0a17' },
     gold: { sky: ['#1a1406', '#8a6414'], accent: '#ffe9a8', ground: '#100d04' },
-    forest: { sky: ['#0d2414', '#3a6b3a'], accent: '#d8f5b8', ground: '#08160c' }
+    forest: { sky: ['#0d2414', '#3a6b3a'], accent: '#d8f5b8', ground: '#08160c' },
+    game: { sky: ['#070b1a', '#1c2f6e'], accent: '#6fe3ff', ground: '#050814' }
   };
 
   function wtMotifFor(det, traits, kit) {
@@ -5474,7 +5602,7 @@
     const rules = [
       ['dragonkin', 'dragon'], ['elf', 'elf'], ['dwarf', 'dwarf'], ['wizard', 'tower'], ['magictower', 'tower'],
       ['vampire', 'castle'], ['demonkin', 'flame'], ['demonking', 'flame'], ['sf', 'planet'], ['mystery', 'mist'],
-      ['romance', 'rose'], ['territory', 'forest'], ['murim', 'mist'], ['hunter', 'tower'], ['academy', 'gold'], ['kingdomwar', 'castle'], ['fantasy', 'castle']
+      ['romance', 'rose'], ['territory', 'forest'], ['murim', 'mist'], ['hunter', 'tower'], ['academy', 'gold'], ['kingdomwar', 'castle'], ['gamefantasy', 'game'], ['fantasy', 'castle']
     ];
     for (let i = 0; i < rules.length; i++) {
       if (ids.indexOf(rules[i][0]) >= 0) return { key: rules[i][1], pal: WT_PALETTES[rules[i][1]] || WT_PALETTES.castle, tag: rules[i][0] };
@@ -5549,6 +5677,17 @@
             '<ellipse cx="300" cy="190" rx="140" ry="52" fill="#0a2011"/>' +
             '<rect x="60" y="112" width="12" height="64" fill="#071408"/><rect x="284" y="106" width="12" height="70" fill="#071408"/>' +
             '<circle cx="66" cy="106" r="30" fill="#12361c"/><circle cx="290" cy="100" r="32" fill="#0f2e18"/>';
+    } else if (motif === 'game') {
+      // v1.9 게임판타지: 상태창 패널 + 경험치·체력 바 + 스킬 슬롯
+      art = '<rect x="96" y="58" width="168" height="112" rx="8" fill="#0c1330" stroke="' + accent + '" stroke-width="2" opacity="0.95"/>' +
+            '<rect x="110" y="72" width="84" height="8" rx="4" fill="' + accent + '" opacity="0.9"/>' +
+            '<rect x="110" y="90" width="60" height="6" rx="3" fill="' + accent + '" opacity="0.55"/>' +
+            '<rect x="110" y="104" width="132" height="10" rx="5" fill="#12204a"/>' +
+            '<rect x="110" y="104" width="96" height="10" rx="5" fill="' + accent + '" opacity="0.85"/>' +
+            '<rect x="110" y="126" width="46" height="6" rx="3" fill="' + accent + '" opacity="0.5"/>' +
+            '<rect x="110" y="142" width="46" height="14" rx="4" fill="#1d3a7a"/>' +
+            '<rect x="164" y="142" width="46" height="14" rx="4" fill="#1d3a7a"/>' +
+            '<rect x="218" y="142" width="24" height="14" rx="4" fill="' + accent + '" opacity="0.75"/>';
     } else {
       // default: castle + moon
       art = '<rect x="138" y="96" width="84" height="114" fill="#12081d"/>' +
