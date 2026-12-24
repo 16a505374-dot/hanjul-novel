@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1.4">
+  <link rel="stylesheet" href="styles.css?v=1.5">
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -132,6 +132,7 @@
               <button id="font-dec" class="tool-btn" type="button" aria-label="글자 작게" title="글자 작게">A−</button>
               <button id="font-inc" class="tool-btn" type="button" aria-label="글자 크게" title="글자 크게">A+</button>
               <button id="reader-theme" class="tool-btn" type="button" aria-label="다크 서재 / 종이책 전환" title="다크 서재 / 종이책 전환">🌙</button>
+              <button id="reader-delete" class="tool-btn danger" type="button" aria-label="이 소설 삭제" title="이 소설 삭제">🗑️</button>
             </div>
           </div>
           <div class="chapter-nav">
@@ -397,7 +398,7 @@
         </div>
 
         <p class="foot-credit">
-          한줄소설 v1.7 · 무료 정적 웹앱 · GitHub Pages<br>
+          한줄소설 v1.8 · 무료 정적 웹앱 · GitHub Pages<br>
           소설 생성: 내장 데모 엔진 / Google Gemini / Cloudflare Workers 프록시 · 음성 읽기: 기기 기본 TTS
         </p>
       </section>
@@ -494,6 +495,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=1.7"></script>
+  <script src="app.js?v=1.8"></script>
 </body>
 </html>

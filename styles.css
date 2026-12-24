@@ -7,9 +7,11 @@
   --font-ui: "Noto Sans KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
   --font-read: "Gowun Batang", "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif;
   --tabbar-h: 64px;
+  --header-h: 54px;
   --maxw: 560px;
   --reader-size: 18px;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
 }
 
 html[data-theme="dark"] {
@@ -156,7 +158,7 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 16px 9px;
+  padding: calc(10px + var(--safe-t)) 16px 9px;
   background: var(--bg-blur);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -204,6 +206,7 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
 
 .install-btn {
   padding: 6px 10px;
+  min-height: 34px;
   border-radius: 999px;
   border: 1px solid var(--accent);
   background: var(--accent-soft);
@@ -244,7 +247,7 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
 /* ---------- Main / views ---------- */
 .main {
   flex: 1;
-  padding: 16px 16px 28px;
+  padding: 16px 16px calc(var(--tabbar-h) + var(--safe-b) + 18px);
 }
 
 .view { display: none; }
@@ -390,7 +393,8 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
 
 .mini-btn {
   margin-left: auto;
-  padding: 6px 11px;
+  padding: 8px 12px;
+  min-height: 38px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -429,8 +433,10 @@ summary:focus-visible, .para:focus-visible, a:focus-visible {
 .tag-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 8px 12px;
+  min-height: 44px; /* v1.8: 엄지 탭 영역 44px */
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--chip-bg);
@@ -539,6 +545,10 @@ textarea:focus, input:focus, select:focus {
 .seg-btn {
   flex: 1;
   min-width: 0;
+  min-height: 44px; /* v1.8: 엄지 탭 영역 44px */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 9px 4px;
   border-radius: 10px;
   border: none;
@@ -639,7 +649,8 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
 .link-btn {
   background: none;
   border: none;
-  padding: 0;
+  padding: 6px 2px;
+  margin: -6px -2px;
   color: var(--accent-2);
   font-size: inherit;
   font-weight: 600;
@@ -653,6 +664,7 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   justify-content: center;
   gap: 5px;
   padding: 9px 13px;
+  min-height: 44px; /* v1.8: 엄지 탭 영역 44px */
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -663,15 +675,25 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   transition: border-color 0.15s ease, transform 0.12s ease;
 }
 .ghost-btn:active { transform: scale(0.96); }
-.ghost-btn.small { padding: 8px 11px; font-size: 12px; }
+.ghost-btn.small { padding: 8px 11px; min-height: 40px; font-size: 12px; }
 .ghost-btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
 
 /* ---------- Reader ---------- */
+/* v1.8: 읽는 중에도 위에 고정 — 삭제·글자 크기·테마를 스크롤 위치와 무관하게 바로 쓴다 */
 .reader-bar {
+  position: sticky;
+  top: calc(var(--header-h) + var(--safe-t));
+  z-index: 25;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
+  row-gap: 8px;
+  margin: -6px -16px 12px;
+  padding: 6px 16px;
+  background: var(--bg-blur);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 .pill {
   font-size: 11.5px;
@@ -682,9 +704,10 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   border-radius: 999px;
   white-space: nowrap;
 }
-.reader-tools { margin-left: auto; display: flex; gap: 5px; }
+.reader-tools { margin-left: auto; display: flex; gap: 5px; flex: 0 0 auto; }
 .chapter-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin: 0 0 14px;
@@ -706,6 +729,11 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   font-weight: 600;
   text-overflow: ellipsis;
 }
+/* select.select의 min-width(112px)를 덮어써 좁은 화면에서도 회차 바가 넘치지 않게 한다 */
+select.chapter-select {
+  flex: 1 1 84px;
+  min-width: 84px;
+}
 .tool-btn {
   min-width: 34px;
   height: 34px;
@@ -719,6 +747,10 @@ html[data-theme="paper"] .cta.secondary { color: var(--accent-2); }
   line-height: 1;
 }
 .tool-btn:active { transform: scale(0.94); }
+.tool-btn.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
 
 .book-head { margin-bottom: 6px; }
 
@@ -1153,9 +1185,18 @@ html[data-theme="paper"] .cta.finish { color: #06231a; }
   margin-top: 5px;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px 9px;
   font-size: 11.5px;
   color: var(--muted);
+}
+/* v1.8: 카드 맨 위(메타 줄 오른쪽)에도 삭제 — 회차 칩이 많아져도 스크롤 없이 바로 보인다 */
+.lib-meta .lib-del {
+  margin-left: auto;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  line-height: 1.3;
 }
 .lib-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .lib-preview {
@@ -1657,6 +1698,11 @@ html[data-theme="paper"] .cta.finish { color: #06231a; }
   #count-seg .seg-btn, #webtoon-count-seg .seg-btn { font-size: 16px; }
   .chapter-end-row { flex-direction: column; }
   .lib-actions .ghost-btn { font-size: 12px; }
+  /* v1.8: 360px 폭에서도 회차 바·상단 도구가 넘치지 않게 여백을 좀 더 줄인다 */
+  .chapter-nav { gap: 4px; }
+  .chapter-nav-btn { padding: 8px 7px; font-size: 11px; }
+  select.chapter-select { padding: 0 22px 0 8px; }
+  .reader-tools { gap: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

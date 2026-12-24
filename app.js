@@ -1,11 +1,14 @@
 /* ==========================================================================
-   한줄소설 · app.js (v1.7)
+   한줄소설 · app.js (v1.8)
    - 빌드 도구 없는 순수 HTML/CSS/JS (GitHub Pages)
    - 데모 엔진(무료·키 불필요) / Gemini API 직접 연결 / Cloudflare Workers 프록시
    - 음성 읽기: Web Speech API (speechSynthesis, ko-KR)
    - 저장: localStorage (서버 없음)
    - v1.7: 집필 중 화면 꺼짐 방지(Screen Wake Lock) · 앱 나갔다 와도 끊긴 화부터 자동 이어쓰기(Auto-Resume)
            · Worker jobId 캐시(v1.7)로 나가기 직전 요청한 화를 재호출 없이 받아오기
+   - v1.8: 리더 상단 바 sticky + 상단 🗑️ 삭제 버튼(스크롤 위치와 무관) · 내 서재 카드 상단 삭제 ·
+           좁은 화면(360px) 회차 바·읽기 상단 바 넘침 수정 · 고정 탭바에 가려지던 화면 하단 여백 수정 ·
+           iOS 홈 화면(PWA) 상단 안전영역 · 현재 작품 삭제 후 리더 탭에서 남은 작품 자동 열기
    ========================================================================== */
 (function () {
   'use strict';
@@ -1785,7 +1788,7 @@
   // 5. 저장소 · 공용 상태
   // ------------------------------------------------------------------
   const STORAGE_KEY = 'hanjul.novel.v1';
-  const APP_VERSION = '1.7';
+  const APP_VERSION = '1.8';
   // v1.5부터는 별도 입력 없이 이 프록시 서버에 바로 연결합니다. (API 키는 저장소에 넣지 않음)
   const DEFAULT_PROXY_URL = 'https://hanjul-proxy.16a505374.workers.dev';
 
@@ -1913,7 +1916,7 @@
     'view-create', 'view-reader', 'view-library', 'view-settings',
     'create-form', 'tag-chips', 'btn-random-theme', 'premise-input', 'premise-count', 'example-cards',
     'length-hint', 'length-seg', 'style-hint', 'style-seg', 'count-hint', 'count-seg', 'hero-input', 'btn-generate', 'create-mode-note',
-    'reader-empty', 'reader-article', 'reader-back', 'btn-prev-chapter', 'chapter-select', 'btn-next-chapter-top', 'chapter-pill', 'font-dec', 'font-inc', 'reader-theme',
+    'reader-empty', 'reader-article', 'reader-back', 'btn-prev-chapter', 'chapter-select', 'btn-next-chapter-top', 'chapter-pill', 'font-dec', 'font-inc', 'reader-theme', 'reader-delete',
     'reader-tags', 'reader-title', 'reader-premise', 'reader-brief', 'brief-body',
     'ch-label', 'ch-title', 'story', 'end-label', 'btn-next-chapter', 'btn-export-txt', 'btn-go-library', 'end-note',
     'reader-cont-write', 'reader-cont-hint', 'reader-count-seg', 'btn-read-all', 'btn-book-mode',
@@ -2045,6 +2048,22 @@
       else b.removeAttribute('aria-current');
     });
     if (tab === 'reader') {
+      // v1.8: 읽던 작품이 없어졌지만 서재에 남은 작품이 있으면 빈 화면 대신 그 작품을 펼친다
+      if (!currentWork() && state.works.length) {
+        const lastId = state.settings.lastWorkId;
+        let pick = lastId ? state.works.find(function (x) { return x.id === lastId; }) : null;
+        if (!pick) {
+          pick = state.works.slice().sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); })[0];
+        }
+        if (pick && pick.chapters && pick.chapters.length) {
+          ui.workId = pick.id;
+          ui.chIdx = pick.chapters.length - 1;
+          ui.paraIdx = 0;
+          ui.bookMode = false;
+          state.settings.lastWorkId = pick.id;
+          saveState();
+        }
+      }
       renderReader(false);
       E.player.hidden = !currentChapter();
     } else {
@@ -3750,7 +3769,8 @@
     if (E.btnPrevChapter) E.btnPrevChapter.disabled = (ui.chIdx <= 0);
     if (E.btnNextChapterTop) {
       const rn = readerContCount();
-      E.btnNextChapterTop.textContent = hasNext ? '다음 화 ⏭' : (completed ? '✨ 외전 쓰기' : ('➕ ' + (rn > 1 ? rn + '화 연속' : '다음 화') + ' 쓰기'));
+      // v1.8: 좁은 화면에서 회차 바가 넘치지 않도록 상단 버튼 라벨을 짧게
+      E.btnNextChapterTop.textContent = hasNext ? '다음 화 ⏭' : (completed ? '✨ 외전' : ('➕ ' + (rn > 1 ? rn + '화 연속' : '다음 화')));
     }
 
     E.readerBrief.open = false;
@@ -4737,7 +4757,7 @@
           if (atLast && !completed) {
             E.btnNextChapter.textContent = readerNextWriteLabel(ch);
             const rn = readerContCount();
-            if (E.btnNextChapterTop) E.btnNextChapterTop.textContent = '➕ ' + (rn > 1 ? rn + '화 연속' : '다음 화') + ' 쓰기';
+            if (E.btnNextChapterTop) E.btnNextChapterTop.textContent = '➕ ' + (rn > 1 ? rn + '화 연속' : '다음 화');
           }
         }
       });
@@ -4750,6 +4770,12 @@
     E.fontDec.addEventListener('click', function () { setFontSize(state.settings.fontSize - 1); });
     E.fontInc.addEventListener('click', function () { setFontSize(state.settings.fontSize + 1); });
     E.readerTheme.addEventListener('click', toggleTheme);
+    if (E.readerDelete) {
+      E.readerDelete.addEventListener('click', function () {
+        const w = currentWork();
+        if (w) deleteWork(w);
+      });
+    }
     E.ttsPlay.addEventListener('click', togglePlay);
     E.ttsStop.addEventListener('click', function () { stopTts(); });
     E.ttsPrev.addEventListener('click', function () { movePara(-1); });
@@ -4908,6 +4934,14 @@
     m2.textContent = modeLabel(w.mode);
     meta.appendChild(m1);
     meta.appendChild(m2);
+    // v1.8: 삭제는 카드 맨 위(제목·메타 줄 오른쪽)에 — 회차가 많아도 스크롤 없이 바로 찾는다
+    const bDel = document.createElement('button');
+    bDel.type = 'button';
+    bDel.className = 'ghost-btn small danger lib-del';
+    bDel.textContent = '🗑️ 삭제';
+    bDel.setAttribute('aria-label', '「' + (w.title || '제목 없는 소설') + '」 삭제');
+    bDel.addEventListener('click', function () { deleteWork(w); });
+    meta.appendChild(bDel);
     card.appendChild(meta);
 
     const tags = document.createElement('div');
@@ -4965,14 +4999,8 @@
     bTxt.className = 'ghost-btn';
     bTxt.textContent = '💾 TXT';
     bTxt.addEventListener('click', function () { exportWork(w); });
-    const bDel = document.createElement('button');
-    bDel.type = 'button';
-    bDel.className = 'ghost-btn danger';
-    bDel.textContent = '🗑️ 삭제';
-    bDel.addEventListener('click', function () { deleteWork(w); });
     actions.appendChild(bOpen);
     actions.appendChild(bTxt);
-    actions.appendChild(bDel);
     card.appendChild(actions);
 
     return card;
@@ -4989,7 +5017,7 @@
     if (!ok) return;
     const idx = state.works.findIndex(function (x) { return x.id === w.id; });
     if (idx >= 0) state.works.splice(idx, 1);
-    if (ui.workId === w.id) { ui.workId = null; ui.chIdx = 0; ui.paraIdx = 0; }
+    if (ui.workId === w.id) { ui.workId = null; ui.chIdx = 0; ui.paraIdx = 0; ui.bookMode = false; stopTts(true); }
     if (state.settings.lastWorkId === w.id) state.settings.lastWorkId = '';
     saveState();
     renderReader(false);
@@ -5862,14 +5890,26 @@
     toast('🎨 내 웹툰 보관함에 저장했어요!');
   }
 
+  // v1.8: 소설 삭제와 같이 한 번 묻고 지운다 — 잘못 눌러도 바로 사라지지 않게
   function deleteWebtoon(id) {
-    const idx = webtoons.findIndex(function (x) { return x.id === id; });
-    if (idx < 0) return;
-    webtoons.splice(idx, 1);
-    saveWebtoons();
-    if (wtUi.current && wtUi.current.id === id) { wtUi.savedId = null; if (E.btnWebtoonSave) E.btnWebtoonSave.textContent = '💾 보관함에 저장'; }
-    renderWebtoonLibrary();
-    toast('웹툰을 삭제했어요.');
+    const target = webtoons.find(function (x) { return x.id === id; });
+    if (!target) return;
+    confirmDialog({
+      title: '웹툰을 삭제할까요?',
+      message: '「' + (target.title || '제목 없는 웹툰') + '」 ' + (target.cuts || 0) + '컷을 보관함에서 지워요.\n되돌릴 수 없어요.',
+      okLabel: '🗑️ 삭제',
+      cancelLabel: '취소',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      const idx = webtoons.findIndex(function (x) { return x.id === id; });
+      if (idx < 0) return;
+      webtoons.splice(idx, 1);
+      saveWebtoons();
+      if (wtUi.current && wtUi.current.id === id) { wtUi.savedId = null; if (E.btnWebtoonSave) E.btnWebtoonSave.textContent = '💾 보관함에 저장'; }
+      renderWebtoonLibrary();
+      toast('웹툰을 삭제했어요.');
+    });
   }
 
   function wtShowGenOverlay(title, steps) {
