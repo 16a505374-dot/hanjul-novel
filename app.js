@@ -4736,22 +4736,22 @@
       },
       1: {
         shot: 'action', side: 'left', sfx: '쾅!',
-        narration: '{bossGroup}의 그림자가 {place1}을(를) 덮쳤다! 주민들이 흩어지고, 공기가 무겁게 가라앉았다.',
+        narration: '{bossGroup}의 그림자가 {place1}을 덮쳤다! 주민들이 흩어지고, 공기가 무겁게 가라앉았다.',
         bubbles: [{ side: 'left', name: ctx.friendName || '동료', text: '큰일이야! 저걸 봐!' }]
       },
       2: {
         shot: 'close', side: 'right', sfx: '번쩍!',
-        narration: '{hero}, 눈을 뜨다. 손안의 {item}이(가) 묵직하게 빛났다. — {traits}의 힘이 깨어난다.',
+        narration: '{hero}, 눈을 뜨다. 손안의 {item}이 묵직하게 빛났다. — {traits}의 힘이 깨어난다.',
         bubbles: [{ side: 'right', name: hero, text: '이 힘은… 내 거야.' }]
       },
       3: {
         shot: 'action', side: 'left', sfx: '쿠궁!',
-        narration: '{skill1}이(가) {place2}를 가로질렀다! 적의 대열이 순식간에 무너진다.',
+        narration: '{skill1}이 {place2}를 가로질렀다! 적의 대열이 순식간에 무너진다.',
         bubbles: [{ side: 'left', name: ctx.bossName || '적', text: '겨우 그 정도인가…!' }]
       },
       4: {
         shot: 'wide', side: 'right', sfx: '두근',
-        narration: '{friendName}이(가) 곁에 섰다. “혼자 싸우지 마. 나도 있어.”',
+        narration: '{friendName}이 곁에 섰다. “혼자 싸우지 마. 나도 있어.”',
         bubbles: [{ side: 'left', name: ctx.friendName || '동료', text: '같이 가자, {hero}!' }]
       },
       5: {
@@ -4761,7 +4761,7 @@
       },
       6: {
         shot: 'wide', side: 'left', sfx: '',
-        narration: '{bossName}이(가) 물러갔다. {school}에 다시 빛이 들고, 사람들의 환호가 울렸다.',
+        narration: '{bossName}이 물러갔다. {school}에 다시 빛이 들고, 사람들의 환호가 울렸다.',
         bubbles: [{ side: 'left', name: ctx.friendName || '동료', text: '해냈어…! 진짜 해냈어!' }]
       },
       7: {
