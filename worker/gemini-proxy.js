@@ -1,5 +1,7 @@
 /**
  * 한줄소설 — Cloudflare Workers 무료 프록시 (Gemini API 키 숨김용 + AI 오디오북 TTS)
+ * v1.6: 📚 초장편(5,000~8,000자+) 대응 — maxTokens 상한 16384 → 32768,
+ *       모델이 토큰 상한을 400으로 거부하면 16384 → 8192로 안전 폴백, GET /health 버전 확인.
  * ---------------------------------------------------------------------------
  * 이 Worker는 API 키를 Worker의 비밀값(Secret)에 숨겨 두고,
  * 앱(브라우저)은 이 Worker 주소만 호출하게 해 줍니다.
@@ -25,8 +27,9 @@
  *     설정 → 프록시 서버 URL 에 붙여넣고 [연결 테스트]를 누릅니다.
  *
  * [라우트]
+ *  GET  /health                         Worker 버전 확인 (200 { ok, worker, version, maxTokensCap })
  *  POST /            (또는 /generate)  소설 생성
- *      요청 { "prompt": "...", "maxTokens": 8192, "temperature": 0.95, "json": true }
+ *      요청 { "prompt": "...", "maxTokens": 16384, "temperature": 0.95, "json": true }
  *      응답 200 { "text": "...", "finishReason": "STOP" }
  *  POST /tts                            AI 오디오북 (성우급 TTS)
  *      요청 { "text": "읽을 문장", "format": "json" | "binary", "voice": "(선택)" }
@@ -37,6 +40,9 @@
  * ---------------------------------------------------------------------------
  */
 
+const WORKER_VERSION = '1.6';
+const MAX_OUTPUT_TOKENS_CAP = 32768;      // v1.6: 초장편(5,000~8,000자+) 대응 상한
+const MAX_OUTPUT_TOKENS_DEFAULT = 16384;  // 기본값도 16384 이상으로 상향
 const DEFAULT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_INTERACTIONS_MODEL = 'gemini-4-hydrogen';
 // Interactions API(AQ. 키) 자동 폴백 순서 — 2026-12-24 실제 키로 gemini-flash-lite-latest·gemini-3.1-flash-lite 응답 확인.
@@ -339,7 +345,7 @@ async function handleGenerateInteractions(prompt, env, opts) {
 
   async function request(m, flags) {
     const payload = { model: m, input: prompt, store: false };
-    const gc = { max_output_tokens: Math.max(64, Math.min(Math.round(opts.maxTokens), 65536)) };
+    const gc = { max_output_tokens: Math.max(64, Math.min(Math.round(flags.maxTokens), 65536)) };
     if (flags.useResponseFormat) payload.response_format = { type: 'text', mime_type: 'application/json' };
     if (flags.useThinking) gc.thinking_level = 'low';
     if (Object.keys(gc).length) payload.generation_config = gc;
@@ -359,18 +365,24 @@ async function handleGenerateInteractions(prompt, env, opts) {
   for (let ci = 0; ci < candidates.length; ci++) {
     const model = candidates[ci];
     lastModel = model;
-    const flags = { useResponseFormat: wantJson, useThinking: supportsInteractionsThinkingLevel(model) };
+    const flags = { useResponseFormat: wantJson, useThinking: supportsInteractionsThinkingLevel(model), maxTokens: opts.maxTokens };
     let out = null;
     let netErr = '';
     try {
       out = await request(model, flags);
       let guard = 0;
-      while (!out.res.ok && guard < 4) {
+      while (!out.res.ok && guard < 5) {
         guard++;
         const status = out.res.status;
         const msg = interactionErrorText(out.data);
         // 503(high demand)·500·429 등 → 이 모델은 접고 다음 여유 모델로 폴백
         if (isOverloadOrRateError(status, msg)) break;
+        // v1.6: max_output_tokens 상한 초과 400 → 16384 → 8192로 낮춰 재시도
+        if (status === 400 && flags.maxTokens > 8192 && /max[_ ]?output[_ ]?tokens|too many tokens|exceeds|maximum/i.test(msg)) {
+          flags.maxTokens = (flags.maxTokens > 16384) ? 16384 : 8192;
+          out = await request(model, flags);
+          continue;
+        }
         if (status === 400 && flags.useResponseFormat && /response_format|response format|mime_type|mime type|unknown name|invalid json/i.test(msg)) {
           flags.useResponseFormat = false;
           out = await request(model, flags);
@@ -444,8 +456,8 @@ async function handleGenerate(body, env) {
 
   const wantJson = !(body && body.json === false);
   const maxTokens = (body && typeof body.maxTokens === 'number')
-    ? Math.min(Math.max(Math.round(body.maxTokens), 64), 16384)
-    : 8192;
+    ? Math.min(Math.max(Math.round(body.maxTokens), 64), MAX_OUTPUT_TOKENS_CAP)
+    : MAX_OUTPUT_TOKENS_DEFAULT;
 
   // AQ.… 새 키는 Interactions API(/v1beta/interactions, x-goog-api-key)를 사용한다.
   if (authKey) {
@@ -483,12 +495,22 @@ async function handleGenerate(body, env) {
   let out;
   try {
     out = await callGemini();
-    if (!out.res.ok && out.res.status === 400 && generationConfig.thinkingConfig) {
+    let guard = 0;
+    while (!out.res.ok && out.res.status === 400 && guard < 4) {
+      guard++;
       const msg = (out.data && out.data.error && out.data.error.message) ? out.data.error.message : '';
-      if (/think|unknown name|invalid/i.test(msg)) {
+      // v1.6: maxOutputTokens 상한 초과 400 → 16384 → 8192로 낮춰 재시도
+      if (generationConfig.maxOutputTokens > 8192 && /max[_ ]?output[_ ]?tokens|too many tokens|exceeds|maximum/i.test(msg)) {
+        generationConfig.maxOutputTokens = (generationConfig.maxOutputTokens > 16384) ? 16384 : 8192;
+        out = await callGemini();
+        continue;
+      }
+      if (generationConfig.thinkingConfig && /think|unknown name|invalid/i.test(msg)) {
         delete generationConfig.thinkingConfig;
         out = await callGemini();
+        continue;
       }
+      break;
     }
   } catch (err) {
     return json({ error: { message: 'Gemini API 호출에 실패했습니다: ' + String((err && err.message) || err), code: 502 } }, 502, env);
@@ -521,6 +543,16 @@ export default {
     env = env || {};
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(env) });
+    }
+    // v1.6: 배포 버전 확인용 (키·비밀값 없이 공개 정보만)
+    if (request.method === 'GET') {
+      let gp = '/';
+      try { gp = new URL(request.url).pathname || '/'; } catch (err) { gp = '/'; }
+      gp = gp.replace(/\/+$/, '') || '/';
+      if (gp === '/health') {
+        return json({ ok: true, worker: 'hanjul-proxy', version: WORKER_VERSION, maxTokensCap: MAX_OUTPUT_TOKENS_CAP }, 200, env);
+      }
+      return json({ error: 'POST 요청만 지원합니다.' }, 405, env);
     }
     if (request.method !== 'POST') {
       return json({ error: 'POST 요청만 지원합니다.' }, 405, env);

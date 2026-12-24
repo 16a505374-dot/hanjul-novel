@@ -1,5 +1,5 @@
 /* ==========================================================================
-   한줄소설 · app.js (v1.5)
+   한줄소설 · app.js (v1.6)
    - 빌드 도구 없는 순수 HTML/CSS/JS (GitHub Pages)
    - 데모 엔진(무료·키 불필요) / Gemini API 직접 연결 / Cloudflare Workers 프록시
    - 음성 읽기: Web Speech API (speechSynthesis, ko-KR)
@@ -54,10 +54,12 @@
     { id: 'comic', label: '유쾌·코믹', hint: '재치 있는 속마음과 웃음 포인트', ai: '가볍고 유쾌한 코믹 문체. 재치 있는 속마음과 대사, 과장된 리액션, 읽는 내내 미소가 나는 전개.' }
   ];
 
+  // v1.6: 📚 초장편(5,000~8,000자+) 추가 · 출력 토큰 상한 상향(길게 16384 / 초장편 24576)
   const HJ_LENGTHS = [
-    { id: 'short', label: '짧게', hint: '8문단 안팎 · 약 3분', paras: '7~9개', chars: '1,800~2,400자', maxTokens: 6144 },
-    { id: 'normal', label: '보통', hint: '12문단 안팎 · 약 5분', paras: '11~14개', chars: '2,800~3,800자', maxTokens: 8192 },
-    { id: 'long', label: '길게', hint: '16문단 안팎 · 약 7분', paras: '15~19개', chars: '4,000~5,200자', maxTokens: 12288 }
+    { id: 'short', label: '짧게', hint: '8문단 안팎 · 약 3분', paras: '7~9개', sentences: '3~5문장', chars: '1,800~2,400자', maxTokens: 6144 },
+    { id: 'normal', label: '보통', hint: '12문단 안팎 · 약 5분', paras: '11~14개', sentences: '3~5문장', chars: '2,800~3,800자', maxTokens: 8192 },
+    { id: 'long', label: '길게', hint: '16문단 안팎 · 약 7분', paras: '15~19개', sentences: '3~5문장', chars: '4,000~5,200자', maxTokens: 16384 },
+    { id: 'epic', label: '📚 초장편', hint: '5,000~8,000자+ · 30문단 안팎 · 약 15분+', paras: '28~36개', sentences: '5~8문장', chars: '5,000~8,000자 이상', maxTokens: 24576, maxParas: 40, epic: true }
   ];
 
   const HJ_SPEEDS = [0.8, 1.0, 1.2, 1.5, 1.8];
@@ -1588,7 +1590,7 @@
 
   function hjLengthLimit(len) {
     if (len === 'short') return 0;
-    if (len === 'long') return 2;
+    if (len === 'long' || len === 'epic') return 2;
     return 1;
   }
 
@@ -1657,6 +1659,50 @@
     return out;
   }
 
+  // v1.6: 📚 초장편 전용 데모 확장 문단 — 기존 회차 문단 사이에 고르게 끼워 넣어
+  // 묘사·대화·심리 호흡을 늘린다 (실제 AI 초장편은 프롬프트로 5,000~8,000자+를 요구).
+  const HJ_EPIC_LINES = [
+    '아침 햇살이 {place1}의 지붕들을 비스듬히 스쳤다. 밤사이 내린 이슬이 처마 끝에서 한 방울씩 떨어져 돌바닥에 작은 소리를 냈다. {hero}는 그 소리를 하나하나 세며 긴장을 다스렸다.',
+    '멀리서 종소리가 낮게 울렸다. {school}의 아침이 시작되는 신호였다. 길가의 상인들이 천막을 걷고 구경꾼들이 하나둘 모여들며, 오늘의 이야기가 천천히 무대 위로 올라오기 시작했다.',
+    '“너, 어젯밤 잠은 잤어?” {friendName}의 물음에 {hero}는 대답 대신 어깨를 으쓱했다. “자긴 뭘 잤어. 눈만 감았다 떴지.” 입은 그렇게 놀려도, 사실은 거의 뜬눈으로 밤을 새운 참이었다.',
+    '「이대로 가다가 또 실패하면 어쩌지.」 속마음이 짐승처럼 물고 늘어졌다. 그러나 {hero}는 흔들리는 시선을 붙잡고 한 걸음씩 발을 내디뎠다. 물러선다고 달라지는 것은 아무것도 없었다.',
+    '대화는 길게 이어졌다. {friendName}는 어제의 소문을 과장된 목소리로 흉내 내며 떠들었고, {hero}는 가끔 웃으며 짧게 받아쳤다. 그 작은 농담들이 어깨에 얹힌 무게를 조금씩 덜어 주었다.',
+    '바람이 방향을 바꾸자 {place1} 너머의 나무들이 한꺼번에 몸을 기울였다. 잎사귀가 부딪히는 소리가 파도처럼 밀려왔다. 그 속에서 {hero}는 누군가의 묵직한 시선을 느꼈다.',
+    '“그 눈빛이면, 아직 포기하지 않은 모양이군.” {rivalName}가 팔짱을 낀 채 길 위를 막아섰다. “기대는 안 한다. 하지만… 재미없게 지지는 말아 줘.” 그 말이 반가울 리 없는데도 이상하게 등이 뜨거워졌다.',
+    '주변의 소음이 한순간 멀어졌다. 절벽 위에서 내려다보는 듯한 고요 속에서 {hero}는 천천히 숨을 들이마셨다. 손끝에 감도는 {powerA}의 온기가 핏줄을 타고 어깨로 흘러넘쳤다.',
+    '“다들, 내 뒤에 있어.” {hero}의 목소리는 낮았지만 그 자리에 닿자마자 수군거림이 뚝 끊겼다. 발걸음이 흩어지고, 누군가가 숨을 삼키는 소리만 남았다.',
+    '한순간 모든 것이 느리게 흘렀다. 날아오는 파편, 눕혀지는 풀, 허공에 걸린 먼지 한 톨까지. {hero}는 그 사이로 정확히 한 걸음을 내딛어, 누구보다 먼저 손을 뻗었다.',
+    '“와… 진짜로 해냈어.” {friendName}의 입에서 새어 나온 말은 거의 탄성에 가까웠다. 구경꾼들도 저마다 얼굴이 굳어, 누가 먼저 말을 꺼내지 못하고 서로의 눈치만 살폈다.',
+    '“우연이 두 번 겹치면 그건 실력이지.” 낯선 노인의 말이 사람들 사이로 흘렀다. {hero}는 대답하지 않았다. 그저 먼지 묻은 소매를 톡톡 털고, 다음을 향해 고개를 들었다.',
+    '해가 기울기 시작했다. 길게 늘어진 그림자들이 {hero}의 발끝에 모여들었다. 뒤돌아보면, 오늘 하루의 흔적이 성벽 위에 길고 진하게 남아 있었다.',
+    '그날 밤, {hero}는 풀리지 않는 생각에 잠겨 창가에 앉아 있었다. 오늘의 승리는 시작에 불과했다. 더 큰 그림자가 천천히, 그러나 분명하게 다가오고 있었다.',
+    '“너답지 않게 고민하는 얼굴이네.” {friendName}가 따뜻한 차 한 잔을 밀어 주었다. “먹고 생각해. 배고프면 다 안 좋게 보인다?” {hero}는 피식 웃으며 찻잔을 받았다.',
+    '찻잔 안에서 수증기가 가늘게 피어올랐다. {hero}는 그 온기를 손바닥에 느끼며, 내일이면 또 한 번 벽 앞에 서야 한다는 사실을 천천히 받아들였다.'
+  ];
+
+  function hjAddEpicLines(paras, ctx, work, n) {
+    const base = paras.slice();
+    if (base.length < 3) return base;
+    const total = HJ_EPIC_LINES.length;
+    const offset = hjHash(String(work.seed || 0) + ':epic:' + n) % total;
+    const lines = [];
+    for (let i = 0; i < total; i++) {
+      const t = hjFill(HJ_EPIC_LINES[(offset + i) % total], ctx);
+      if (t) lines.push(t);
+    }
+    if (!lines.length) return base;
+    const out = [];
+    const gaps = base.length - 1;   // 마지막 문단(훅) 앞까지의 사이칸
+    let li = 0;
+    for (let i = 0; i < base.length; i++) {
+      out.push(base[i]);
+      if (i >= gaps) break;
+      const upto = Math.round((i + 1) * lines.length / gaps);
+      while (li < upto && li < lines.length) { out.push(lines[li]); li++; }
+    }
+    return out;
+  }
+
   // 데모 모드 회차 생성 (순수 함수: DOM 접근 없음)
   // opts.final: 최종화 강제 / opts.side: 완결 후 외전
   function hjBuildChapter(work, n, opts) {
@@ -1718,7 +1764,8 @@
     ctx.modUse1 = hjModUseIndex(work, n, 1);
     ctx.modUse2 = hjModUseIndex(work, n, 2);
     const baseParas = hjCompose(blocks, ctx, work, limit, rng);
-    const paras = hjAddTraitLines(baseParas, ctx, work, n);
+    let paras = hjAddTraitLines(baseParas, ctx, work, n);
+    if (work.length === 'epic') paras = hjAddEpicLines(paras, ctx, work, n);
     const out = {
       n: n,
       title: chTitle,
@@ -1736,7 +1783,7 @@
   // 5. 저장소 · 공용 상태
   // ------------------------------------------------------------------
   const STORAGE_KEY = 'hanjul.novel.v1';
-  const APP_VERSION = '1.5';
+  const APP_VERSION = '1.6';
   // v1.5부터는 별도 입력 없이 이 프록시 서버에 바로 연결합니다. (API 키는 저장소에 넣지 않음)
   const DEFAULT_PROXY_URL = 'https://hanjul-proxy.16a505374.workers.dev';
 
@@ -1767,7 +1814,9 @@
     selectedTags: new Set(),
     style: 'cider',
     length: 'normal',
-    chapterCount: 1,
+    chapterCount: 5,          // v1.6: 5화 연속이 기본 추천
+    readerCount: 5,           // 리더의 연속 집필 화수 (5화 기본 추천)
+    bookMode: false,          // 리더: 전체 화를 책처럼 이어 보기
     workId: null,
     chIdx: 0,
     paraIdx: 0,
@@ -1865,6 +1914,7 @@
     'reader-empty', 'reader-article', 'reader-back', 'btn-prev-chapter', 'chapter-select', 'btn-next-chapter-top', 'chapter-pill', 'font-dec', 'font-inc', 'reader-theme',
     'reader-tags', 'reader-title', 'reader-premise', 'reader-brief', 'brief-body',
     'ch-label', 'ch-title', 'story', 'end-label', 'btn-next-chapter', 'btn-export-txt', 'btn-go-library', 'end-note',
+    'reader-cont-write', 'reader-cont-hint', 'reader-count-seg', 'btn-read-all', 'btn-book-mode',
     'library-count', 'library-list', 'library-empty',
     'mode-cards', 'gemini-fields', 'gemini-key', 'key-show', 'gemini-model',
     'proxy-fields', 'proxy-url', 'proxy-token', 'btn-test-connection', 'test-result',
@@ -1881,7 +1931,7 @@
     'btn-webtoon-back', 'btn-webtoon-read-book',
     'webtoon-library-list', 'webtoon-library-empty', 'webtoon-library-count',
     'webtoon-gen-overlay', 'webtoon-gen-title', 'webtoon-gen-step',
-    'gen-overlay', 'gen-title', 'gen-step', 'gen-tip',
+    'gen-overlay', 'gen-title', 'gen-step', 'gen-tip', 'btn-cancel-gen', 'gen-note',
     'modal', 'modal-title', 'modal-message', 'modal-detail', 'modal-actions',
     'toast'
   ];
@@ -2023,6 +2073,8 @@
     E.genTitle.textContent = title || '소설을 쓰고 있어요…';
     E.genStep.textContent = genSteps[0];
     E.genTip.textContent = tip || GEN_TIPS[Math.floor(Math.random() * GEN_TIPS.length)];
+    if (E.btnCancelGen) { E.btnCancelGen.disabled = false; E.btnCancelGen.textContent = '⏹ 중단'; }
+    if (E.genNote) E.genNote.hidden = false;
     E.genOverlay.hidden = false;
     genTimer = setInterval(function () {
       genStepIdx = Math.min(genStepIdx + 1, genSteps.length - 1);
@@ -2151,7 +2203,9 @@
     return v === 'final' ? HJ_FINAL_CHAPTERS : Math.max(1, Number(v) || 1);
   }
   function hjCountLabel(v) {
-    return v === 'final' ? '완결' : ((Number(v) || 1) + '화');
+    if (v === 'final') return '완결';
+    if (Number(v) === 5) return '5화 ⭐';
+    return ((Number(v) || 1) + '화');
   }
   // 현재 회차 수에서 완결 목표 화수 (5화 미만 → 10화, 10화 미만 → 12화, 그 이상 → +3화)
   function hjCompletionTarget(w) {
@@ -2166,7 +2220,7 @@
     const v = ui.chapterCount || 1;
     let hint = '1화만 빠르게';
     if (v === 3) hint = '3화 연속 — 앞 화 요약을 이어서';
-    else if (v === 5) hint = '5화 연속 — 한 권으로 저장';
+    else if (v === 5) hint = '5화 연속 — 기본 추천 · 한 권으로 저장';
     else if (v === 10) hint = '10화 연속 — 장편 한 권 통째로';
     else if (v === 'final') hint = '완결(' + HJ_FINAL_CHAPTERS + '화) — 최종화·에필로그까지';
     if (E.countHint) E.countHint.textContent = hint;
@@ -2241,7 +2295,7 @@
 
   function initCreateView() {
     renderTagChips();
-    renderSeg(E.lengthSeg, HJ_LENGTHS.map(function (l) { return { id: l.id, label: l.label }; }), ui.length, function (id) {
+    renderSeg(E.lengthSeg, HJ_LENGTHS.map(function (l) { return { id: l.id, label: l.label, title: l.label + ' (' + l.chars + ') — ' + l.paras + ' 문단' }; }), ui.length, function (id) {
       ui.length = id;
       markSeg(E.lengthSeg, id);
       updateLengthHint();
@@ -2252,7 +2306,7 @@
       updateStyleHint();
     });
     renderSeg(E.countSeg, HJ_CHAPTER_COUNTS.map(function (v) {
-      return { id: String(v), label: hjCountLabel(v), title: v === 'final' ? ('완결(' + HJ_FINAL_CHAPTERS + '화) — 최종화·에필로그까지') : (v + '화 연속 생성') };
+      return { id: String(v), label: hjCountLabel(v), title: v === 'final' ? ('완결(' + HJ_FINAL_CHAPTERS + '화) — 최종화·에필로그까지') : (Number(v) === 5 ? '5화 연속 생성 (기본 추천)' : (v + '화 연속 생성')) };
     }), String(ui.chapterCount), function (id) {
       ui.chapterCount = (id === 'final') ? 'final' : (Number(id) || 1);
       markSeg(E.countSeg, String(ui.chapterCount));
@@ -2277,8 +2331,8 @@
   function afterNewWorkFormReset() {
     ui.selectedTags = new Set();
     syncTagChips();
-    ui.chapterCount = 1;
-    if (E.countSeg) markSeg(E.countSeg, '1');
+    ui.chapterCount = 5;
+    if (E.countSeg) markSeg(E.countSeg, '5');
     updateCountHint();
     updateGenerateBtnLabel();
     E.premiseInput.value = '';
@@ -2297,6 +2351,20 @@
   const GEMINI_INTERACTIONS_FALLBACK_MODELS = ['gemini-flash-lite-latest', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
   let interactionsFallbackNotified = false;
   const GEMINI_LEGACY_DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+
+  // v1.6: 초장편(5,000~8,000자+) 대응 — 출력 토큰 상한을 32768까지 허용하고,
+  // 모델이 상한을 400으로 거부하면 16384 → 8192로 안전하게 낮춰 다시 시도한다.
+  const MAX_OUTPUT_TOKENS_CAP = 32768;
+  const MAX_OUTPUT_TOKENS_DEFAULT = 16384;
+  let genRun = null;   // 진행 중인 생성 작업 { cancelled, controller }
+  function activeFetchSignal() {
+    return (genRun && genRun.controller) ? genRun.controller.signal : undefined;
+  }
+  function cancelledError() {
+    const e = new Error('cancelled');
+    e.cancelled = true;
+    return e;
+  }
 
   // Google AI Studio의 새 형식 키(AQ.…)는 Interactions API(/v1beta/interactions,
   // x-goog-api-key 헤더)를 사용한다. AIza… 키는 기존 generateContent 경로를 유지한다.
@@ -2347,7 +2415,7 @@
     const gc = {
       temperature: (opts && typeof opts.temperature === 'number') ? opts.temperature : 0.95,
       topP: 0.95,
-      maxOutputTokens: (opts && opts.maxTokens) ? opts.maxTokens : 8192
+      maxOutputTokens: (opts && opts.maxTokens) ? Math.min(Number(opts.maxTokens) || MAX_OUTPUT_TOKENS_DEFAULT, MAX_OUTPUT_TOKENS_CAP) : MAX_OUTPUT_TOKENS_DEFAULT
     };
     if (!opts || opts.json !== false) gc.responseMimeType = 'application/json';
     return { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gc };
@@ -2426,8 +2494,8 @@
       store: false
     };
     const gc = {};
-    const mt = (opts && opts.maxTokens) ? Number(opts.maxTokens) : 8192;
-    if (mt && isFinite(mt)) gc.max_output_tokens = Math.max(64, Math.min(Math.round(mt), 65536));
+    const mt = (opts && opts.maxTokens) ? Number(opts.maxTokens) : MAX_OUTPUT_TOKENS_DEFAULT;
+    if (mt && isFinite(mt)) gc.max_output_tokens = Math.max(64, Math.min(Math.round(mt), MAX_OUTPUT_TOKENS_CAP));
     if (!opts || opts.json !== false) {
       body.response_format = { type: 'text', mime_type: 'application/json' };
     }
@@ -2515,9 +2583,11 @@
       res = await fetch(GEMINI_INTERACTIONS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        signal: activeFetchSignal()
       });
     } catch (err) {
+      if (err && err.name === 'AbortError') throw cancelledError();
       throw hjApiError('네트워크에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', String((err && err.message) || err));
     }
     const data = await safeJson(res);
@@ -2546,11 +2616,16 @@
       let retriedFormat = false;
       let retriedThinking = false;
       out = await postGeminiInteractions(key, body);
-      for (let attempt = 0; attempt < 4 && !out.res.ok; attempt++) {
+      for (let attempt = 0; attempt < 5 && !out.res.ok; attempt++) {
         const status = out.res.status;
         const msg = interactionErrorText(out.data);
         // 503(high demand)·500·429 등은 이 모델은 접고 다음 여유 모델로 폴백
         if (isTransientModelStatus(status, msg)) break;
+        if (status === 400 && body.generation_config && body.generation_config.max_output_tokens > 8192 && /max[_ ]?output[_ ]?tokens|too many tokens|exceeds|maximum/i.test(msg)) {
+          body.generation_config.max_output_tokens = (body.generation_config.max_output_tokens > 16384) ? 16384 : 8192;
+          out = await postGeminiInteractions(key, body);
+          continue;
+        }
         if (!retriedFormat && status === 400 && body.response_format && /response_format|response format|mime_type|mime type|unknown name|invalid json/i.test(msg)) {
           retriedFormat = true;
           delete body.response_format;
@@ -2599,20 +2674,30 @@
     const doFetch = async function () {
       let res;
       try {
-        res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: activeFetchSignal() });
       } catch (err) {
+        if (err && err.name === 'AbortError') throw cancelledError();
         throw hjApiError('네트워크에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', String((err && err.message) || err));
       }
       const data = await safeJson(res);
       return { res: res, data: data };
     };
     let out = await doFetch();
-    if (!out.res.ok && out.res.status === 400 && body.generationConfig.thinkingConfig) {
+    let guard = 0;
+    while (!out.res.ok && out.res.status === 400 && guard < 4) {
+      guard++;
       const m = (out.data && out.data.error && out.data.error.message) || '';
-      if (/think|unknown name|invalid/i.test(m)) {
+      if (body.generationConfig.maxOutputTokens > 8192 && /max[_ ]?output[_ ]?tokens|too many tokens|exceeds|maximum/i.test(m)) {
+        body.generationConfig.maxOutputTokens = (body.generationConfig.maxOutputTokens > 16384) ? 16384 : 8192;
+        out = await doFetch();
+        continue;
+      }
+      if (body.generationConfig.thinkingConfig && /think|unknown name|invalid/i.test(m)) {
         delete body.generationConfig.thinkingConfig;
         out = await doFetch();
+        continue;
       }
+      break;
     }
     if (!out.res.ok) throw mapHttpError(out.res.status, out.data, 'gemini');
     return extractGeminiText(out.data);
@@ -2627,14 +2712,15 @@
     if (token) headers['Authorization'] = 'Bearer ' + token;
     const payload = {
       prompt: prompt,
-      maxTokens: (opts && opts.maxTokens) ? opts.maxTokens : 8192,
+      maxTokens: (opts && opts.maxTokens) ? opts.maxTokens : MAX_OUTPUT_TOKENS_DEFAULT,
       temperature: (opts && typeof opts.temperature === 'number') ? opts.temperature : 0.95,
       json: !(opts && opts.json === false)
     };
     let res;
     try {
-      res = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(payload) });
+      res = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(payload), signal: activeFetchSignal() });
     } catch (err) {
+      if (err && err.name === 'AbortError') throw cancelledError();
       throw hjApiError('프록시 서버에 연결하지 못했어요. 주소가 맞는지, 인터넷이 되는지 확인해 주세요.', String((err && err.message) || err));
     }
     const data = await safeJson(res);
@@ -2676,13 +2762,13 @@
     return joined.length > 140 ? joined.slice(0, 140).trim() + '…' : joined;
   }
 
-  function normalizeAiChapter(data, n) {
+  function normalizeAiChapter(data, n, maxParas) {
     const rawParas = Array.isArray(data.paragraphs)
       ? data.paragraphs
       : (typeof data.paragraphs === 'string' ? data.paragraphs.split(/\n+/).filter(Boolean) : []);
     const paras = rawParas.map(function (p) {
       return String(p == null ? '' : p).replace(/^\s*(?:\d+[\.\)]\s*|[-•*]\s*|#+\s*)/, '').trim();
-    }).filter(function (p) { return p.length > 0; }).slice(0, 26);
+    }).filter(function (p) { return p.length > 0; }).slice(0, maxParas || 26);
     if (paras.length < 3) {
       throw hjApiError('AI가 본문을 충분히 쓰지 못했어요. 다시 시도하거나 분량을 바꿔 보세요.', 'paragraphs: ' + paras.length);
     }
@@ -2717,7 +2803,8 @@
     L.push('- 한 줄 테마: ' + (work.premise || ''));
     L.push('- 주인공 이름: ' + (hero ? hero + ' (이 이름으로 고정)' : '정하지 않았으니 한국 이름으로 적절히 지어라'));
     L.push('- 문체: ' + styleMeta.label + ' — ' + styleMeta.ai);
-    L.push('- 분량: 문단 ' + lenMeta.paras + ', 문단당 3~5문장, 공백 포함 총 ' + lenMeta.chars + ' 내외');
+    L.push('- 분량: 문단 ' + lenMeta.paras + ', 문단당 ' + (lenMeta.sentences || '3~5문장') + ', 공백 포함 총 ' + lenMeta.chars + (lenMeta.epic ? ' — 단행본 소설책 한 화의 묵직한 호흡으로 쓴다' : ' 내외'));
+    const isEpic = !!lenMeta.epic;
     L.push('');
     if (n === 1) {
       L.push('[제1화 지시]');
@@ -2755,10 +2842,20 @@
     L.push('');
     L.push('[문체 규칙]');
     L.push('1. 읽기 쉬운 한국어 웹소설 문체. 문장은 짧고 리듬감 있게, 설명보다 장면과 대사 우선.');
-    L.push('2. 문단 하나는 완결된 산문 3~5문장. 문단 사이는 줄바꿈. 문단 번호, 제목, 마크다운, 이모지, 해설·주석 금지.');
+    L.push('2. 문단 하나는 완결된 산문 ' + (lenMeta.sentences || '3~5문장') + '. 문단 사이는 줄바꿈. 문단 번호, 제목, 마크다운, 이모지, 해설·주석 금지.');
     L.push('3. 대사는 “ ” 로, 속마음은 「 」 로 표시한다.');
     L.push('4. 잔혹·선정적 묘사는 과하지 않게. 실제 인물 비방, 미성년자 성적 묘사 금지.');
     L.push('5. 분량을 지키고, 마지막 문단까지 완결된 문장으로 끝낸다.');
+    if (isEpic) {
+      L.push('');
+      L.push('[📚 초장편 집필 규칙 — 5,000~8,000자+, 생략 없이 길고 묵직하게]');
+      L.push('- 이번 화는 단행본 소설의 한 챕터처럼 길고 묵직하게 쓴다. 공백 포함 ' + lenMeta.chars + ', 문단 ' + lenMeta.paras + ', 문단당 ' + (lenMeta.sentences || '5~8문장') + '을 반드시 채운다. 절대 짧게 요약하거나 서둘러 끝내지 않는다.');
+      L.push('- 장면마다 공간·날씨·소리·냄새·움직임 같은 감각 묘사를 충분히 넣고, 인물들의 대화는 주고받는 대사 여러 번으로 길게 끌어 간다.');
+      L.push('- 인물의 내면 심리와 감정 변화, 망설임과 결심을 한 문장으로 넘기지 말고 문단 단위로 풀어 쓴다.');
+      L.push('- 중요한 순간(첫 등장·각성·대결·반전)에서는 시간을 멈추듯 세부 묘사와 대사로 호흡을 길게 늘인다.');
+      L.push('- 분량을 늘리려고 같은 문장·같은 사건을 반복하거나 앞 내용을 길게 되풀이하지 않는다. 새로운 디테일·대사·감각으로 채운다.');
+      L.push('- 마지막 문단까지 사건의 흐름과 긴장감을 유지하고, 다음 화를 부르는 훅으로 끝낸다.');
+    }
     L.push('');
     if (n === 1) {
       L.push('[출력 형식] 다른 말 없이 아래 키를 가진 JSON 객체 하나만 출력한다.');
@@ -2768,7 +2865,7 @@
       if (isFinal) L.push('{"chapterTitle":"최후의 결전 부제(12자 내외)","paragraphs":["문단1","문단2","...","... (완)"],"summary":"완결까지의 누적 줄거리 3문장 이내"}');
       else L.push('{"chapterTitle":"' + (isSide ? '외전 부제' : '제' + n + '화 부제') + '(12자 내외)","paragraphs":["문단1","문단2","..."],"summary":"지금까지의 누적 줄거리 3문장 이내"}');
     }
-    return { prompt: L.join('\n'), maxTokens: lenMeta.maxTokens || 8192 };
+    return { prompt: L.join('\n'), maxTokens: lenMeta.maxTokens || MAX_OUTPUT_TOKENS_DEFAULT };
   }
 
   // 회차 생성 진입점 (데모/AI 공통 반환 형태: {n, title, paragraphs, summary, workTitle?, world?, hero?})
@@ -2777,6 +2874,7 @@
     const m = mode || state.settings.mode || DEFAULT_SETTINGS.mode;
     if (m === 'demo') {
       await sleep(520 + Math.random() * 340);
+      if (genRun && genRun.cancelled) throw cancelledError();
       return hjBuildChapter(work, n, opts);
     }
     const built = buildNovelPrompt(work, n, opts);
@@ -2788,11 +2886,12 @@
     try {
       data = parseJsonLoose(out.text);
     } catch (err) {
-      if (out.finishReason === 'MAX_TOKENS') throw hjApiError('본문이 길어 응답이 중간에 잘렸어요. 분량을 “짧게”로 바꾸거나 다시 시도해 주세요.', 'finishReason: MAX_TOKENS');
+      if (out.finishReason === 'MAX_TOKENS') throw hjApiError('본문이 길어 응답이 중간에 잘렸어요. 분량을 한 단계 낮춰 다시 시도해 주세요.', 'finishReason: MAX_TOKENS');
       throw hjApiError('AI 응답을 해석하지 못했어요. 다시 시도해 주세요.', String(out.text || '').slice(0, 200));
     }
     if (!data || typeof data !== 'object') throw hjApiError('AI 응답 형식이 올바르지 않아요. 다시 시도해 주세요.', '');
-    return normalizeAiChapter(data, n);
+    const lenMeta = HJ_LENGTHS.find(function (l) { return l.id === work.length; }) || HJ_LENGTHS[1];
+    return normalizeAiChapter(data, n, lenMeta.maxParas || 26);
   }
 
   // ------------------------------------------------------------------
@@ -2918,17 +3017,27 @@
   }
 
   // 데모 모드로 startN~total 화까지 채운다 (AI 실패 후 대체 쓸 때도 사용)
+  function cancelActiveGeneration() {
+    if (!genRun || genRun.cancelled) return;
+    genRun.cancelled = true;
+    if (genRun.controller) { try { genRun.controller.abort(); } catch (err) {} }
+    if (E.btnCancelGen) { E.btnCancelGen.disabled = true; E.btnCancelGen.textContent = '⏳ 멈추는 중…'; }
+    if (E.genStep) E.genStep.textContent = '중단하는 중… 완성된 화는 서재에 저장돼요';
+  }
+
   async function generateDemoChapters(work, startN, totalN, isNewWork, alreadyMade) {
     let made = alreadyMade || 0;
     let inLibrary = !isNewWork || made > 0;
     const count = totalN - startN + 1;
     for (let n = startN; n <= totalN; n++) {
+      if (genRun && genRun.cancelled) throw cancelledError();
       showGenOverlay(
-        '데모 모드로 제 ' + n + '화를 쓰고 있어요…' + (count > 1 ? ' (' + (n - startN + 1) + ' / ' + count + ')' : ''),
+        count > 1 ? ('⏳ ' + (n - startN + 1) + ' / ' + count + '화 집필 중…') : ('데모 모드로 제 ' + n + '화를 쓰고 있어요…'),
         stepsFor('demo', isNewWork && made === 0, n),
-        '데모 모드로 대신 쓰고 있어요.'
+        '데모 모드로 쓰고 있어요 — 중단해도 완성된 화는 서재에 저장돼요.'
       );
       await sleep(520 + Math.random() * 240);
+      if (genRun && genRun.cancelled) throw cancelledError();
       const opts = { final: hjIsFinalChapter(work, n) };
       const ch = hjBuildChapter(work, n, opts);
       appendChapterToWork(work, n, ch, 'demo', isNewWork && made === 0, opts);
@@ -2959,23 +3068,23 @@
     setGenerateBusy(true);
     stopTts(true);
     const mode = state.settings.mode || DEFAULT_SETTINGS.mode;
-    const firstTitle = count > 1
-      ? ((willFinish ? '🏁 완결까지 ' : '') + '제 ' + startN + '화~' + total + '화를 쓰고 있어요…')
-      : (isSide ? '✨ 외전을 쓰고 있어요…' : (isNewWork ? '1화를 쓰고 있어요…' : '제 ' + startN + '화를 쓰고 있어요…'));
-    showGenOverlay(firstTitle, stepsFor(mode, isNewWork, startN), isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]);
+    const run = { cancelled: false, controller: (typeof AbortController === 'function') ? new AbortController() : null };
+    genRun = run;
     let generated = 0;
     let inLibrary = !isNewWork;
     try {
       for (let n = startN; n <= total; n++) {
+        if (run.cancelled) throw cancelledError();
+        const k = n - startN + 1;
         const opts = { final: !isSide && hjIsFinalChapter(work, n), side: isSide };
-        if (generated > 0) {
-          showGenOverlay(
-            '제 ' + n + '화를 쓰고 있어요…' + (count > 1 ? ' (' + (n - startN + 1) + ' / ' + count + ')' : ''),
-            stepsFor(mode, false, n),
-            isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]
-          );
-        }
+        let title;
+        if (count > 1) title = '⏳ ' + k + ' / ' + count + '화 집필 중…';
+        else if (isSide) title = '✨ 외전을 쓰고 있어요…';
+        else if (isNewWork) title = '1화를 쓰고 있어요…';
+        else title = '제 ' + startN + '화를 쓰고 있어요…';
+        showGenOverlay(title, stepsFor(mode, isNewWork && k === 1, n), isNewWork ? GEN_TIPS[0] : GEN_TIPS[1]);
         const ch = await generateChapterFor(work, n, mode, opts);
+        if (run.cancelled) throw cancelledError();
         appendChapterToWork(work, n, ch, mode, isNewWork && n === startN, opts);
         generated++;
         if (!inLibrary) { state.works.unshift(work); inLibrary = true; }
@@ -2983,11 +3092,33 @@
         saveState();
         if (n < total) await sleep(60);
       }
+      genRun = null;
       finishGenerationUi(work, isNewWork, total, mode, generated, { final: willFinish, side: isSide, endN: total });
     } catch (err) {
+      const wasCancelled = run.cancelled || !!(err && err.cancelled);
+      genRun = null;
       hideGenOverlay();
       ui.generating = false;
       setGenerateBusy(false);
+      if (wasCancelled) {
+        if (generated > 0) {
+          const lastMadeN = startN + generated - 1;
+          if (isNewWork) {
+            afterNewWorkFormReset();
+            openReader(work.id, work.chapters.length - 1);
+            switchTab('reader');
+          } else {
+            ui.chIdx = work.chapters.length - 1;
+            ui.paraIdx = 0;
+            renderReader(false);
+          }
+          window.scrollTo(0, 0);
+          toast('⏹ 중단 — 제 ' + lastMadeN + '화까지 ' + generated + '화를 서재에 저장했어요', 3600);
+        } else {
+          toast('⏹ 생성을 중단했어요', 2400);
+        }
+        return;
+      }
       console.warn('[한줄소설] 생성 실패', err);
       const failN = startN + generated;
       await handleGenerationError(err, work, failN, isNewWork, mode, generated, count - generated);
@@ -3000,9 +3131,10 @@
     const remain = Math.max(1, remaining || 1);
     const hasPartial = made > 0;
     const finishing = !!(Number(work.plannedEnd) && n <= Number(work.plannedEnd));
+    const totalPlanned = made + remain;
     const choice = await showModal({
-      title: hasPartial ? ('제 ' + n + '화에서 멈췄어요') : '소설을 쓰지 못했어요',
-      message: info.message + (hasPartial ? '\n이미 ' + made + '화까지는 내 서재에 저장했어요.' : ''),
+      title: hasPartial ? ('⏳ ' + made + '화까지 저장 완료 · 제 ' + n + '화에서 멈췄어요') : '소설을 쓰지 못했어요',
+      message: info.message + (hasPartial ? ('\n\n✅ ' + totalPlanned + '화 중 ' + made + '화까지 완성 — 이미 내 서재에 안전하게 저장했어요. 제 ' + n + '화부터 이어서 쓸 수 있어요.') : ''),
       detail: info.detail,
       actions: [
         { label: '🔁 다시 시도', value: 'retry', kind: 'primary' },
@@ -3011,7 +3143,7 @@
       ]
     });
     if (choice === 'retry') {
-      runGeneration({ work: work, n: n, isNewWork: isNewWork && !hasPartial, count: remain });
+      runGeneration({ work: work, n: n, isNewWork: isNewWork && !hasPartial, count: remain, plannedEnd: finishing ? Number(work.plannedEnd) : 0 });
       return;
     }
     if (choice === 'cancel') {
@@ -3026,15 +3158,27 @@
     if (ui.generating) return;
     ui.generating = true;
     setGenerateBusy(true);
+    const demoRun = { cancelled: false, controller: null };
+    genRun = demoRun;
     try {
       const total = n + remain - 1;
       const madeAll = await generateDemoChapters(work, n, total, isNewWork, made);
+      genRun = null;
       finishGenerationUi(work, isNewWork, total, 'demo', madeAll, { final: !!(Number(work.plannedEnd) && total >= Number(work.plannedEnd)), endN: total });
     } catch (e2) {
+      const wasCancelled = demoRun.cancelled || !!(e2 && e2.cancelled);
+      genRun = null;
       hideGenOverlay();
       ui.generating = false;
       setGenerateBusy(false);
-      toast('데모 생성에 실패했어요: ' + String((e2 && e2.message) || e2));
+      if (wasCancelled) {
+        const madeNow = (work.chapters || []).length;
+        if (isNewWork) { afterNewWorkFormReset(); openReader(work.id, work.chapters.length - 1); switchTab('reader'); }
+        else { ui.chIdx = work.chapters.length - 1; ui.paraIdx = 0; renderReader(false); }
+        toast('⏹ 중단 — ' + madeNow + '화까지 서재에 저장했어요', 3600);
+      } else {
+        toast('데모 생성에 실패했어요: ' + String((e2 && e2.message) || e2));
+      }
     }
   }
 
@@ -3053,7 +3197,9 @@
       runGeneration({ work: work, n: ch.n + 1, isNewWork: false, count: 1, side: true });
       return;
     }
-    runGeneration({ work: work, n: ch.n + 1, isNewWork: false, count: 1 });
+    // v1.6: 리더에서 고른 화수(1/3/5/10, 기본 5화)만큼 연속 집필
+    const wantN = Math.max(1, Math.min(10, Number(ui.readerCount) || 5));
+    runGeneration({ work: work, n: ch.n + 1, isNewWork: false, count: wantN });
   }
 
   // 리더의 "🏁 완결까지 쓰기" — 현재 화수에서 목표 완결 화수까지 한 번에 연속 생성
@@ -3089,12 +3235,108 @@
     if (!w || !w.chapters || !w.chapters.length) return;
     stopTts();
     ui.workId = workId;
+    ui.bookMode = false;
     const idx = (chIdx == null) ? w.chapters.length - 1 : chIdx;
     ui.chIdx = Math.max(0, Math.min(idx, w.chapters.length - 1));
     ui.paraIdx = 0;
     state.settings.lastWorkId = workId;
     saveState();
     renderReader(false);
+  }
+
+  // v1.6: 리더의 연속 집필 화수 (3·5·10화, 기본 5화 추천)
+  function readerContCount() {
+    return Math.max(1, Math.min(10, Number(ui.readerCount) || 5));
+  }
+  function readerContHintText(n) {
+    if (n === 5) return '5화 연속 · 기본 추천';
+    if (n === 10) return '10화 연속 · 장편 한 권 통째로';
+    if (n === 3) return '3화 연속 — 앞 화 요약을 이어서';
+    return '1화만 이어 쓰기';
+  }
+  function updateReaderContHint() {
+    if (E.readerContHint) E.readerContHint.textContent = readerContHintText(readerContCount());
+  }
+  function readerNextWriteLabel(ch) {
+    const n = readerContCount();
+    if (n > 1) return '➕ ' + n + '화 연속 쓰기 · 제' + (ch.n + 1) + '~' + (ch.n + n) + '화';
+    return '➕ 다음 화 쓰기 · 제 ' + (ch.n + 1) + '화';
+  }
+  function updateBookToggleLabels() {
+    if (E.btnReadAll) E.btnReadAll.textContent = ui.bookMode ? '📄 이 화만 보기' : '📖 전체 화 이어 보기';
+    if (E.btnBookMode) {
+      E.btnBookMode.textContent = ui.bookMode ? '📄 한 화' : '📖 전체';
+      E.btnBookMode.setAttribute('aria-label', ui.bookMode ? '한 화씩 보기로 돌아가기' : '전체 화를 책처럼 이어 보기');
+    }
+  }
+  function toggleBookMode(force) {
+    const w = currentWork();
+    if (!w || !w.chapters || !w.chapters.length) return;
+    stopTts(true);
+    ui.bookMode = (force == null) ? !ui.bookMode : !!force;
+    renderReader(true);
+    window.scrollTo(0, 0);
+  }
+
+  // v1.6: 전체 화를 한 권의 책처럼 이어 보기 (빼곡한 구분선 + 이어지는 문단 · 오디오북도 전체 화 연속 재생)
+  function renderBookChapterView(w) {
+    const chapters = w.chapters || [];
+    E.chapterPill.textContent = '📖 전체 화 · ' + chapters.length + '화';
+    E.chLabel.textContent = '📖 전체 화';
+    E.chTitle.textContent = '전체 ' + chapters.length + '화 이어 읽기';
+    E.story.innerHTML = '';
+    const flat = [];
+    chapters.forEach(function (c, ci) {
+      const h = document.createElement('h3');
+      h.className = 'book-chapter-head';
+      h.setAttribute('data-chapter', String(ci));
+      h.textContent = chapterShortLabel(c) + ' · ' + (c.title || '');
+      E.story.appendChild(h);
+      (c.paragraphs || []).forEach(function (text) {
+        const idx = flat.length;
+        flat.push(text);
+        const p = document.createElement('p');
+        p.className = 'para';
+        p.tabIndex = 0;
+        p.setAttribute('role', 'button');
+        p.setAttribute('data-chapter', String(ci));
+        p.setAttribute('aria-label', '문단 ' + (idx + 1) + '부터 읽기');
+        p.textContent = text;
+        p.addEventListener('click', function () { startFromPara(idx); });
+        p.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); startFromPara(idx); }
+        });
+        E.story.appendChild(p);
+      });
+    });
+    const totalChars = flat.join('').length;
+    const mins = Math.max(1, Math.round(totalChars / 380));
+    E.endLabel.textContent = '— 전체 ' + chapters.length + '화 끝 · ' + totalChars.toLocaleString('ko-KR') + '자 · 약 ' + mins + '분 —';
+    if (E.btnNextChapter) E.btnNextChapter.hidden = true;
+    if (E.btnFinishStory) E.btnFinishStory.hidden = true;
+    if (E.readerContWrite) E.readerContWrite.hidden = true;
+    if (E.endNote) E.endNote.hidden = true;
+    if (E.btnPrevChapter) E.btnPrevChapter.hidden = true;
+    if (E.btnNextChapterTop) E.btnNextChapterTop.hidden = true;
+    if (E.chapterSelect) {
+      E.chapterSelect.innerHTML = '';
+      const o0 = document.createElement('option');
+      o0.value = '';
+      o0.textContent = '📖 전체 화 (' + chapters.length + '화)';
+      E.chapterSelect.appendChild(o0);
+      chapters.forEach(function (c, idx) {
+        const o = document.createElement('option');
+        o.value = String(idx);
+        o.textContent = chapterShortLabel(c) + ' · ' + (c.title || '');
+        E.chapterSelect.appendChild(o);
+      });
+      E.chapterSelect.value = '';
+      E.chapterSelect.hidden = false;
+    }
+    E.readerBrief.open = false;
+    ttsPrepare({ paragraphs: flat });
+    updatePlayer();
+    E.player.hidden = false;
   }
 
   function renderBrief(w, ch) {
@@ -3193,6 +3435,19 @@
     E.readerPremise.textContent = w.premise ? ('“' + w.premise + '”') : '';
     E.readerPremise.hidden = !w.premise;
     renderBrief(w, ch);
+    updateBookToggleLabels();
+
+    if (ui.bookMode) {
+      renderBookChapterView(w);
+      if (scrollTop) window.scrollTo(0, 0);
+      return;
+    }
+    // 한 화 보기로 돌아올 때 숨김 상태 복원
+    if (E.btnNextChapter) E.btnNextChapter.hidden = false;
+    if (E.endNote) E.endNote.hidden = false;
+    if (E.btnPrevChapter) E.btnPrevChapter.hidden = false;
+    if (E.btnNextChapterTop) E.btnNextChapterTop.hidden = false;
+    if (E.chapterSelect) E.chapterSelect.hidden = false;
 
     E.chLabel.textContent = ch.final ? '최종화 · 완결' : (ch.side ? '외전' : ('제 ' + ch.n + '화'));
     E.chTitle.textContent = ch.title || '';
@@ -3219,13 +3474,19 @@
     E.endLabel.textContent = '— ' + endWord + ' · ' + chars.toLocaleString('ko-KR') + '자 · 약 ' + mins + '분 —';
 
     const hasNext = !atLast;
+    const canContWrite = atLast && !completed;
+    if (E.readerContWrite) E.readerContWrite.hidden = !canContWrite;
+    if (canContWrite) {
+      if (E.readerCountSeg) markSeg(E.readerCountSeg, String(readerContCount()));
+      updateReaderContHint();
+    }
     if (hasNext) {
       const nextCh = w.chapters[ui.chIdx + 1];
       E.btnNextChapter.textContent = (nextCh && nextCh.side) ? ('➡️ 외전 읽기 · 제 ' + nextCh.n + '화') : ('➡️ 다음 화 · 제 ' + (ch.n + 1) + '화');
     } else if (completed) {
       E.btnNextChapter.textContent = '✨ 외전 쓰기 · 제 ' + (ch.n + 1) + '화';
     } else {
-      E.btnNextChapter.textContent = '➕ 다음 화 쓰기 · 제 ' + (ch.n + 1) + '화';
+      E.btnNextChapter.textContent = readerNextWriteLabel(ch);
     }
     if (E.btnFinishStory) {
       if (atLast && !completed) {
@@ -3239,14 +3500,15 @@
     if (atLast && completed) {
       E.endNote.textContent = '🏁 완결된 작품이에요. ✨ 외전 쓰기로 이야기를 한 편 더 이어 쓸 수 있어요.';
     } else if (atLast) {
-      E.endNote.textContent = '다음 화는 앞 화 ' + w.chapters.length + '편의 줄거리와 인물 설정을 이어서 씁니다. 🏁 완결까지 쓰기를 누르면 완결(' + hjCompletionTarget(w) + '화)까지 한 번에 써요.';
+      E.endNote.textContent = '다음 화는 앞 화 ' + w.chapters.length + '편의 줄거리와 인물 설정을 이어서 씁니다. 위의 연속 집필에서 화수(3·5·10화)를 골라 이어 쓰거나, 🏁 완결까지 쓰기를 누르면 완결(' + hjCompletionTarget(w) + '화)까지 한 번에 써요.';
     } else {
       E.endNote.textContent = '다음 화가 이미 있어요. 이어서 읽거나, 마지막 화에서 새 화를 쓸 수 있어요.';
     }
 
     if (E.btnPrevChapter) E.btnPrevChapter.disabled = (ui.chIdx <= 0);
     if (E.btnNextChapterTop) {
-      E.btnNextChapterTop.textContent = hasNext ? '다음 화 ⏭' : (completed ? '✨ 외전 쓰기' : '➕ 다음 화 쓰기');
+      const rn = readerContCount();
+      E.btnNextChapterTop.textContent = hasNext ? '다음 화 ⏭' : (completed ? '✨ 외전 쓰기' : ('➕ ' + (rn > 1 ? rn + '화 연속' : '다음 화') + ' 쓰기'));
     }
 
     E.readerBrief.open = false;
@@ -3744,6 +4006,12 @@
 
     const w = currentWork();
     const ch = currentChapter();
+    // v1.6: 전체 화 보기에서는 한 권을 통째로 이어 읽으므로 화 넘김 없이 문단 흐름 그대로 끝까지 읽는다
+    if (ui.bookMode && w) {
+      updatePlayer();
+      E.ttsStatus.textContent = '📖 전체 ' + w.chapters.length + '화를 다 읽었어요! 수고하셨어요';
+      return;
+    }
     // 다음 화 이어 듣기(기본 ON): 다음 화가 이미 있으면 자동으로 넘어가 계속 읽는다 (지연 없이 onend 체인)
     if (state.settings.continuousPlay !== false && w && ui.chIdx < w.chapters.length - 1) {
       ui.chIdx += 1;
@@ -4209,6 +4477,33 @@
   function initReaderView() {
     renderSpeedRow();
     setPlayerOpen(false);
+    if (E.readerCountSeg) {
+      renderSeg(E.readerCountSeg, [
+        { id: '1', label: '1화' },
+        { id: '3', label: '3화', title: '3화 연속 생성' },
+        { id: '5', label: '5화 ⭐', title: '5화 연속 생성 (기본 추천)' },
+        { id: '10', label: '10화', title: '10화 연속 생성' }
+      ], String(readerContCount()), function (id) {
+        ui.readerCount = Math.max(1, Math.min(10, Number(id) || 5));
+        markSeg(E.readerCountSeg, String(ui.readerCount));
+        updateReaderContHint();
+        const w = currentWork();
+        const ch = currentChapter();
+        if (w && ch && !ui.bookMode) {
+          const atLast = ui.chIdx >= w.chapters.length - 1;
+          const completed = isWorkCompleted(w);
+          if (atLast && !completed) {
+            E.btnNextChapter.textContent = readerNextWriteLabel(ch);
+            const rn = readerContCount();
+            if (E.btnNextChapterTop) E.btnNextChapterTop.textContent = '➕ ' + (rn > 1 ? rn + '화 연속' : '다음 화') + ' 쓰기';
+          }
+        }
+      });
+      updateReaderContHint();
+    }
+    if (E.btnReadAll) E.btnReadAll.addEventListener('click', function () { toggleBookMode(); });
+    if (E.btnBookMode) E.btnBookMode.addEventListener('click', function () { toggleBookMode(); });
+    if (E.btnCancelGen) E.btnCancelGen.addEventListener('click', cancelActiveGeneration);
     E.readerBack.addEventListener('click', function () { switchTab('library'); });
     E.fontDec.addEventListener('click', function () { setFontSize(state.settings.fontSize - 1); });
     E.fontInc.addEventListener('click', function () { setFontSize(state.settings.fontSize + 1); });
@@ -4251,7 +4546,9 @@
     }
     if (E.chapterSelect) {
       E.chapterSelect.addEventListener('change', function () {
-        switchReaderChapter(Number(E.chapterSelect.value) || 0);
+        const v = E.chapterSelect.value;
+        if (v === '') return;   // 전체 화 보기 표시
+        switchReaderChapter(Number(v) || 0);
       });
     }
     if (E.ttsContinuous) {

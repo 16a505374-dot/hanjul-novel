@@ -14,8 +14,8 @@
 
 | 화면 | 기능 |
 |---|---|
-| ✍️ 만들기 | 장르·테마 칩 **28종**(장르 10 + 직업·클래스 7 + 종족 6 + 세계관·소재 5) 복수 선택 · 한 줄 테마 입력(160자) · 분량(짧게/보통/길게) · 문체 3종 · **생성 회차 수 `1화 / 3화 / 5화 / 10화 / 완결(12화)`** · 주인공 이름 · 예시 6개 · 🎲 랜덤 테마 |
-| 📖 리더 + 오디오북 | 회차 표시·**완결 배지**, 설정 요약·앞 화 줄거리, 글자 크기 A−/A+, 다크 서재 ↔ 종이책 모드, **접이식 오디오 플레이어**(기본은 얇은 1줄 미니 바 — `▶/⏸`·진행 바·`🎛 조절 ▾` 탭으로 배속·목소리·이어 듣기·정지·`🔊 소리 테스트` 펼침, 바깥 본문 탭하면 닫힘), 문단 하이라이트 + 자동 스크롤, 문단 탭 재생, `➕ 다음 화 쓰기` · **`🏁 완결까지 쓰기`**(목표 완결 화수까지 한 번에) · 완결 후 `✨ 외전 쓰기` |
+| ✍️ 만들기 | 장르·테마 칩 **28종**(장르 10 + 직업·클래스 7 + 종족 6 + 세계관·소재 5) 복수 선택 · 한 줄 테마 입력(160자) · 분량(짧게/보통/길게/**📚 초장편 5,000~8,000자+**) · 문체 3종 · **생성 회차 수 `1화 / 3화 / 5화 ⭐(기본 추천) / 10화 / 완결(12화)`** · 주인공 이름 · 예시 6개 · 🎲 랜덤 테마 |
+| 📖 리더 + 오디오북 | 회차 표시·**완결 배지**, 설정 요약·앞 화 줄거리, 글자 크기 A−/A+, 다크 서재 ↔ 종이책 모드, **접이식 오디오 플레이어**(기본은 얇은 1줄 미니 바 — `▶/⏸`·진행 바·`🎛 조절 ▾` 탭으로 배속·목소리·이어 듣기·정지·`🔊 소리 테스트` 펼침, 바깥 본문 탭하면 닫힘), 문단 하이라이트 + 자동 스크롤, 문단 탭 재생, **리더 연속 집필(`1/3/5 ⭐/10화` 선택 후 `➕ N화 연속 쓰기`)**, `🏁 완결까지 쓰기`, **`📖 전체 화 이어 보기`(전 화를 한 권처럼 이어 읽기·듣기)**, 완결 후 `✨ 외전 쓰기` |
 | 🎨 웹툰 | 아이디어 한 줄 + 테마 칩 28종 + 컷 수(`4컷`/`6컷`/`8컷`) → 테마별 인라인 SVG 아트·나레이션 박스·대사 말풍선·효과음이 들어간 **세로 스크롤 웹툰** 생성(데모, 무료) · `📖 이 소설로 웹툰 컷 만들기` · `hanjul_webtoons` 보관함(보기/삭제) |
 | 📚 내 서재 | 작품 목록(제목·태그·회차 수·최근 수정), 회차별 바로가기, 이어 읽기, **TXT 파일 내보내기**, 삭제(확인 후) |
 | ⚙️ 설정 | 생성 방식 3종, Gemini API 키·모델, 프록시 URL·토큰, `연결 테스트`, Cloudflare Workers 프록시 가이드, **오디오북 음성 엔진**(`기기 무료 음성` / `AI 오디오북`) + `🔊 소리 테스트`, 기본 배속·자동 스크롤·기본 테마, 전체 데이터 초기화 |
@@ -54,7 +54,7 @@ API 키를 앱에 넣지 않고 Worker 비밀값에 숨기고 싶을 때 씁니�
    - `ALLOWED_ORIGIN` = `https://16a505374-dot.github.io` (선택 — CORS 허용 출처, 기본 `*`)
 4. Worker 주소(`https://이름.계정.workers.dev`)를 앱 **설정 → 프록시 서버 URL**에 붙여넣고 *(ACCESS_TOKEN을 넣었다면 접근 토큰에도 같은 값)* **연결 테스트**
 
-Worker는 `POST /`(또는 `/generate`) `{ prompt, maxTokens, temperature, json }` → `{ text, finishReason }` 형태로 응답하고,
+Worker는 `POST /`(또는 `/generate`) `{ prompt, maxTokens, temperature, json }` → `{ text, finishReason }` 형태로 응답하고(v1.6부터 `maxTokens` 상한 32768, 기본 16384 — 모델이 400으로 거부하면 16384→8192로 자동 폴백), `GET /health`로 배포 버전(`{ ok, version }`)을 확인할 수 있습니다.
 `POST /tts` `{ text, format: 'json' | 'binary' }` → `{ audio(base64), mimeType }` 또는 오디오 바이너리로 AI 오디오북(성우급 TTS)을 돌려줍니다.
 - `OPENAI_API_KEY`가 있으면 OpenAI `gpt-4o-mini-tts`(mp3)를 우선 사용, 없으면 `GEMINI_API_KEY`로 Gemini TTS(`gemini-2.5-flash-preview-tts`, WAV 변환)를 사용합니다. `AQ.…` 키는 Interactions API TTS(`gemini-3.8-flash-lite-tts`, WAV)를 사용합니다.
 - `POST /image`는 나중에 웹툰 컷 이미지 API를 붙일 스켈레톤(현재 501)입니다.
@@ -102,7 +102,8 @@ README.md               이 문서
 - JSON 검증: `python3 -m json.tool manifest.json`
 - 생성 응답은 JSON(`responseMimeType: application/json`, Interactions API는 `response_format: { type: 'text', mime_type: 'application/json' }`)을 요청하고, 펜스·앞뒤 잡문이 섞여도 `{…}`를 추출해 파싱합니다.
 - `gemini-2.5-flash` 계열(AIza 키의 `generateContent`)은 `thinkingConfig.thinkingBudget = 0`으로 빠르게 호출하고, 모델이 그 옵션을 거부(400)하면 자동으로 빼고 재시도합니다.
-- Interactions API(`AQ.…` 키 또는 `gemini-4-*`/`gemini-3.*`/`-latest` 모델)는 `max_output_tokens`와 `thinking_level: 'low'`(지원 모델만)로 호출하고, `response_format`·`thinking_level`·모델 이름이 400/404로 거부되면 해당 옵션을 빼거나 `gemini-4-hydrogen`으로 자동 재시도합니다.
+- Interactions API(`AQ.…` 키 또는 `gemini-4-*`/`gemini-3.*`/`-latest` 모델)는 `max_output_tokens`와 `thinking_level: 'low'`(지원 모델만)로 호출하고, `response_format`·`thinking_level`·모델 이름이 400/404로 거부되면 해당 옵션을 빼거나 `gemini-4-hydrogen`으로 자동 재시도합니다. `max_output_tokens`/`maxOutputTokens`가 400으로 거부되면 16384 → 8192로 낮춰 재시도합니다.
+- v1.6: **📚 초장편**은 문단 28~36개·문단당 5~8문장·5,000~8,000자 이상을 요구하는 전용 프롬프트(묘사·대화·심리 생략 금지)와 `maxTokens: 24576`으로 호출합니다. 연속 집필은 화마다 `localStorage`에 즉시 저장하며, 화면의 `⏳ 2 / 5화 집필 중…` 진행 표시와 `⏹ 중단` 버튼을 제공합니다. 중간에 429·오류·중단이 나도 완성된 화는 서재에 남고 몇 화까지 저장됐는지 안내합니다.
 - API 오류 메시지 매핑: 400(키/모델), 401·403(권한 · 새 AQ. 키는 활성화까지 1분), 404(모델), 429(무료 한도), 5xx(서버) → 친절한 안내 + `다시 시도` / `데모 모드로 대신 쓰기`.
 
 ---
